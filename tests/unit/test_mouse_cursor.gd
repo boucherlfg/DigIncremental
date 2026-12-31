@@ -31,3 +31,19 @@ func test_fills_with_the_cooldown() -> void:
 	assert_eq(cursor.value > 0.3 and cursor.value < 0.7, true, "half way: %s" % cursor.value)
 	await physics_frames(40)
 	assert_eq(cursor.value, 1.0)
+
+
+func test_is_small_over_the_menu_whatever_the_radius() -> void:
+	var cursor := MouseCursor.new()
+	cursor.config = load("res://resources/mining_config.tres")
+	add(cursor)
+	var radius: SkillData = load("res://resources/skills/radius.tres")
+	Events.skill_changed.emit(radius, 3)
+	var wide := cursor.size.x * cursor.scale.x
+	Events.shop_visibility_changed.emit(true)
+	assert_eq(is_equal_approx(cursor.size.x * cursor.scale.x, cursor.config.hit_diameter), true, "small")
+	# Buying more in the menu does not grow it there.
+	Events.skill_changed.emit(radius, 4)
+	assert_eq(is_equal_approx(cursor.size.x * cursor.scale.x, cursor.config.hit_diameter), true, "still small")
+	Events.shop_visibility_changed.emit(false)
+	assert_eq(cursor.size.x * cursor.scale.x > wide, true, "back, and bigger")

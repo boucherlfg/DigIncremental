@@ -6,6 +6,9 @@ extends TextureProgressBar
 @export var config: MiningConfig
 
 var _red_left: float = 0.0
+## How big the circle is over the level; over the menu it is always the smallest.
+var _level_diameter: float = 0.0
+var _menu_open: bool = false
 
 
 func _ready() -> void:
@@ -17,12 +20,14 @@ func _ready() -> void:
 	step = 0.0
 	value = 1.0
 	size = texture_under.get_size()
-	_set_diameter(config.hit_diameter)
+	_level_diameter = config.hit_diameter
+	_set_diameter(_level_diameter)
 	hide()
 	Events.pointer_moved.connect(_on_pointer_moved)
 	Events.cooldown_changed.connect(_on_cooldown_changed)
 	Events.cells_refused.connect(_on_cells_refused)
 	Events.skill_changed.connect(_on_skill_changed)
+	Events.shop_visibility_changed.connect(_on_shop_visibility_changed)
 
 
 func _process(delta: float) -> void:
@@ -59,7 +64,14 @@ func _set_diameter(diameter: float) -> void:
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
 	if skill.id == &"radius":
-		_set_diameter(maxf(config.hit_diameter, 2.0 * skill.per_level * level))
+		_level_diameter = maxf(config.hit_diameter, 2.0 * skill.per_level * level)
+		if not _menu_open:
+			_set_diameter(_level_diameter)
+
+
+func _on_shop_visibility_changed(open: bool) -> void:
+	_menu_open = open
+	_set_diameter(config.hit_diameter if open else _level_diameter)
 
 
 func _on_cooldown_changed(charge: float) -> void:
