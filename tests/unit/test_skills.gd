@@ -36,7 +36,7 @@ func test_buying_takes_the_money_and_raises_the_level() -> void:
 	Events.skill_purchase_requested.emit(&"damage")
 	Events.skill_purchase_requested.emit(&"damage")
 	assert_eq(tree.level_of(&"damage"), 2, "the third costs too much")
-	assert_eq(wallet.money, 5)
+	assert_eq(wallet.money, 10)
 
 
 func test_a_hidden_skill_cannot_be_bought() -> void:
@@ -150,10 +150,10 @@ func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	add(view)
 	Events.skill_changed.emit(_skill(&"damage"), 0)
 	var button := view.button_for(&"damage")
-	Events.money_changed.emit(9)
+	Events.money_changed.emit(4)
 	assert_eq(button.disabled, true, "too poor")
 	assert_eq(button.modulate, view.config.locked_tint)
-	Events.money_changed.emit(10)
+	Events.money_changed.emit(5)
 	assert_eq(button.disabled, false, "affordable")
 	assert_eq(button.modulate, Color.WHITE)
 	Events.money_changed.emit(10000)
