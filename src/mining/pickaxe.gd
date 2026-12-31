@@ -21,7 +21,7 @@ func _physics_process(delta: float) -> void:
 		_publish_charge()
 
 
-func _on_player_moved(position: Vector2) -> void:
+func _on_player_moved(position: Vector2, _on_floor: bool) -> void:
 	_miner_position = position
 
 

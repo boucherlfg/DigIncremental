@@ -8,7 +8,7 @@ func _make_pickaxe() -> Pickaxe:
 	pickaxe.config = load("res://resources/mining_config.tres")
 	add(pickaxe)
 	listen(Events.hit_requested, func(at: Vector2, _radius: float) -> void: _hits.append(at))
-	Events.player_moved.emit(Vector2.ZERO)
+	Events.player_moved.emit(Vector2.ZERO, true)
 	return pickaxe
 
 
