@@ -1,9 +1,8 @@
-class_name CharacterSprite
-extends Sprite2D
-## Animates the character's picture: bobs while walking on the ground and darts toward each hit.
+class_name CharacterMotion
+extends Node2D
+## Shifts the character's picture: bobs while walking on the ground and darts toward each hit.
 ## Only the picture moves; the body that collides stays put.
 
-@export var player_config: PlayerConfig
 @export var config: AnimationConfig
 
 var _player_position := Vector2.INF
@@ -14,7 +13,6 @@ var _lunge_left: float = 0.0
 
 
 func _ready() -> void:
-	texture = player_config.sprite
 	Events.player_moved.connect(_on_player_moved)
 	Events.hit_landed.connect(_on_hit_landed)
 

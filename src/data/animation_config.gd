@@ -9,3 +9,8 @@ extends Resource
 @export var lunge_distance: float
 ## Time to dart out and back.
 @export var lunge_seconds: float
+## Height and length of the hop when landing from a jump.
+@export var bounce_height: float
+@export var bounce_seconds: float
+## How quickly the character turns upright after that; higher is faster.
+@export var upright_speed: float

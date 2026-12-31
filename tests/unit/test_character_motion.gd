@@ -1,18 +1,12 @@
 extends TestCase
 
 
-func _make_sprite() -> CharacterSprite:
-	var sprite := CharacterSprite.new()
-	sprite.player_config = load("res://resources/player_config.tres")
+func _make_sprite() -> CharacterMotion:
+	var sprite := CharacterMotion.new()
 	sprite.config = load("res://resources/animation_config.tres")
 	add(sprite)
 	Events.player_moved.emit(Vector2.ZERO, true)
 	return sprite
-
-
-func test_shows_a_character_the_size_of_its_body() -> void:
-	var sprite := _make_sprite()
-	assert_eq(sprite.texture.get_size(), sprite.player_config.size)
 
 
 func test_bobs_while_walking_and_settles_when_still() -> void:
