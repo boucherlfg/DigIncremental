@@ -9,12 +9,15 @@ var _links: Dictionary[StringName, Line2D] = {}
 var _skills: Dictionary[StringName, SkillData] = {}
 var _levels: Dictionary[StringName, int] = {}
 var _money: int = 0
+var _dragged: bool = false
 
 
 func _ready() -> void:
 	custom_minimum_size = config.tree_size
 	Events.skill_changed.connect(_on_skill_changed)
 	Events.money_changed.connect(_on_money_changed)
+	Events.tree_pressed.connect(func() -> void: _dragged = false)
+	Events.tree_dragged.connect(func() -> void: _dragged = true)
 
 
 func button_for(id: StringName) -> Button:
@@ -35,13 +38,18 @@ func _on_money_changed(money: int) -> void:
 	_refresh()
 
 
+func _on_skill_pressed(id: StringName) -> void:
+	if not _dragged:
+		Events.skill_purchase_requested.emit(id)
+
+
 func _add_skill(skill: SkillData) -> void:
 	var button := Button.new()
 	button.size = config.skill_size
 	# Without this, Space or Enter would press the button once it had been clicked.
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", config.skill_font_size)
-	button.pressed.connect(Events.skill_purchase_requested.emit.bind(skill.id))
+	button.pressed.connect(_on_skill_pressed.bind(skill.id))
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, _node_box())
 	# Graying is left to the tint alone, so that the text stays readable.

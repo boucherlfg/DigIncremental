@@ -59,3 +59,9 @@ signal payment_accepted(order_id: StringName)
 signal mine_refused(at: Vector2, radius: float)
 ## The tiles that swing would have damaged.
 signal cells_refused(cells: Array[Vector2i])
+## The seller's menu was opened or closed.
+signal shop_visibility_changed(open: bool)
+## A pointer went down on the skill tree, and may drag it.
+signal tree_pressed
+## That pointer is dragging, so its release is not a click.
+signal tree_dragged

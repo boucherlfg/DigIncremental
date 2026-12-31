@@ -154,10 +154,6 @@ script = ExtResource("41")
 config = ExtResource("42")
 ui = ExtResource("37")
 
-[node name="ShopMenu" type="PanelContainer" parent="Hud"]
-script = ExtResource("44")
-config = ExtResource("45")
-
 [node name="FullscreenButton" type="TextureButton" parent="Hud"]
 script = ExtResource("19")
 config = ExtResource("20")
@@ -168,3 +164,7 @@ layer = 10
 [node name="MouseCursor" type="TextureProgressBar" parent="CursorLayer"]
 script = ExtResource("24")
 config = ExtResource("13")
+
+[node name="ShopMenu" type="PanelContainer" parent="Hud"]
+script = ExtResource("44")
+config = ExtResource("45")

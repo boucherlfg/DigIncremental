@@ -16,6 +16,7 @@ func _ready() -> void:
 	_knob.texture = config.joystick_knob
 	add_child(_knob)
 	get_viewport().size_changed.connect(_place)
+	Events.shop_visibility_changed.connect(_on_shop_visibility_changed)
 	_place()
 
 
@@ -28,6 +29,12 @@ func _input(event: InputEvent) -> void:
 			_release()
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_tilt(event.position - position)
+
+
+## A thumb that is down when the menu opens must not keep the character walking.
+func _on_shop_visibility_changed(open: bool) -> void:
+	if open:
+		_release()
 
 
 func _place() -> void:

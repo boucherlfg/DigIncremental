@@ -2,7 +2,8 @@ class_name ShopConfig
 extends Resource
 ## Static look and text of the seller's menu.
 
-@export var panel: Texture2D
+## Opaque art that fills the menu.
+@export var background: Texture2D
 @export var margin: float
 @export var sell_all_text: String
 @export var close_text: String
@@ -24,3 +25,13 @@ extends Resource
 @export var locked_tint: Color
 @export var skill_font_size: int
 @export var link_color: Color
+## Smallest size of the sell and close buttons, big enough for a thumb.
+@export var button_size: Vector2
+## How quickly the money runs to its new amount; higher is faster.
+@export var money_speed: float
+@export var min_zoom: float
+@export var max_zoom: float
+## How much one notch of the mouse wheel zooms.
+@export var zoom_step: float
+## How far a pointer moves before it drags instead of clicking.
+@export var drag_threshold: float
