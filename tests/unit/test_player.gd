@@ -64,3 +64,10 @@ func test_stays_between_the_ends_of_the_floor() -> void:
 	Events.move_requested.emit(1.0)
 	await physics_frames(300)
 	assert_eq(player.position.x <= floor_rect.end.x - half + 1, true, "right end")
+
+
+func test_shows_a_miner_sprite_the_size_of_its_body() -> void:
+	var player: Player = await _make_player_on_floor()
+	var sprites := player.find_children("*", "Sprite2D", false, false)
+	assert_eq(sprites.size(), 1)
+	assert_eq((sprites[0] as Sprite2D).texture.get_size(), player.config.size)

@@ -10,7 +10,8 @@ var _jump_queued: bool = false
 
 func _ready() -> void:
 	position = config.spawn_position
-	_add_box()
+	_add_collision()
+	_add_sprite()
 	Events.move_requested.connect(_on_move_requested)
 	Events.jump_requested.connect(_on_jump_requested)
 
@@ -32,14 +33,14 @@ func _on_jump_requested() -> void:
 	_jump_queued = true
 
 
-func _add_box() -> void:
+func _add_collision() -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = config.size
 	var collision := CollisionShape2D.new()
 	collision.shape = shape
 	add_child(collision)
-	var visual := ColorRect.new()
-	visual.size = config.size
-	visual.position = -config.size / 2
-	visual.color = config.color
-	add_child(visual)
+
+func _add_sprite() -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = config.sprite
+	add_child(sprite)

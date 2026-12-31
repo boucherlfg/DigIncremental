@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="PlayerConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PlayerConfig" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/data/player_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/miner.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 spawn_position = Vector2(320, 304)
 size = Vector2(24, 32)
-color = Color(0.95, 0.75, 0.3, 1)
+sprite = ExtResource("2")
 speed = 200.0
 jump_velocity = 400.0
 gravity = 1000.0
