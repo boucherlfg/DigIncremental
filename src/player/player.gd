@@ -23,6 +23,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -config.jump_velocity
 	_jump_queued = false
 	move_and_slide()
+	Events.player_moved.emit(position)
 
 
 func _on_move_requested(direction: float) -> void:

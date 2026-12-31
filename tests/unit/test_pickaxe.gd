@@ -1,0 +1,38 @@
+extends TestCase
+
+var _hits: Array[Vector2] = []
+
+
+func _make_pickaxe() -> Pickaxe:
+	var pickaxe := Pickaxe.new()
+	pickaxe.config = load("res://resources/mining_config.tres")
+	add(pickaxe)
+	listen(Events.hit_requested, func(at: Vector2) -> void: _hits.append(at))
+	Events.player_moved.emit(Vector2.ZERO)
+	return pickaxe
+
+
+func test_hits_only_within_reach() -> void:
+	var pickaxe := _make_pickaxe()
+	Events.mine_requested.emit(Vector2(pickaxe.config.reach + 1, 0))
+	Events.mine_requested.emit(Vector2(pickaxe.config.reach, 0))
+	assert_eq(_hits, [Vector2(pickaxe.config.reach, 0)] as Array[Vector2])
+
+
+func test_a_landed_hit_blocks_the_next_one_for_a_second() -> void:
+	_make_pickaxe()
+	Events.mine_requested.emit(Vector2.ZERO)
+	Events.tile_hit.emit(Vector2i.ZERO)
+	await physics_frames(50)
+	Events.mine_requested.emit(Vector2.ZERO)
+	assert_eq(_hits.size(), 1, "still cooling down")
+	await physics_frames(15)
+	Events.mine_requested.emit(Vector2.ZERO)
+	assert_eq(_hits.size(), 2, "ready again")
+
+
+func test_a_miss_costs_no_cooldown() -> void:
+	_make_pickaxe()
+	Events.mine_requested.emit(Vector2.ZERO)
+	Events.mine_requested.emit(Vector2.ZERO)
+	assert_eq(_hits.size(), 2)

@@ -5,3 +5,11 @@ extends Node
 signal move_requested(direction: float)
 ## The player wants to jump.
 signal jump_requested
+## The player tapped or clicked a point of the world to mine it.
+signal mine_requested(at: Vector2)
+## The pickaxe swings at a point that is within reach.
+signal hit_requested(at: Vector2)
+## A hit landed on a tile.
+signal tile_hit(cell: Vector2i)
+## The miner is at this position.
+signal player_moved(position: Vector2)

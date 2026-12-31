@@ -5,6 +5,9 @@ func _make_player_on_floor() -> Player:
 	var level := Level.new()
 	level.config = load("res://resources/level_config.tres")
 	add(level)
+	var tiles := TileField.new()
+	tiles.config = level.config
+	add(tiles)
 	var player := Player.new()
 	player.config = load("res://resources/player_config.tres")
 	add(player)
@@ -56,13 +59,14 @@ func test_cannot_jump_in_mid_air() -> void:
 
 func test_stays_between_the_ends_of_the_floor() -> void:
 	var player: Player = await _make_player_on_floor()
-	var floor_rect: Rect2 = load("res://resources/level_config.tres").floor_rect
+	var floor_rect: Rect2 = load("res://resources/level_config.tres").floor_rect()
 	var half := player.config.size.x / 2
 	Events.move_requested.emit(-1.0)
 	await physics_frames(150)
 	assert_eq(player.position.x >= floor_rect.position.x + half - 1, true, "left end")
+	player.position.x = floor_rect.end.x - 60
 	Events.move_requested.emit(1.0)
-	await physics_frames(300)
+	await physics_frames(60)
 	assert_eq(player.position.x <= floor_rect.end.x - half + 1, true, "right end")
 
 
