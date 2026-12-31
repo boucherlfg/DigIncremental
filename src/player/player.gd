@@ -9,6 +9,8 @@ var _jump_queued: bool = false
 var _extra_jump_height: float = 0.0
 var _air_jumps: int = 0
 var _air_jumps_left: int = 0
+## The last jumps reported, as (left, total).
+var _reported_jumps := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -35,6 +37,16 @@ func _physics_process(delta: float) -> void:
 	_jump_queued = false
 	move_and_slide()
 	Events.player_moved.emit(position, is_on_floor())
+	_report_jumps()
+
+
+func _report_jumps() -> void:
+	# The jump from the ground is gone once in the air, however the character left it.
+	var left := 1 + _air_jumps if is_on_floor() else mini(_air_jumps_left, _air_jumps)
+	var jumps := Vector2i(left, 1 + _air_jumps)
+	if jumps != _reported_jumps:
+		_reported_jumps = jumps
+		Events.jumps_changed.emit(jumps.x, jumps.y)
 
 
 func _on_move_requested(direction: float) -> void:

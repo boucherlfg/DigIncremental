@@ -69,3 +69,5 @@ signal tree_dragged
 signal money_tapped
 ## Money is given for free.
 signal money_granted(amount: int)
+## The character has this many jumps unused, out of this many.
+signal jumps_changed(left: int, total: int)

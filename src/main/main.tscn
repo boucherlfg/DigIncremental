@@ -1,4 +1,4 @@
-[gd_scene load_steps=52 format=3]
+[gd_scene load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -47,6 +47,8 @@
 [ext_resource type="Resource" path="res://resources/cheat_config.tres" id="51"]
 [ext_resource type="Script" path="res://src/economy/auto_seller.gd" id="52"]
 [ext_resource type="Resource" path="res://resources/sale_config.tres" id="53"]
+[ext_resource type="Script" path="res://src/ui/jump_pips.gd" id="54"]
+[ext_resource type="Resource" path="res://resources/jump_pips_config.tres" id="55"]
 
 [node name="Main" type="Node2D"]
 
@@ -161,6 +163,10 @@ script = ExtResource("18")
 [node name="InventoryButton" type="TextureButton" parent="Hud"]
 script = ExtResource("33")
 config = ExtResource("37")
+
+[node name="JumpPips" type="HBoxContainer" parent="Hud"]
+script = ExtResource("54")
+config = ExtResource("55")
 
 [node name="InventoryMenu" type="PanelContainer" parent="Hud"]
 script = ExtResource("34")
