@@ -171,7 +171,7 @@ func test_branches_spread_from_the_middle_without_overlapping() -> void:
 	var places: Array[Rect2] = []
 	for skill in _catalog.skills:
 		var place := view.button_for(skill.id).get_rect()
-		assert_eq(place.size, view.config.skill_size, "%s text does not fit" % skill.id)
+		assert_eq(place.size.is_equal_approx(view.config.skill_size), true, "%s text does not fit" % skill.id)
 		assert_eq(area.encloses(place), true, "%s is outside" % skill.id)
 		for other in places:
 			assert_eq(place.intersects(other), false, "%s overlaps" % skill.id)
