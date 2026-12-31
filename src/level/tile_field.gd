@@ -5,6 +5,7 @@ extends TileMapLayer
 @export var config: LevelConfig
 
 var _hits: Dictionary[Vector2i, int] = {}
+var _patch_size: Vector2i
 
 
 func _ready() -> void:
@@ -12,7 +13,7 @@ func _ready() -> void:
 	tile_set = _make_tile_set()
 	for x in config.columns:
 		for y in config.rows:
-			set_cell(Vector2i(x, y), 0, Vector2i.ZERO)
+			set_cell(Vector2i(x, y), 0, Vector2i(x % _patch_size.x, y % _patch_size.y))
 	# Build the collision now so that nothing falls through on the first frame.
 	update_internals()
 	Events.hit_requested.connect(_on_hit_requested)
@@ -22,15 +23,39 @@ func has_tile(cell: Vector2i) -> bool:
 	return get_cell_source_id(cell) != -1
 
 
-func _on_hit_requested(at: Vector2) -> void:
-	var cell := local_to_map(to_local(at))
-	if not has_tile(cell):
-		return
-	_hits[cell] = _hits.get(cell, 0) + 1
-	if _hits[cell] >= config.hits_per_tile:
+## The tiles that a circle, given in global coordinates, overlaps.
+func cells_in_circle(center: Vector2, radius: float) -> Array[Vector2i]:
+	var local := to_local(center)
+	var reach := Vector2(radius, radius)
+	var first := local_to_map(local - reach)
+	var last := local_to_map(local + reach)
+	var cells: Array[Vector2i] = []
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var cell := Vector2i(x, y)
+			var corner := Vector2(cell * config.tile_size)
+			var nearest := local.clamp(corner, corner + Vector2(tile_set.tile_size))
+			if has_tile(cell) and local.distance_to(nearest) < radius:
+				cells.append(cell)
+	return cells
+
+
+func _on_hit_requested(at: Vector2, radius: float) -> void:
+	var cells := cells_in_circle(at, radius)
+	for cell in cells:
+		_damage(cell)
+	if not cells.is_empty():
+		Events.hit_landed.emit(at)
+
+
+func _damage(cell: Vector2i) -> void:
+	var hits: int = _hits.get(cell, 0) + 1
+	if hits >= config.hits_per_tile:
 		erase_cell(cell)
 		_hits.erase(cell)
-	Events.tile_hit.emit(cell)
+	else:
+		_hits[cell] = hits
+	Events.tile_hit.emit(cell, hits)
 
 
 func _make_tile_set() -> TileSet:
@@ -41,12 +66,16 @@ func _make_tile_set() -> TileSet:
 	var source := TileSetAtlasSource.new()
 	source.texture = config.tile_texture
 	source.texture_region_size = size
-	source.create_tile(Vector2i.ZERO)
 	tiles.add_source(source, 0)
+	_patch_size = Vector2i(config.tile_texture.get_size()) / config.tile_size
 	var half := config.tile_size / 2.0
-	var data := source.get_tile_data(Vector2i.ZERO, 0)
-	data.add_collision_polygon(0)
-	data.set_collision_polygon_points(0, 0, PackedVector2Array([
+	var square := PackedVector2Array([
 		Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half),
-	]))
+	])
+	for x in _patch_size.x:
+		for y in _patch_size.y:
+			source.create_tile(Vector2i(x, y))
+			var data := source.get_tile_data(Vector2i(x, y), 0)
+			data.add_collision_polygon(0)
+			data.set_collision_polygon_points(0, 0, square)
 	return tiles

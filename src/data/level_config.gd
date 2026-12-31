@@ -8,7 +8,10 @@ extends Resource
 @export var rows: int
 ## Width and height of one square tile.
 @export var tile_size: int
+## A seamless patch of floor, a whole number of tiles in each direction.
 @export var tile_texture: Texture2D
+## Crack overlays in one row, from lightest to heaviest.
+@export var crack_texture: Texture2D
 @export var hits_per_tile: int
 
 

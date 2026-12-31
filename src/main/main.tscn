@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://src/input/tap_input.gd" id="11"]
 [ext_resource type="Script" path="res://src/mining/pickaxe.gd" id="12"]
 [ext_resource type="Resource" path="res://resources/mining_config.tres" id="13"]
+[ext_resource type="Script" path="res://src/level/crack_layer.gd" id="14"]
+[ext_resource type="Script" path="res://src/mining/hit_flash.gd" id="15"]
 
 [node name="Main" type="Node2D"]
 
@@ -22,6 +24,10 @@ config = ExtResource("4")
 
 [node name="TileField" type="TileMapLayer" parent="."]
 script = ExtResource("10")
+config = ExtResource("4")
+
+[node name="CrackLayer" type="TileMapLayer" parent="."]
+script = ExtResource("14")
 config = ExtResource("4")
 
 [node name="TapInput" type="Node2D" parent="."]
@@ -40,6 +46,10 @@ script = ExtResource("3")
 config = ExtResource("5")
 
 [node name="Camera" type="Camera2D" parent="Player"]
+
+[node name="HitFlash" type="Sprite2D" parent="."]
+script = ExtResource("15")
+config = ExtResource("13")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
 script = ExtResource("6")
