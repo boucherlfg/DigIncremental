@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://resources/shop_config.tres" id="45"]
 [ext_resource type="Script" path="res://src/skills/skill_tree.gd" id="46"]
 [ext_resource type="Resource" path="res://resources/skill_catalog.tres" id="47"]
+[ext_resource type="Script" path="res://src/level/refused_flash.gd" id="48"]
 
 [node name="Main" type="Node2D"]
 
@@ -59,6 +60,11 @@ config = ExtResource("4")
 [node name="TargetHighlight" type="TileMapLayer" parent="."]
 script = ExtResource("22")
 config = ExtResource("4")
+
+[node name="RefusedFlash" type="TileMapLayer" parent="."]
+script = ExtResource("48")
+level = ExtResource("4")
+config = ExtResource("13")
 
 [node name="HoverInput" type="Node2D" parent="."]
 script = ExtResource("23")

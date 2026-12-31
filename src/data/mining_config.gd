@@ -14,3 +14,7 @@ extends Resource
 ## The mouse cursor: a ring, and the disc that fills it as the cooldown runs out.
 @export var cursor_ring: Texture2D
 @export var cursor_fill: Texture2D
+## How long the cursor and tiles stay red after a swing is refused.
+@export var refused_seconds: float
+@export var refused_tint: Color
+@export var refused_texture: Texture2D

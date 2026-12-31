@@ -57,7 +57,9 @@ func _on_mine_requested(at: Vector2) -> void:
 	var ray := _cast(at)
 	if ray.action.is_valid():
 		ray.action.call()
-	elif _cooldown_left == 0.0 and not _inventory_full and _in_reach(at):
+	elif _inventory_full and _in_reach(at):
+		Events.mine_refused.emit(at, radius())
+	elif _cooldown_left == 0.0 and _in_reach(at):
 		Events.hit_requested.emit(at, damage(), radius())
 
 

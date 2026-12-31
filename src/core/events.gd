@@ -55,3 +55,7 @@ signal skill_changed(skill: SkillData, level: int)
 signal payment_requested(order_id: StringName, cost: int)
 ## The money for an order was taken.
 signal payment_accepted(order_id: StringName)
+## A swing at this point was turned down because the inventory is full.
+signal mine_refused(at: Vector2, radius: float)
+## The tiles that swing would have damaged.
+signal cells_refused(cells: Array[Vector2i])

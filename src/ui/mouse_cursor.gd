@@ -1,8 +1,11 @@
 class_name MouseCursor
 extends TextureProgressBar
-## A circle that stands in for the mouse arrow and fills as the pickaxe recharges.
+## A circle that stands in for the mouse arrow, fills as the pickaxe recharges and
+## turns red when a swing is refused.
 
 @export var config: MiningConfig
+
+var _red_left: float = 0.0
 
 
 func _ready() -> void:
@@ -18,7 +21,21 @@ func _ready() -> void:
 	hide()
 	Events.pointer_moved.connect(_on_pointer_moved)
 	Events.cooldown_changed.connect(_on_cooldown_changed)
+	Events.cells_refused.connect(_on_cells_refused)
 	Events.skill_changed.connect(_on_skill_changed)
+
+
+func _process(delta: float) -> void:
+	if _red_left <= 0.0:
+		return
+	_red_left -= delta
+	if _red_left <= 0.0:
+		modulate = Color.WHITE
+
+
+func _on_cells_refused(_cells: Array[Vector2i]) -> void:
+	modulate = config.refused_tint
+	_red_left = config.refused_seconds
 
 
 func _exit_tree() -> void:

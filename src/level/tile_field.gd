@@ -21,6 +21,7 @@ func _ready() -> void:
 	Events.ray_obstructed.connect(_on_ray_obstructed)
 	Events.hit_requested.connect(_on_hit_requested)
 	Events.target_requested.connect(_on_target_requested)
+	Events.mine_refused.connect(_on_mine_refused)
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +100,13 @@ func _on_hit_requested(at: Vector2, damage: float, radius: float) -> void:
 
 func _on_target_requested(at: Vector2, radius: float) -> void:
 	Events.cells_targeted.emit(cells_for(at, radius))
+
+
+## Empty air has nothing to refuse, so it reports nothing.
+func _on_mine_refused(at: Vector2, radius: float) -> void:
+	var cells := cells_for(at, radius)
+	if not cells.is_empty():
+		Events.cells_refused.emit(cells)
 
 
 func _cell_at(at: Vector2) -> Vector2i:
