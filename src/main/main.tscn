@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -17,6 +17,9 @@
 [ext_resource type="Script" path="res://src/mining/hit_flash.gd" id="15"]
 [ext_resource type="Script" path="res://src/player/miner_sprite.gd" id="16"]
 [ext_resource type="Resource" path="res://resources/animation_config.tres" id="17"]
+[ext_resource type="Script" path="res://src/screen/fullscreen_toggle.gd" id="18"]
+[ext_resource type="Script" path="res://src/screen/fullscreen_button.gd" id="19"]
+[ext_resource type="Resource" path="res://resources/screen_config.tres" id="20"]
 
 [node name="Main" type="Node2D"]
 
@@ -68,3 +71,12 @@ config = ExtResource("9")
 [node name="JumpButton" type="TouchScreenButton" parent="TouchControls"]
 script = ExtResource("8")
 config = ExtResource("9")
+
+[node name="FullscreenToggle" type="Node" parent="."]
+script = ExtResource("18")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="FullscreenButton" type="TextureButton" parent="Hud"]
+script = ExtResource("19")
+config = ExtResource("20")

@@ -15,7 +15,8 @@ func _ready() -> void:
 	add_child(base)
 	_knob.texture = config.joystick_knob
 	add_child(_knob)
-	position = config.joystick_center
+	get_viewport().size_changed.connect(_place)
+	_place()
 
 
 func _input(event: InputEvent) -> void:
@@ -26,6 +27,11 @@ func _input(event: InputEvent) -> void:
 			_release()
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_tilt(event.position - position)
+
+
+func _place() -> void:
+	var height := get_viewport_rect().size.y
+	position = Vector2(config.joystick_offset.x, height - config.joystick_offset.y)
 
 
 func _grab(finger: int, offset: Vector2) -> void:

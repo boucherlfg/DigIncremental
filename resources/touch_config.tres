@@ -9,8 +9,8 @@
 script = ExtResource("1")
 joystick_base = ExtResource("2")
 joystick_knob = ExtResource("3")
-joystick_center = Vector2(64, 288)
+joystick_offset = Vector2(64, 72)
 joystick_radius = 48.0
 joystick_dead_zone = 0.25
 jump_button = ExtResource("4")
-jump_button_center = Vector2(576, 288)
+jump_button_offset = Vector2(64, 72)

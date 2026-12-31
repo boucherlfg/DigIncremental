@@ -7,5 +7,11 @@ extends TouchScreenButton
 
 func _ready() -> void:
 	texture_normal = config.jump_button
-	position = config.jump_button_center - config.jump_button.get_size() / 2
+	get_viewport().size_changed.connect(_place)
+	_place()
 	pressed.connect(Events.jump_requested.emit)
+
+
+func _place() -> void:
+	var center := get_viewport_rect().size - config.jump_button_offset
+	position = center - config.jump_button.get_size() / 2

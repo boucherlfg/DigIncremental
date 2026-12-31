@@ -15,3 +15,5 @@ signal hit_landed(at: Vector2)
 signal tile_hit(cell: Vector2i, hits: int)
 ## The miner is at this position.
 signal player_moved(position: Vector2)
+## The player wants to enter or leave full screen.
+signal fullscreen_requested
