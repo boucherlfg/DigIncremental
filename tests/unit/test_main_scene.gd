@@ -32,7 +32,9 @@ func test_camera_follows_the_miner() -> void:
 	var player: Player = main.get_node("Player")
 	var camera: Camera2D = main.get_node("Player/Camera")
 	await physics_frames(2)
-	player.position.x += 500
+	# High up and away from the sides, where no level edge holds the camera back.
+	player.set_physics_process(false)
+	player.position = Vector2(820, -400)
 	await physics_frames(2)
 	await get_tree().process_frame
 	assert_eq(camera.is_current(), true)
@@ -55,3 +57,24 @@ func test_clicking_the_tile_underfoot_mines_it() -> void:
 		get_viewport().push_input(event, true)
 		await physics_frames(65)
 	assert_eq(tiles.has_tile(cell), false)
+
+
+func test_camera_stops_at_the_sides_and_bottom_of_the_level() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	var player: Player = main.get_node("Player")
+	var camera: Camera2D = main.get_node("Player/Camera")
+	var level: Rect2 = load("res://resources/level_config.tres").floor_rect()
+	var half := get_viewport().get_visible_rect().size / 2
+	# Hold the miner still so that it can be placed anywhere.
+	player.set_physics_process(false)
+	var lowest := level.end.y - half.y
+	var cases := {
+		Vector2(level.position.x + 20, -400): Vector2(level.position.x + half.x, -400),
+		Vector2(level.end.x - 20, -400): Vector2(level.end.x - half.x, -400),
+		Vector2(900, level.end.y - 20): Vector2(900, lowest),
+	}
+	for at: Vector2 in cases:
+		player.position = at
+		await physics_frames(2)
+		await get_tree().process_frame
+		assert_eq(camera.get_screen_center_position(), cases[at], str(at))
