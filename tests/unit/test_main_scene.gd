@@ -10,7 +10,7 @@ func _key(keycode: Key, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
-func test_keys_move_and_jump() -> void:
+func test_keys_move() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	var player: Player = main.get_node("Player")
 	await physics_frames(10)
@@ -20,11 +20,6 @@ func test_keys_move_and_jump() -> void:
 	await physics_frames(10)
 	_key(KEY_RIGHT, false)
 	assert_eq(player.position.x > start.x, true, "moved right")
-
-	_key(KEY_SPACE, true)
-	await physics_frames(10)
-	_key(KEY_SPACE, false)
-	assert_eq(player.position.y < start.y - 20, true, "jumped")
 
 
 func test_camera_follows_the_miner() -> void:

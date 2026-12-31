@@ -10,5 +10,3 @@ func _physics_process(_delta: float) -> void:
 	if direction != _direction:
 		_direction = direction
 		Events.move_requested.emit(direction)
-	if Input.is_action_just_pressed("jump"):
-		Events.jump_requested.emit()

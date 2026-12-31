@@ -9,5 +9,4 @@ spawn_position = Vector2(320, 304)
 size = Vector2(24, 32)
 sprite = ExtResource("2")
 speed = 200.0
-jump_velocity = 400.0
 gravity = 1000.0

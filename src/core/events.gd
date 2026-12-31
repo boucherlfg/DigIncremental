@@ -3,8 +3,6 @@ extends Node
 
 ## The player wants to move: -1 is left, 1 is right, 0 is stop.
 signal move_requested(direction: float)
-## The player wants to jump.
-signal jump_requested
 ## The player is clicking or touching a point of the world to mine it.
 signal mine_requested(at: Vector2)
 ## The pickaxe swings at a point that is within reach.

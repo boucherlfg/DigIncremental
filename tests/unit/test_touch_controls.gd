@@ -76,42 +76,31 @@ func test_controls_show_only_with_a_touchscreen() -> void:
 	Input.emulate_touch_from_mouse = emulating
 
 
-func test_move_and_jump_together_in_the_main_scene() -> void:
+func test_the_joystick_moves_the_player_in_the_main_scene() -> void:
 	var emulating := Input.emulate_touch_from_mouse
 	Input.emulate_touch_from_mouse = true
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	var player: Player = main.get_node("Player")
 	await physics_frames(10)
 	var start := player.position
-	var jump: JumpButton = main.get_node("TouchControls/JumpButton")
-	var button := jump.position + jump.config.jump_button.get_size() / 2
-
 	var stick: Vector2 = main.get_node("TouchControls/Joystick").position
+
 	_touch(0, stick, true)
 	_drag(0, stick + Vector2(50, 0))
-	_touch(1, button, true)
 	await physics_frames(10)
-	_touch(1, button, false)
 	_touch(0, stick + Vector2(50, 0), false)
 
 	assert_eq(player.position.x > start.x, true, "moved right")
-	assert_eq(player.position.y < start.y - 20, true, "jumped")
 	Input.emulate_touch_from_mouse = emulating
 
 
-func test_controls_stick_to_the_bottom_corners_of_any_screen() -> void:
+func test_joystick_sticks_to_the_bottom_left_corner_of_any_screen() -> void:
 	var screen := SubViewport.new()
 	screen.size = Vector2i(640, 360)
 	add(screen)
-	var config: TouchConfig = load("res://resources/touch_config.tres")
 	var joystick := TouchJoystick.new()
-	joystick.config = config
+	joystick.config = load("res://resources/touch_config.tres")
 	screen.add_child(joystick)
-	var jump := JumpButton.new()
-	jump.config = config
-	screen.add_child(jump)
 	for size: Vector2i in [Vector2i(640, 360), Vector2i(800, 360), Vector2i(640, 480)]:
 		screen.size = size
-		var button := jump.position + config.jump_button.get_size() / 2
 		assert_eq(joystick.position, Vector2(64, size.y - 72), str(size))
-		assert_eq(button, Vector2(size.x - 64, size.y - 72), str(size))
