@@ -140,7 +140,7 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	Events.money_changed.emit(100)
 	view.button_for(&"damage").pressed.emit()
 	assert_eq(view.button_for(&"bag").visible, true)
-	assert_eq(view.button_for(&"speed").visible, false)
+	assert_eq(view.button_for(&"radius").visible, false)
 	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/5  $25")
 
 
