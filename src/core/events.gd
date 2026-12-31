@@ -41,3 +41,5 @@ signal sell_requested
 ## These blocks were handed over: counts by BlockType.
 signal blocks_sold(sold: Dictionary)
 signal money_changed(money: int)
+## The tile centred at this point broke.
+signal tile_broken(at: Vector2, block: BlockType)

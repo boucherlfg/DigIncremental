@@ -94,6 +94,7 @@ func _damage(cell: Vector2i) -> void:
 		_hits.erase(cell)
 		_heal_left.erase(cell)
 		Events.block_mined.emit(config.block)
+		Events.tile_broken.emit(to_global(map_to_local(cell)), config.block)
 	else:
 		_hits[cell] = hits
 		_heal_left[cell] = config.heal_seconds

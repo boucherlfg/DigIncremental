@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -33,6 +33,9 @@
 [ext_resource type="Resource" path="res://resources/seller_config.tres" id="36"]
 [ext_resource type="Resource" path="res://resources/inventory_ui_config.tres" id="37"]
 [ext_resource type="Script" path="res://src/player/jump_tumble.gd" id="25"]
+[ext_resource type="Script" path="res://src/effects/debris_burst.gd" id="40"]
+[ext_resource type="Script" path="res://src/effects/pickup_flight.gd" id="41"]
+[ext_resource type="Resource" path="res://resources/effects_config.tres" id="42"]
 
 [node name="Main" type="Node2D"]
 
@@ -73,6 +76,10 @@ script = ExtResource("31")
 script = ExtResource("32")
 config = ExtResource("36")
 level = ExtResource("4")
+
+[node name="DebrisBurst" type="Node2D" parent="."]
+script = ExtResource("40")
+config = ExtResource("42")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
@@ -121,6 +128,11 @@ config = ExtResource("37")
 [node name="InventoryMenu" type="PanelContainer" parent="Hud"]
 script = ExtResource("34")
 config = ExtResource("37")
+
+[node name="PickupFlight" type="Node2D" parent="Hud"]
+script = ExtResource("41")
+config = ExtResource("42")
+ui = ExtResource("37")
 
 [node name="FullscreenButton" type="TextureButton" parent="Hud"]
 script = ExtResource("19")
