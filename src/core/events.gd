@@ -13,7 +13,7 @@ signal hit_requested(at: Vector2, radius: float)
 signal hit_landed(at: Vector2)
 ## A tile was hit and has now taken this many hits.
 signal tile_hit(cell: Vector2i, hits: int)
-## The miner is at this position, standing on something or in the air.
+## The character is at this position, standing on something or in the air.
 signal player_moved(position: Vector2, on_floor: bool)
 ## The player wants to enter or leave full screen.
 signal fullscreen_requested

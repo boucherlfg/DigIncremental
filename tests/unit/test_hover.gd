@@ -29,7 +29,7 @@ func test_shades_exactly_the_tiles_a_click_would_hit() -> void:
 	var shade: TargetHighlight = main.get_node("TargetHighlight")
 	var player: Player = main.get_node("Player")
 	await physics_frames(10)
-	# The corner shared by four tiles below the miner.
+	# The corner shared by four tiles below the character.
 	var cell := tiles.local_to_map(tiles.to_local(player.position + Vector2(6, 22)))
 	var corner := tiles.to_global(Vector2(cell * tiles.config.tile_size))
 	Events.aim_changed.emit(corner)

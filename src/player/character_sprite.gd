@@ -1,12 +1,12 @@
-class_name MinerSprite
+class_name CharacterSprite
 extends Sprite2D
-## Animates the miner's picture: bobs while walking on the ground and darts toward each hit.
+## Animates the character's picture: bobs while walking on the ground and darts toward each hit.
 ## Only the picture moves; the body that collides stays put.
 
 @export var player_config: PlayerConfig
 @export var config: AnimationConfig
 
-var _miner_position := Vector2.INF
+var _player_position := Vector2.INF
 var _walking: bool = false
 var _walk_time: float = 0.0
 var _lunge_direction := Vector2.ZERO
@@ -35,10 +35,10 @@ func _lunge() -> Vector2:
 
 
 func _on_player_moved(at: Vector2, on_floor: bool) -> void:
-	_walking = on_floor and _miner_position.is_finite() and not is_equal_approx(at.x, _miner_position.x)
-	_miner_position = at
+	_walking = on_floor and _player_position.is_finite() and not is_equal_approx(at.x, _player_position.x)
+	_player_position = at
 
 
 func _on_hit_landed(at: Vector2) -> void:
-	_lunge_direction = _miner_position.direction_to(at)
+	_lunge_direction = _player_position.direction_to(at)
 	_lunge_left = config.lunge_seconds

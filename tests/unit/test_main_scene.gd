@@ -68,7 +68,7 @@ func test_camera_stops_at_the_sides_and_bottom_of_the_level() -> void:
 	var camera: Camera2D = main.get_node("Player/Camera")
 	var level: Rect2 = load("res://resources/level_config.tres").floor_rect()
 	var half := get_viewport().get_visible_rect().size / 2
-	# Hold the miner still so that it can be placed anywhere.
+	# Hold the character still so that it can be placed anywhere.
 	player.set_physics_process(false)
 	var lowest := level.end.y - half.y
 	var cases := {

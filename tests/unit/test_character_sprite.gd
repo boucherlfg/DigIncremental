@@ -1,8 +1,8 @@
 extends TestCase
 
 
-func _make_sprite() -> MinerSprite:
-	var sprite := MinerSprite.new()
+func _make_sprite() -> CharacterSprite:
+	var sprite := CharacterSprite.new()
 	sprite.player_config = load("res://resources/player_config.tres")
 	sprite.config = load("res://resources/animation_config.tres")
 	add(sprite)
@@ -10,7 +10,7 @@ func _make_sprite() -> MinerSprite:
 	return sprite
 
 
-func test_shows_a_miner_the_size_of_its_body() -> void:
+func test_shows_a_character_the_size_of_its_body() -> void:
 	var sprite := _make_sprite()
 	assert_eq(sprite.texture.get_size(), sprite.player_config.size)
 

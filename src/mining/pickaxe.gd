@@ -4,7 +4,7 @@ extends Node
 
 @export var config: MiningConfig
 
-var _miner_position := Vector2.INF
+var _player_position := Vector2.INF
 var _cooldown_left: float = 0.0
 
 
@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_player_moved(position: Vector2, _on_floor: bool) -> void:
-	_miner_position = position
+	_player_position = position
 
 
 func _on_mine_requested(at: Vector2) -> void:
@@ -38,7 +38,7 @@ func _on_aim_changed(at: Vector2) -> void:
 
 
 func _in_reach(at: Vector2) -> bool:
-	return _miner_position.distance_to(at) <= config.reach
+	return _player_position.distance_to(at) <= config.reach
 
 
 ## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.

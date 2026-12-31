@@ -2,7 +2,7 @@ class_name MiningConfig
 extends Resource
 ## Static tuning of mining.
 
-## Farthest point from the miner's centre that can be hit.
+## Farthest point from the character's centre that can be hit.
 @export var reach: float
 ## Seconds between two hits.
 @export var hit_cooldown: float
