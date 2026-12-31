@@ -112,17 +112,17 @@ func test_pinching_zooms() -> void:
 
 func test_a_drag_does_not_buy_the_skill_under_it() -> void:
 	var menu := _make_menu()
-	Events.skill_changed.emit(load("res://resources/skills/bag.tres"), 0)
+	Events.skill_changed.emit(load("res://resources/skills/damage.tres"), 0)
 	var requests: Array[StringName] = []
 	listen(Events.skill_purchase_requested, func(id: StringName) -> void: requests.append(id))
-	var button := menu.tree.button_for(&"bag")
+	var button := menu.tree.button_for(&"damage")
 	Events.tree_pressed.emit()
 	Events.tree_dragged.emit()
 	button.pressed.emit()
 	assert_eq(requests.size(), 0, "dragged")
 	Events.tree_pressed.emit()
 	button.pressed.emit()
-	assert_eq(requests, [&"bag"] as Array[StringName])
+	assert_eq(requests, [&"damage"] as Array[StringName])
 
 
 func test_the_touch_controls_are_off_while_it_is_open() -> void:

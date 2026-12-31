@@ -32,27 +32,27 @@ func test_every_skill_has_five_rising_prices_and_follows_its_parent() -> void:
 func test_buying_takes_the_money_and_raises_the_level() -> void:
 	var tree := _make_tree(40)
 	var wallet: Wallet = get_child(0)
-	Events.skill_purchase_requested.emit(&"bag")
-	Events.skill_purchase_requested.emit(&"bag")
-	Events.skill_purchase_requested.emit(&"bag")
-	assert_eq(tree.level_of(&"bag"), 2, "the third costs too much")
+	Events.skill_purchase_requested.emit(&"damage")
+	Events.skill_purchase_requested.emit(&"damage")
+	Events.skill_purchase_requested.emit(&"damage")
+	assert_eq(tree.level_of(&"damage"), 2, "the third costs too much")
 	assert_eq(wallet.money, 5)
 
 
 func test_a_hidden_skill_cannot_be_bought() -> void:
 	var tree := _make_tree(1000)
-	Events.skill_purchase_requested.emit(&"damage")
-	assert_eq(tree.level_of(&"damage"), 0)
 	Events.skill_purchase_requested.emit(&"bag")
+	assert_eq(tree.level_of(&"bag"), 0)
 	Events.skill_purchase_requested.emit(&"damage")
-	assert_eq(tree.level_of(&"damage"), 1)
+	Events.skill_purchase_requested.emit(&"bag")
+	assert_eq(tree.level_of(&"bag"), 1)
 
 
 func test_no_skill_goes_past_its_last_level() -> void:
 	var tree := _make_tree(10000)
 	for i in 7:
-		Events.skill_purchase_requested.emit(&"bag")
-	assert_eq(tree.level_of(&"bag"), 5)
+		Events.skill_purchase_requested.emit(&"damage")
+	assert_eq(tree.level_of(&"damage"), 5)
 
 
 func test_bag_and_price_skills() -> void:
@@ -134,22 +134,22 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	await physics_frames(2)
 	var view: SkillTreeView = (main.get_node("Hud/ShopMenu") as ShopMenu).tree
-	assert_eq(view.button_for(&"bag").visible, true)
-	assert_eq(view.button_for(&"damage").visible, false)
+	assert_eq(view.button_for(&"damage").visible, true)
+	assert_eq(view.button_for(&"bag").visible, false)
 	(main.get_node("Wallet") as Wallet).money = 100
 	Events.money_changed.emit(100)
-	view.button_for(&"bag").pressed.emit()
-	assert_eq(view.button_for(&"damage").visible, true)
+	view.button_for(&"damage").pressed.emit()
+	assert_eq(view.button_for(&"bag").visible, true)
 	assert_eq(view.button_for(&"speed").visible, false)
-	assert_eq(view.button_for(&"bag").text, "Bag +5\n1/5  $25")
+	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/5  $25")
 
 
 func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	var view := SkillTreeView.new()
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
-	Events.skill_changed.emit(_skill(&"bag"), 0)
-	var button := view.button_for(&"bag")
+	Events.skill_changed.emit(_skill(&"damage"), 0)
+	var button := view.button_for(&"damage")
 	Events.money_changed.emit(9)
 	assert_eq(button.disabled, true, "too poor")
 	assert_eq(button.modulate, view.config.locked_tint)
@@ -157,7 +157,7 @@ func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	assert_eq(button.disabled, false, "affordable")
 	assert_eq(button.modulate, Color.WHITE)
 	Events.money_changed.emit(10000)
-	Events.skill_changed.emit(_skill(&"bag"), 5)
+	Events.skill_changed.emit(_skill(&"damage"), 5)
 	assert_eq(button.disabled, true, "maxed")
 
 
