@@ -5,7 +5,7 @@ extends Node
 signal move_requested(direction: float)
 ## The player wants to jump.
 signal jump_requested
-## The player tapped or clicked a point of the world to mine it.
+## The player is clicking or touching a point of the world to mine it.
 signal mine_requested(at: Vector2)
 ## The pickaxe swings at a point that is within reach.
 signal hit_requested(at: Vector2, radius: float)
@@ -23,3 +23,7 @@ signal aim_changed(at: Vector2)
 signal target_requested(at: Vector2, radius: float)
 ## The tiles that a click would damage right now.
 signal cells_targeted(cells: Array[Vector2i])
+## The mouse moved to this spot of the screen, or left the game (Vector2.INF).
+signal pointer_moved(screen_position: Vector2)
+## How recharged the pickaxe is, from 0 just after a hit to 1 when ready.
+signal cooldown_changed(charge: float)

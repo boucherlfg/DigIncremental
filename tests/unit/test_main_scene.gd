@@ -54,6 +54,9 @@ func test_clicking_the_tile_underfoot_mines_it() -> void:
 	event.position = get_viewport().get_canvas_transform() * tiles.to_global(tiles.map_to_local(cell))
 	for i in 5:
 		assert_eq(tiles.has_tile(cell), true, "before hit %d" % (i + 1))
+		event.pressed = true
+		get_viewport().push_input(event, true)
+		event.pressed = false
 		get_viewport().push_input(event, true)
 		await physics_frames(65)
 	assert_eq(tiles.has_tile(cell), false)
@@ -78,3 +81,23 @@ func test_camera_stops_at_the_sides_and_bottom_of_the_level() -> void:
 		await physics_frames(2)
 		await get_tree().process_frame
 		assert_eq(camera.get_screen_center_position(), cases[at], str(at))
+
+
+func test_holding_the_click_mines_a_tile_through() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	var tiles: TileField = main.get_node("TileField")
+	var player: Player = main.get_node("Player")
+	await physics_frames(10)
+	await get_tree().process_frame
+	var cell := tiles.local_to_map(tiles.to_local(player.position + Vector2(6, 22)))
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = get_viewport().get_canvas_transform() * tiles.to_global(tiles.map_to_local(cell))
+	get_viewport().push_input(event, true)
+	await physics_frames(200)
+	assert_eq(tiles.has_tile(cell), true, "not before the fifth swing")
+	await physics_frames(100)
+	assert_eq(tiles.has_tile(cell), false)
+	event.pressed = false
+	get_viewport().push_input(event, true)

@@ -1,0 +1,36 @@
+class_name MouseCursor
+extends TextureProgressBar
+## A circle that stands in for the mouse arrow and fills as the pickaxe recharges.
+
+@export var config: MiningConfig
+
+
+func _ready() -> void:
+	texture_under = config.cursor_ring
+	texture_progress = config.cursor_fill
+	fill_mode = FILL_BOTTOM_TO_TOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	max_value = 1.0
+	step = 0.0
+	value = 1.0
+	size = texture_under.get_size()
+	scale = Vector2.ONE * config.hit_diameter / size.x
+	hide()
+	Events.pointer_moved.connect(_on_pointer_moved)
+	Events.cooldown_changed.connect(_on_cooldown_changed)
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## The arrow is only hidden while the circle is there to replace it.
+func _on_pointer_moved(screen_position: Vector2) -> void:
+	visible = screen_position.is_finite()
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if visible else Input.MOUSE_MODE_VISIBLE
+	if visible:
+		position = screen_position - size * scale / 2
+
+
+func _on_cooldown_changed(charge: float) -> void:
+	value = charge

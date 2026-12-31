@@ -16,7 +16,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	if _cooldown_left > 0.0:
+		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+		_publish_charge()
 
 
 func _on_player_moved(position: Vector2) -> void:
@@ -42,3 +44,8 @@ func _in_reach(at: Vector2) -> bool:
 ## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.
 func _on_hit_landed(_at: Vector2) -> void:
 	_cooldown_left = config.hit_cooldown
+	_publish_charge()
+
+
+func _publish_charge() -> void:
+	Events.cooldown_changed.emit(1.0 - _cooldown_left / config.hit_cooldown)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://src/touch/jump_button.gd" id="8"]
 [ext_resource type="Resource" path="res://resources/touch_config.tres" id="9"]
 [ext_resource type="Script" path="res://src/level/tile_field.gd" id="10"]
-[ext_resource type="Script" path="res://src/input/tap_input.gd" id="11"]
+[ext_resource type="Script" path="res://src/input/mine_input.gd" id="11"]
 [ext_resource type="Script" path="res://src/mining/pickaxe.gd" id="12"]
 [ext_resource type="Resource" path="res://resources/mining_config.tres" id="13"]
 [ext_resource type="Script" path="res://src/level/crack_layer.gd" id="14"]
@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/camera/level_camera.gd" id="21"]
 [ext_resource type="Script" path="res://src/level/target_highlight.gd" id="22"]
 [ext_resource type="Script" path="res://src/input/hover_input.gd" id="23"]
+[ext_resource type="Script" path="res://src/ui/mouse_cursor.gd" id="24"]
 
 [node name="Main" type="Node2D"]
 
@@ -45,9 +46,8 @@ config = ExtResource("4")
 [node name="HoverInput" type="Node2D" parent="."]
 script = ExtResource("23")
 
-[node name="TapInput" type="Node2D" parent="."]
+[node name="MineInput" type="Node2D" parent="."]
 script = ExtResource("11")
-config = ExtResource("13")
 
 [node name="Pickaxe" type="Node" parent="."]
 script = ExtResource("12")
@@ -92,3 +92,10 @@ script = ExtResource("18")
 [node name="FullscreenButton" type="TextureButton" parent="Hud"]
 script = ExtResource("19")
 config = ExtResource("20")
+
+[node name="CursorLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="MouseCursor" type="TextureProgressBar" parent="CursorLayer"]
+script = ExtResource("24")
+config = ExtResource("13")
