@@ -30,3 +30,9 @@ func _exit_tree() -> void:
 	for connection in _connections:
 		var event: Signal = connection[0]
 		event.disconnect(connection[1])
+
+
+## Lets the physics simulation advance.
+func physics_frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame

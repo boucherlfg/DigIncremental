@@ -1,8 +1,11 @@
 # DigIncremental
 
-Godot 4.8 incremental digging game, exported to the web and deployed to GitHub Pages.
+Godot 4.8 sidescrolling incremental digging game, exported to the web and deployed to GitHub Pages.
 
 ## Rules
+
+**Do not infer requirements.** Build only what was asked for. Before doing anything that was not
+asked for (extra features, placeholder content, design choices the request leaves open), ask first.
 
 1. **Tests with every change.** Every new feature gets tests. When a feature changes, update its
    tests in the same commit. A bug fix gets a test that fails without the fix. Never delete or

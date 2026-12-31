@@ -1,53 +1,20 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://src/digging/digger.gd" id="1"]
-[ext_resource type="Script" path="res://src/economy/wallet.gd" id="2"]
-[ext_resource type="Script" path="res://src/shop/upgrade_shop.gd" id="3"]
-[ext_resource type="Script" path="res://src/ui/coin_label.gd" id="4"]
-[ext_resource type="Script" path="res://src/ui/dig_button.gd" id="5"]
-[ext_resource type="Script" path="res://src/ui/upgrade_list.gd" id="6"]
-[ext_resource type="Resource" path="res://resources/dig_config.tres" id="7"]
-[ext_resource type="Resource" path="res://resources/upgrade_catalog.tres" id="8"]
-[ext_resource type="Resource" path="res://resources/ui_text.tres" id="9"]
+[ext_resource type="Script" path="res://src/level/level.gd" id="1"]
+[ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
+[ext_resource type="Script" path="res://src/player/player.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/level_config.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/player_config.tres" id="5"]
 
-[node name="Main" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Main" type="Node2D"]
 
-[node name="Digger" type="Node" parent="."]
+[node name="Level" type="StaticBody2D" parent="."]
 script = ExtResource("1")
-config = ExtResource("7")
+config = ExtResource("4")
 
-[node name="Wallet" type="Node" parent="."]
+[node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
 
-[node name="UpgradeShop" type="Node" parent="."]
+[node name="Player" type="CharacterBody2D" parent="."]
 script = ExtResource("3")
-catalog = ExtResource("8")
-
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Column" type="VBoxContainer" parent="Center"]
-layout_mode = 2
-
-[node name="CoinLabel" type="Label" parent="Center/Column"]
-layout_mode = 2
-horizontal_alignment = 1
-script = ExtResource("4")
-ui_text = ExtResource("9")
-
-[node name="DigButton" type="Button" parent="Center/Column"]
-layout_mode = 2
-script = ExtResource("5")
-ui_text = ExtResource("9")
-
-[node name="UpgradeList" type="VBoxContainer" parent="Center/Column"]
-layout_mode = 2
-script = ExtResource("6")
-ui_text = ExtResource("9")
+config = ExtResource("5")

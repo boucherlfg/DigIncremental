@@ -1,23 +1,27 @@
 extends TestCase
-## End to end: the shipped scene wires input, economy, shop and UI together.
+## End to end: real key presses move the player in the shipped scene.
 
 
-func test_dig_buy_and_dig_again() -> void:
+func _key(keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func test_keys_move_and_jump() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
-	await get_tree().process_frame
+	var player: Player = main.get_node("Player")
+	await physics_frames(10)
+	var start := player.position
 
-	var dig: Button = main.get_node("Center/Column/DigButton")
-	var label: Label = main.get_node("Center/Column/CoinLabel")
-	var list: UpgradeList = main.get_node("Center/Column/UpgradeList")
-	assert_eq(label.text, "Coins: 0")
+	_key(KEY_RIGHT, true)
+	await physics_frames(10)
+	_key(KEY_RIGHT, false)
+	assert_eq(player.position.x > start.x, true, "moved right")
 
-	for i in 10:
-		dig.pressed.emit()
-	assert_eq(label.text, "Coins: 10")
-
-	list.button_for(&"shovel").pressed.emit()
-	assert_eq(label.text, "Coins: 0")
-	assert_eq(list.button_for(&"shovel").text, "Better shovel (lvl 1): 15 coins")
-
-	dig.pressed.emit()
-	assert_eq(label.text, "Coins: 2")
+	_key(KEY_SPACE, true)
+	await physics_frames(10)
+	_key(KEY_SPACE, false)
+	assert_eq(player.position.y < start.y - 20, true, "jumped")
