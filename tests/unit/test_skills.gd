@@ -36,7 +36,7 @@ func test_buying_takes_the_money_and_raises_the_level() -> void:
 	Events.skill_purchase_requested.emit(&"damage")
 	Events.skill_purchase_requested.emit(&"damage")
 	assert_eq(tree.level_of(&"damage"), 2, "the third costs too much")
-	assert_eq(wallet.money, 10)
+	assert_eq(wallet.money, 22)
 
 
 func test_a_hidden_skill_cannot_be_bought() -> void:
@@ -141,7 +141,7 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	view.button_for(&"damage").pressed.emit()
 	assert_eq(view.button_for(&"bag").visible, true)
 	assert_eq(view.button_for(&"radius").visible, false)
-	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/5  $25")
+	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/5  $13")
 
 
 func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
