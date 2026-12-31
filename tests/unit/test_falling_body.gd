@@ -10,7 +10,7 @@ func _start() -> Node:
 func _dig(main: Node, columns: Array) -> void:
 	var tiles: TileField = main.get_node("TileField")
 	for column: int in columns:
-		Events.hit_requested.emit(tiles.to_global(tiles.map_to_local(Vector2i(column, 0))), 100.0, 0.0)
+		Events.hit_requested.emit(tiles.to_global(tiles.map_to_local(Vector2i(column, 0))), 100.0)
 	await physics_frames(30)
 
 

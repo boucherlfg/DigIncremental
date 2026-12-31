@@ -36,9 +36,9 @@ func test_a_tile_breaks_on_the_fifth_hit_only_itself() -> void:
 	var tiles := _make_tiles()
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	for i in 4:
-		Events.hit_requested.emit(at, 1.0, 0.0)
+		Events.hit_requested.emit(at, 1.0)
 	assert_eq(tiles.has_tile(Vector2i(3, 0)), true, "after four")
-	Events.hit_requested.emit(at, 1.0, 0.0)
+	Events.hit_requested.emit(at, 1.0)
 	assert_eq(tiles.has_tile(Vector2i(3, 0)), false, "after five")
 	assert_eq(tiles.has_tile(Vector2i(4, 0)), true, "neighbour")
 
@@ -48,7 +48,7 @@ func test_hitting_empty_air_reports_nothing() -> void:
 	var cells: Array[Vector2i] = []
 	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: cells.append(cell))
 	listen(Events.hit_landed, func(_at: Vector2) -> void: cells.append(Vector2i.ZERO))
-	Events.hit_requested.emit(Vector2(10, 10), 1.0, 0.0)
+	Events.hit_requested.emit(Vector2(10, 10), 1.0)
 	assert_eq(cells.size(), 0)
 
 
@@ -61,7 +61,7 @@ func test_any_tile_can_be_hit_even_one_that_is_buried() -> void:
 	var tiles := _make_tiles()
 	var hit: Array[Vector2i] = []
 	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: hit.append(cell))
-	Events.hit_requested.emit(_tile_point(tiles, 3.5, 3.5), 1.0, 0.0)
+	Events.hit_requested.emit(_tile_point(tiles, 3.5, 3.5), 1.0)
 	assert_eq(hit, [Vector2i(3, 3)] as Array[Vector2i])
 
 
@@ -109,8 +109,8 @@ func test_a_damaged_tile_recovers_one_hit_every_five_seconds() -> void:
 	var at := tiles.to_global(tiles.map_to_local(cell))
 	var damage: Array[int] = []
 	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
-	Events.hit_requested.emit(at, 1.0, 0.0)
-	Events.hit_requested.emit(at, 1.0, 0.0)
+	Events.hit_requested.emit(at, 1.0)
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.9)
 	assert_eq(damage, [1, 2] as Array[int], "not yet")
 	tiles._physics_process(0.2)
@@ -125,8 +125,8 @@ func test_a_new_hit_restarts_the_healing_timer() -> void:
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	var damage: Array[int] = []
 	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
-	Events.hit_requested.emit(at, 1.0, 0.0)
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.0)
-	Events.hit_requested.emit(at, 1.0, 0.0)
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.0)
 	assert_eq(damage, [1, 2] as Array[int])

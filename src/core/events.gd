@@ -8,7 +8,7 @@ signal jump_requested
 ## The player is clicking or touching a point of the world to mine it.
 signal mine_requested(at: Vector2)
 ## The pickaxe swings at a point that is within reach.
-signal hit_requested(at: Vector2, damage: float, radius: float)
+signal hit_requested(at: Vector2, damage: float)
 ## A swing damaged a tile, at this point of it.
 signal hit_landed(at: Vector2)
 ## A tile's damage changed: it now carries this many hits.
@@ -20,7 +20,7 @@ signal fullscreen_requested
 ## The mouse points at this spot of the world, or at Vector2.INF for nowhere.
 signal aim_changed(at: Vector2)
 ## Which tiles would a swing at this point damage? Vector2.INF means none.
-signal target_requested(at: Vector2, radius: float)
+signal target_requested(at: Vector2)
 ## The tiles that a click would damage right now.
 signal cells_targeted(cells: Array[Vector2i])
 ## The first stage of casting a ray: solid things shorten it.
@@ -52,7 +52,7 @@ signal payment_requested(order_id: StringName, cost: int)
 ## The money for an order was taken.
 signal payment_accepted(order_id: StringName)
 ## A swing at this point was turned down because the inventory is full.
-signal mine_refused(at: Vector2, radius: float)
+signal mine_refused(at: Vector2)
 ## The tiles that swing would have damaged.
 signal cells_refused(cells: Array[Vector2i])
 ## The seller's menu was opened or closed.

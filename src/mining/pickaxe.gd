@@ -33,10 +33,6 @@ func damage() -> float:
 	return 1.0 + _bonus.get(&"damage", 0.0)
 
 
-func radius() -> float:
-	return _bonus.get(&"radius", 0.0)
-
-
 func cooldown() -> float:
 	return maxf(config.hit_cooldown - _bonus.get(&"speed", 0.0), 0.05)
 
@@ -57,17 +53,17 @@ func _on_mine_requested(at: Vector2) -> void:
 	if ray.action.is_valid():
 		ray.action.call()
 	elif _inventory_full and _in_reach(at):
-		Events.mine_refused.emit(at, radius())
+		Events.mine_refused.emit(at)
 	elif _cooldown_left == 0.0 and _in_reach(at):
-		Events.hit_requested.emit(at, damage(), radius())
+		Events.hit_requested.emit(at, damage())
 
 
 func _on_aim_changed(at: Vector2) -> void:
 	var can_mine := at.is_finite() and _player_position.is_finite() and not _inventory_full
 	if can_mine and _in_reach(at) and not _cast(at).action.is_valid():
-		Events.target_requested.emit(at, radius())
+		Events.target_requested.emit(at)
 	else:
-		Events.target_requested.emit(Vector2.INF, 0.0)
+		Events.target_requested.emit(Vector2.INF)
 
 
 func _in_reach(at: Vector2) -> bool:

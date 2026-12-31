@@ -86,24 +86,20 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 		ray.end = found[1]
 
 
-## The tiles a swing damages: of those within the radius, the ones closest to the
-## point, up to as many as one swing may mine.
-func cells_for(at: Vector2, radius: float) -> Array[Vector2i]:
+## The tiles a swing damages: the ones closest to the point, as many as one swing
+## may mine.
+func cells_for(at: Vector2) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if not at.is_finite():
 		return cells
 	var local := to_local(at)
-	var reach := Vector2(radius, radius)
-	var first := local_to_map(local - reach)
-	var last := local_to_map(local + reach)
 	var under := _cell_at(at)
-	for x in range(first.x, last.x + 1):
-		for y in range(first.y, last.y + 1):
-			var cell := Vector2i(x, y)
-			var corner := Vector2(cell * config.tile_size)
-			var nearest := local.clamp(corner, corner + Vector2(tile_set.tile_size))
-			if has_tile(cell) and (cell == under or local.distance_to(nearest) < radius):
-				cells.append(cell)
+	# Far enough around the point to hold that many, but no farther.
+	var span := ceili(sqrt(1 + _extra_blocks))
+	for x in range(under.x - span, under.x + span + 1):
+		for y in range(under.y - span, under.y + span + 1):
+			if has_tile(Vector2i(x, y)):
+				cells.append(Vector2i(x, y))
 	cells.sort_custom(_is_closer.bind(local))
 	return cells.slice(0, 1 + _extra_blocks)
 
@@ -128,21 +124,21 @@ func _on_skill_changed(skill: SkillData, level: int) -> void:
 		_extra_blocks = roundi(skill.per_level * level)
 
 
-func _on_hit_requested(at: Vector2, damage: float, radius: float) -> void:
-	var cells := cells_for(at, radius)
+func _on_hit_requested(at: Vector2, damage: float) -> void:
+	var cells := cells_for(at)
 	for cell in cells:
 		_damage(cell, damage)
 	if not cells.is_empty():
 		Events.hit_landed.emit(at)
 
 
-func _on_target_requested(at: Vector2, radius: float) -> void:
-	Events.cells_targeted.emit(cells_for(at, radius))
+func _on_target_requested(at: Vector2) -> void:
+	Events.cells_targeted.emit(cells_for(at))
 
 
 ## Empty air has nothing to refuse, so it reports nothing.
-func _on_mine_refused(at: Vector2, radius: float) -> void:
-	var cells := cells_for(at, radius)
+func _on_mine_refused(at: Vector2) -> void:
+	var cells := cells_for(at)
 	if not cells.is_empty():
 		Events.cells_refused.emit(cells)
 

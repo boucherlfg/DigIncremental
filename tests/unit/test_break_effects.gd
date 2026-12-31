@@ -27,9 +27,9 @@ func test_a_broken_tile_is_announced_at_its_centre() -> void:
 	listen(Events.tile_broken, func(at: Vector2, _block: BlockType) -> void: broken.append(at))
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	for i in 4:
-		Events.hit_requested.emit(at + Vector2(3, 2), 1.0, 0.0)
+		Events.hit_requested.emit(at + Vector2(3, 2), 1.0)
 	assert_eq(broken.size(), 0, "only damaged")
-	Events.hit_requested.emit(at + Vector2(3, 2), 1.0, 0.0)
+	Events.hit_requested.emit(at + Vector2(3, 2), 1.0)
 	assert_eq(broken, [at] as Array[Vector2])
 
 

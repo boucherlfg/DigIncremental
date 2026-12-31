@@ -8,7 +8,7 @@ func test_a_full_inventory_refuses_swings_within_reach() -> void:
 	pickaxe.config = _mining
 	add(pickaxe)
 	var refused: Array[Vector2] = []
-	listen(Events.mine_refused, func(at: Vector2, _radius: float) -> void: refused.append(at))
+	listen(Events.mine_refused, func(at: Vector2) -> void: refused.append(at))
 	Events.player_moved.emit(Vector2.ZERO, true)
 	Events.mine_requested.emit(Vector2(10, 0))
 	assert_eq(refused.size(), 0, "room left")
@@ -24,7 +24,7 @@ func test_the_tile_turns_red_then_recovers() -> void:
 	var flash: RefusedFlash = main.get_node("RefusedFlash")
 	await physics_frames(2)
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
-	Events.mine_refused.emit(at, 0.0)
+	Events.mine_refused.emit(at)
 	assert_eq(flash.get_used_cells(), [Vector2i(3, 0)] as Array[Vector2i])
 	await get_tree().create_timer(_mining.refused_seconds + 0.2).timeout
 	assert_eq(flash.get_used_cells().size(), 0)
@@ -36,5 +36,5 @@ func test_refusing_empty_air_shows_nothing() -> void:
 	add(tiles)
 	var reports: Array[int] = []
 	listen(Events.cells_refused, func(cells: Array[Vector2i]) -> void: reports.append(cells.size()))
-	Events.mine_refused.emit(Vector2(10, 10), 0.0)
+	Events.mine_refused.emit(Vector2(10, 10))
 	assert_eq(reports.size(), 0)

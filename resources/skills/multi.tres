@@ -9,5 +9,5 @@ display_name = "Blocks +1"
 per_level = 1.0
 costs = Array[int]([5, 13, 30, 75, 188])
 endless_growth = 2.5
-parent = &"radius"
-parent_level = 1
+parent = &"damage"
+parent_level = 2
