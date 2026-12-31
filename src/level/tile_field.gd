@@ -10,6 +10,8 @@ var _heal_left: Dictionary[Vector2i, float] = {}
 var _patch_size: Vector2i
 ## Rows laid so far, from the top. A row is laid only once, so dug holes stay.
 var _rows_laid: int = 0
+## Blocks one swing may damage beyond the first, from the skill tree.
+var _extra_blocks: int = 0
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	Events.target_requested.connect(_on_target_requested)
 	Events.mine_refused.connect(_on_mine_refused)
 	Events.player_moved.connect(_on_player_moved)
+	Events.skill_changed.connect(_on_skill_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -83,7 +86,8 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 		ray.end = found[1]
 
 
-## The tiles a swing damages: the one under the point, and any within the radius.
+## The tiles a swing damages: of those within the radius, the ones closest to the
+## point, up to as many as one swing may mine.
 func cells_for(at: Vector2, radius: float) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if not at.is_finite():
@@ -100,7 +104,28 @@ func cells_for(at: Vector2, radius: float) -> Array[Vector2i]:
 			var nearest := local.clamp(corner, corner + Vector2(tile_set.tile_size))
 			if has_tile(cell) and (cell == under or local.distance_to(nearest) < radius):
 				cells.append(cell)
-	return cells
+	cells.sort_custom(_is_closer.bind(local))
+	return cells.slice(0, 1 + _extra_blocks)
+
+
+## By distance to the tile, so that the one under the point wins, then to its centre.
+func _is_closer(a: Vector2i, b: Vector2i, point: Vector2) -> bool:
+	var gap_a := _gap(a, point)
+	var gap_b := _gap(b, point)
+	if gap_a != gap_b:
+		return gap_a < gap_b
+	return map_to_local(a).distance_squared_to(point) < map_to_local(b).distance_squared_to(point)
+
+
+## Distance from the point to the nearest edge of the tile, 0 inside it.
+func _gap(cell: Vector2i, point: Vector2) -> float:
+	var corner := Vector2(cell * config.tile_size)
+	return point.distance_to(point.clamp(corner, corner + Vector2(tile_set.tile_size)))
+
+
+func _on_skill_changed(skill: SkillData, level: int) -> void:
+	if skill.id == &"multi":
+		_extra_blocks = roundi(skill.per_level * level)
 
 
 func _on_hit_requested(at: Vector2, damage: float, radius: float) -> void:

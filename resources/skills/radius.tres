@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"radius"
-display_name = "Radius +8"
-per_level = 8.0
+display_name = "Radius +3"
+per_level = 3.0
 costs = Array[int]([5, 13, 30, 75, 188])
 parent = &"damage"
 parent_level = 2

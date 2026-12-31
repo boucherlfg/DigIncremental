@@ -24,8 +24,8 @@ func is_revealed(skill: SkillData) -> bool:
 
 func _on_purchase_requested(id: StringName) -> void:
 	var skill := _find(id)
-	if skill != null and is_revealed(skill) and level_of(id) < skill.costs.size():
-		Events.payment_requested.emit(id, skill.costs[level_of(id)])
+	if skill != null and is_revealed(skill) and not skill.is_maxed(level_of(id)):
+		Events.payment_requested.emit(id, skill.cost_of(level_of(id)))
 
 
 func _on_payment_accepted(order_id: StringName) -> void:

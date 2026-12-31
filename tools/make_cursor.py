@@ -2,12 +2,18 @@
 """Draws the cursor's ring and fill. Run from the repository root after editing the art."""
 from PIL import Image, ImageDraw
 
-# Drawn large and shown at the size of the hit circle, so the ring is thick.
-SIZE = 24
-ring = Image.new("RGBA", (SIZE, SIZE))
-ImageDraw.Draw(ring).ellipse((0, 0, SIZE - 1, SIZE - 1), (0, 0, 0, 90), (255, 255, 255, 255), 4)
-ring.save("assets/cursor_ring.png")
+# Much larger than it is shown, and drawn at four times that, so the edges stay smooth.
+SIZE = 96
+SUPERSAMPLE = 4
+RING_WIDTH = SIZE // 6
 
-fill = Image.new("RGBA", (SIZE, SIZE))
-ImageDraw.Draw(fill).ellipse((0, 0, SIZE - 1, SIZE - 1), (255, 214, 90, 255))
-fill.save("assets/cursor_fill.png")
+
+def circle(path, fill, outline=None, width=0):
+    big = SIZE * SUPERSAMPLE
+    image = Image.new("RGBA", (big, big), (*(outline or fill)[:3], 0))
+    ImageDraw.Draw(image).ellipse((0, 0, big - 1, big - 1), fill, outline, width * SUPERSAMPLE)
+    image.resize((SIZE, SIZE), Image.LANCZOS).save(path)
+
+
+circle("assets/cursor_ring.png", (0, 0, 0, 90), (255, 255, 255, 255), RING_WIDTH)
+circle("assets/cursor_fill.png", (255, 214, 90, 255))

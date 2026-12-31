@@ -100,9 +100,12 @@ func _refresh() -> void:
 		_buttons[id].visible = shown
 		if _links.has(id):
 			_links[id].visible = shown
-		var maxed := level >= skill.costs.size()
-		var price := config.maxed_text if maxed else config.cost_format % skill.costs[level]
+		var maxed := skill.is_maxed(level)
+		var price := config.maxed_text if maxed else config.cost_format % skill.cost_of(level)
 		var button := _buttons[id]
-		button.text = config.skill_format % [skill.display_name, level, skill.costs.size(), price]
-		button.disabled = maxed or _money < skill.costs[level]
+		if skill.is_endless():
+			button.text = config.endless_skill_format % [skill.display_name, level, price]
+		else:
+			button.text = config.skill_format % [skill.display_name, level, skill.costs.size(), price]
+		button.disabled = maxed or _money < skill.cost_of(level)
 		button.modulate = config.locked_tint if button.disabled else Color.WHITE

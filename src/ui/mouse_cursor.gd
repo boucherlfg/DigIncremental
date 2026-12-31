@@ -16,6 +16,8 @@ func _ready() -> void:
 	texture_progress = config.cursor_fill
 	fill_mode = FILL_BOTTOM_TO_TOP
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Smooth, unlike the pixel art: the circle is shown far smaller than its picture.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	max_value = 1.0
 	step = 0.0
 	value = 1.0

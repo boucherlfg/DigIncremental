@@ -76,7 +76,7 @@ func test_pickaxe_skills() -> void:
 	assert_eq(is_equal_approx(pickaxe.damage(), 5.0), true, "damage")
 	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.25), true, "cooldown")
 	assert_eq(pickaxe.reach(), 108.0)
-	assert_eq(pickaxe.radius(), 40.0)
+	assert_eq(pickaxe.radius(), 15.0)
 
 
 func test_damage_and_radius_on_the_tiles() -> void:
@@ -85,7 +85,9 @@ func test_damage_and_radius_on_the_tiles() -> void:
 	add(tiles)
 	var centre := tiles.to_global(tiles.map_to_local(Vector2i(5, 2)))
 	assert_eq(tiles.cells_for(centre, 0.0).size(), 1, "one tile without the skill")
-	assert_eq(tiles.cells_for(centre, 8.0).size(), 5, "its neighbours too")
+	assert_eq(tiles.cells_for(centre, 8.0).size(), 1, "no more than allowed")
+	Events.skill_changed.emit(_skill(&"multi"), 4)
+	assert_eq(tiles.cells_for(centre, 8.0).size(), 5)
 	Events.hit_requested.emit(centre, 5.0, 8.0)
 	assert_eq(tiles.has_tile(Vector2i(5, 2)), false)
 	assert_eq(tiles.has_tile(Vector2i(6, 2)), false)
@@ -194,3 +196,33 @@ func test_skill_nodes_are_opaque() -> void:
 		for y in image.get_height():
 			assert_eq(image.get_pixel(x, y).a, 1.0, "%d, %d" % [x, y])
 	assert_eq(config.locked_tint.a, 1.0)
+
+
+func test_a_bigger_circle_mines_only_the_allowed_blocks_closest_first() -> void:
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	# Just inside the right edge of (5, 2), so that (6, 2) is the next closest.
+	var at := tiles.to_global(Vector2(71.0, 30.0))
+	assert_eq(tiles.cells_for(at, 30.0), [Vector2i(5, 2)] as Array[Vector2i])
+	Events.skill_changed.emit(_skill(&"multi"), 1)
+	assert_eq(tiles.cells_for(at, 30.0), [Vector2i(5, 2), Vector2i(6, 2)] as Array[Vector2i])
+	Events.skill_changed.emit(_skill(&"multi"), 6)
+	assert_eq(tiles.cells_for(at, 30.0).size(), 7)
+
+
+func test_the_blocks_skill_never_maxes_and_keeps_getting_dearer() -> void:
+	var multi := _skill(&"multi")
+	assert_eq([multi.cost_of(0), multi.cost_of(4), multi.cost_of(5), multi.cost_of(6)], [5, 188, 470, 1175])
+	assert_eq(multi.is_maxed(100), false)
+	var tree := _make_tree(1000000)
+	for id: StringName in [&"damage", &"damage", &"radius"]:
+		Events.skill_purchase_requested.emit(id)
+	for i in 8:
+		Events.skill_purchase_requested.emit(&"multi")
+	assert_eq(tree.level_of(&"multi"), 8)
+	var view := SkillTreeView.new()
+	view.config = load("res://resources/shop_config.tres")
+	add(view)
+	Events.skill_changed.emit(multi, 8)
+	assert_eq(view.button_for(&"multi").text, "Blocks +1\nLv 8  $%d" % multi.cost_of(8))

@@ -9,6 +9,8 @@ extends Resource
 @export var money_format: String
 ## Name, level, number of levels and price.
 @export var skill_format: String
+## Name, level and price, for a skill whose levels never end.
+@export var endless_skill_format: String
 @export var cost_format: String
 @export var maxed_text: String
 @export var skill_size: Vector2
