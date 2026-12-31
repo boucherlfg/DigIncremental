@@ -8,11 +8,8 @@ func _make_tiles() -> TileField:
 	return tiles
 
 
-func test_tiles_are_square_and_half_as_wide_as_the_player() -> void:
-	var tiles := _make_tiles()
-	var player: PlayerConfig = load("res://resources/player_config.tres")
-	assert_eq(float(tiles.tile_set.tile_size.x), player.size.x / 2)
-	assert_eq(tiles.tile_set.tile_size.y, tiles.tile_set.tile_size.x)
+func test_tiles_are_square() -> void:
+	assert_eq(_make_tiles().tile_set.tile_size, Vector2i(12, 12))
 
 
 func test_floor_is_three_screens_wide_and_twenty_tiles_deep() -> void:

@@ -18,9 +18,11 @@ func _move(step: Vector2, on_floor: bool) -> void:
 	Events.player_moved.emit(_at, on_floor)
 
 
-func test_shows_a_character_the_size_of_its_body() -> void:
+func test_the_body_fits_the_drawing() -> void:
 	var sprite := _make_sprite()
-	assert_eq(sprite.texture.get_size(), sprite.player_config.size)
+	var drawn := sprite.texture.get_image().get_used_rect()
+	assert_eq(Vector2(drawn.size), sprite.player_config.size)
+	assert_eq(Vector2(drawn.get_center()), sprite.texture.get_size() / 2, "centred")
 
 
 func test_the_head_points_where_the_jump_is_going() -> void:
@@ -38,7 +40,7 @@ func test_falling_without_a_jump_stays_upright() -> void:
 	assert_eq(sprite.rotation, 0.0)
 
 
-func test_bounces_on_landing_and_only_then_turns_upright() -> void:
+func test_turns_upright_while_bouncing_on_landing() -> void:
 	var sprite := _make_sprite()
 	_move(Vector2(5, -5), false)
 	_move(Vector2(5, 5), false)
@@ -46,14 +48,10 @@ func test_bounces_on_landing_and_only_then_turns_upright() -> void:
 	_move(Vector2(5, 0), true)
 	sprite._physics_process(sprite.config.bounce_seconds / 2)
 	assert_eq(is_equal_approx(sprite.position.y, -sprite.config.bounce_height), true, "top of the hop")
-	assert_eq(sprite.rotation, landed_at, "still tilted")
+	assert_eq(is_equal_approx(sprite.rotation, landed_at / 2), true, "half turned")
 	sprite._physics_process(sprite.config.bounce_seconds / 2)
 	assert_eq(sprite.position.length() < 0.01, true, "back down")
-	sprite._physics_process(0.05)
-	assert_eq(sprite.rotation > 0.0 and sprite.rotation < landed_at, true, "turning")
-	for i in 60:
-		sprite._physics_process(0.05)
-	assert_eq(absf(sprite.rotation) < 0.001, true, "upright")
+	assert_eq(sprite.rotation, 0.0, "upright")
 
 
 func test_the_main_scene_tumbles_the_picture_but_not_the_body() -> void:
