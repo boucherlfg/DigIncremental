@@ -65,3 +65,7 @@ signal shop_visibility_changed(open: bool)
 signal tree_pressed
 ## That pointer is dragging, so its release is not a click.
 signal tree_dragged
+## The money shown in the seller's menu was clicked or tapped.
+signal money_tapped
+## Money is given for free.
+signal money_granted(amount: int)

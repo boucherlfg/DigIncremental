@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CheatConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/cheat_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+taps = 5
+max_gap_seconds = 0.6
+money = 1000
