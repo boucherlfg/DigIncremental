@@ -1,10 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
 [ext_resource type="Script" path="res://src/player/player.gd" id="3"]
 [ext_resource type="Resource" path="res://resources/level_config.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/player_config.tres" id="5"]
+[ext_resource type="Script" path="res://src/touch/touch_controls.gd" id="6"]
+[ext_resource type="Script" path="res://src/touch/touch_joystick.gd" id="7"]
+[ext_resource type="Script" path="res://src/touch/jump_button.gd" id="8"]
+[ext_resource type="Resource" path="res://resources/touch_config.tres" id="9"]
 
 [node name="Main" type="Node2D"]
 
@@ -18,3 +22,14 @@ script = ExtResource("2")
 [node name="Player" type="CharacterBody2D" parent="."]
 script = ExtResource("3")
 config = ExtResource("5")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+
+[node name="Joystick" type="Node2D" parent="TouchControls"]
+script = ExtResource("7")
+config = ExtResource("9")
+
+[node name="JumpButton" type="TouchScreenButton" parent="TouchControls"]
+script = ExtResource("8")
+config = ExtResource("9")

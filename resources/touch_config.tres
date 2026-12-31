@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TouchConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/touch_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/joystick_base.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/joystick_knob.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/jump_button.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+joystick_base = ExtResource("2")
+joystick_knob = ExtResource("3")
+joystick_radius = 48.0
+joystick_dead_zone = 0.25
+jump_button = ExtResource("4")
+jump_button_center = Vector2(576, 288)
