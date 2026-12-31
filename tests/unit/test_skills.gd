@@ -185,3 +185,12 @@ func test_the_layout_fans_branches_out_from_the_root() -> void:
 	assert_eq(placed[&"a"].is_equal_approx(Vector2(0, 10)), true, "a")
 	assert_eq(placed[&"b"].is_equal_approx(Vector2(0, -10)), true, "b")
 	assert_eq(placed[&"far"].is_equal_approx(Vector2(0, 20)), true, "farther along its branch")
+
+
+func test_skill_nodes_are_opaque() -> void:
+	var config: ShopConfig = load("res://resources/shop_config.tres")
+	var image := config.node.get_image()
+	for x in image.get_width():
+		for y in image.get_height():
+			assert_eq(image.get_pixel(x, y).a, 1.0, "%d, %d" % [x, y])
+	assert_eq(config.locked_tint.a, 1.0)

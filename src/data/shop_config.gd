@@ -18,8 +18,8 @@ extends Resource
 @export var tree_step: Vector2
 ## Where the first branch's slice of the circle begins, in degrees, 0 being right.
 @export var tree_start_angle: float
-## Brightens the panel art behind each skill, to stand out from the menu.
-@export var node_tint: Color
+## Art behind each skill: fully opaque, so that nothing shows through.
+@export var node: Texture2D
 ## Tint of a skill that cannot be bought right now.
 @export var locked_tint: Color
 @export var skill_font_size: int

@@ -79,9 +79,8 @@ func _arrange() -> void:
 
 func _node_box() -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
-	box.texture = config.panel
+	box.texture = config.node
 	box.set_texture_margin_all(2)
-	box.modulate_color = config.node_tint
 	return box
 
 
