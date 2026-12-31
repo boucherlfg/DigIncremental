@@ -13,16 +13,16 @@ var _dirt: BlockType = load("res://resources/blocks/dirt.tres")
 func _start(distance: float) -> void:
 	_main = add(load("res://src/main/main.tscn").instantiate())
 	_player = _main.get_node("Player")
-	_seller = _main.get_node("Seller")
+	_seller = _main.get_node("SellerBody/Seller")
 	_inventory = _main.get_node("Inventory")
 	_menu = _main.get_node("Hud/ShopMenu")
-	_player.position = _seller.position - Vector2(distance, 0)
+	_player.position = _seller.global_position - Vector2(distance, 0)
 	await physics_frames(5)
 
 
 func test_stands_on_the_floor_in_the_middle_of_the_level() -> void:
 	await _start(30)
-	assert_eq(_seller.position, Vector2(960, 304))
+	assert_eq(_seller.global_position, Vector2(960, 304))
 
 
 func test_clicking_him_in_range_opens_a_menu_that_sells_everything() -> void:
@@ -30,7 +30,7 @@ func test_clicking_him_in_range_opens_a_menu_that_sells_everything() -> void:
 	for i in 3:
 		Events.block_mined.emit(_dirt)
 	assert_eq(_menu.visible, false)
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	assert_eq(_menu.visible, true)
 	assert_eq(_inventory.used(), 3, "not sold yet")
 	_menu.sell_button.pressed.emit()
@@ -41,9 +41,9 @@ func test_clicking_him_in_range_opens_a_menu_that_sells_everything() -> void:
 func test_cannot_sell_out_of_range_or_when_pointing_elsewhere() -> void:
 	await _start(120)
 	Events.block_mined.emit(_dirt)
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	assert_eq(_menu.visible, false, "too far")
-	_player.position = _seller.position - Vector2(40, 0)
+	_player.position = _seller.global_position - Vector2(40, 0)
 	await physics_frames(2)
 	Events.mine_requested.emit(_player.position + Vector2(-20, 0))
 	assert_eq(_menu.visible, false, "other way")
@@ -55,9 +55,9 @@ func test_a_tile_in_the_way_blocks_the_sale() -> void:
 	var tiles: TileField = _main.get_node("TileField")
 	_player.set_physics_process(false)
 	# Down in the floor, beside the seller, with tiles between them.
-	_player.position = _seller.position + Vector2(-20, 30)
+	_player.position = _seller.global_position + Vector2(-20, 30)
 	Events.player_moved.emit(_player.position, true)
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	assert_eq(_menu.visible, false)
 	assert_eq(tiles.has_tile(tiles.local_to_map(tiles.to_local(Vector2(950, 330)))), true)
 
@@ -68,7 +68,7 @@ func test_clicking_him_does_not_mine_behind_him() -> void:
 	listen(Events.hit_requested, func(_at: Vector2, _damage: float, _radius: float) -> void: swings.append(true))
 	var targets: Array[Vector2] = []
 	listen(Events.target_requested, func(at: Vector2, _radius: float) -> void: targets.append(at))
-	var low := _seller.position + Vector2(0, 12)
+	var low := _seller.global_position + Vector2(0, 12)
 	Events.mine_requested.emit(low)
 	Events.aim_changed.emit(low)
 	assert_eq(swings.size(), 0)
@@ -88,7 +88,7 @@ func test_a_full_inventory_stops_mining_but_not_selling() -> void:
 	Events.aim_changed.emit(below)
 	assert_eq(swings.size(), 0, "no swing")
 	assert_eq(cells.size(), 0, "no shading")
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	_menu.sell_button.pressed.emit()
 	assert_eq(_inventory.used(), 0, "sold")
 	Events.mine_requested.emit(below)
@@ -133,10 +133,10 @@ func test_clicking_a_tile_beyond_him_mines_it_instead_of_selling() -> void:
 
 func test_the_menu_closes_with_its_button_or_by_walking_away() -> void:
 	await _start(40)
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	_menu.close_button.pressed.emit()
 	assert_eq(_menu.visible, false, "button")
-	Events.mine_requested.emit(_seller.position)
+	Events.mine_requested.emit(_seller.global_position)
 	_player.position.x -= 100
 	await physics_frames(3)
 	assert_eq(_menu.visible, false, "walked away")

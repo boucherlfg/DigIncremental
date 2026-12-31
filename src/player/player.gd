@@ -12,6 +12,8 @@ var _air_jumps_left: int = 0
 
 
 func _ready() -> void:
+	# Off the ground's layer, so that nothing else comes to rest on the character.
+	collision_layer = 2
 	position = config.spawn_position
 	_add_collision()
 	Events.move_requested.connect(_on_move_requested)

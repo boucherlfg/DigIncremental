@@ -1,9 +1,8 @@
 class_name Seller
 extends Sprite2D
-## Stands in the middle of the level and trades with a character within reach.
+## Trades with a character within reach.
 
 @export var config: SellerConfig
-@export var level: LevelConfig
 @export var mining: MiningConfig
 
 var _extra_reach: float = 0.0
@@ -11,8 +10,6 @@ var _extra_reach: float = 0.0
 
 func _ready() -> void:
 	texture = config.sprite
-	var floor_rect := level.floor_rect()
-	position = Vector2(floor_rect.get_center().x, floor_rect.position.y - texture.get_height() / 2.0)
 	Events.ray_probed.connect(_on_ray_probed)
 	Events.player_moved.connect(_on_player_moved)
 	Events.skill_changed.connect(_on_skill_changed)

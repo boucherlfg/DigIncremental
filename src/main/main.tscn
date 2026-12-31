@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://src/skills/skill_tree.gd" id="46"]
 [ext_resource type="Resource" path="res://resources/skill_catalog.tres" id="47"]
 [ext_resource type="Script" path="res://src/level/refused_flash.gd" id="48"]
+[ext_resource type="Script" path="res://src/seller/falling_body.gd" id="49"]
 
 [node name="Main" type="Node2D"]
 
@@ -83,13 +84,17 @@ config = ExtResource("35")
 [node name="Wallet" type="Node" parent="."]
 script = ExtResource("31")
 
-[node name="Seller" type="Sprite2D" parent="."]
-script = ExtResource("32")
+[node name="SellerBody" type="CharacterBody2D" parent="."]
+script = ExtResource("49")
 config = ExtResource("36")
 level = ExtResource("4")
+
+[node name="Seller" type="Sprite2D" parent="SellerBody"]
+script = ExtResource("32")
+config = ExtResource("36")
 mining = ExtResource("13")
 
-[node name="Shade" type="Sprite2D" parent="Seller"]
+[node name="Shade" type="Sprite2D" parent="SellerBody/Seller"]
 script = ExtResource("43")
 config = ExtResource("36")
 
