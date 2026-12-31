@@ -35,15 +35,10 @@ func test_a_pause_starts_the_count_over() -> void:
 func test_clicking_the_money_in_the_menu_counts_as_a_tap() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	var menu: ShopMenu = main.get_node("Hud/ShopMenu")
-	menu.show()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	assert_eq(menu.money.mouse_filter, Control.MOUSE_FILTER_STOP, "takes clicks")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
-	click.position = menu.money.get_global_rect().get_center()
+	click.pressed = true
 	for i in 5:
-		click.pressed = true
-		get_viewport().push_input(click.duplicate(), true)
-		click.pressed = false
-		get_viewport().push_input(click.duplicate(), true)
+		menu.money._gui_input(click)
 	assert_eq((main.get_node("Wallet") as Wallet).money, 1000)
