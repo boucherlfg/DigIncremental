@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://resources/mining_config.tres" id="13"]
 [ext_resource type="Script" path="res://src/level/crack_layer.gd" id="14"]
 [ext_resource type="Script" path="res://src/mining/hit_flash.gd" id="15"]
+[ext_resource type="Script" path="res://src/player/miner_sprite.gd" id="16"]
+[ext_resource type="Resource" path="res://resources/animation_config.tres" id="17"]
 
 [node name="Main" type="Node2D"]
 
@@ -44,6 +46,11 @@ script = ExtResource("2")
 [node name="Player" type="CharacterBody2D" parent="."]
 script = ExtResource("3")
 config = ExtResource("5")
+
+[node name="Sprite" type="Sprite2D" parent="Player"]
+script = ExtResource("16")
+player_config = ExtResource("5")
+config = ExtResource("17")
 
 [node name="Camera" type="Camera2D" parent="Player"]
 

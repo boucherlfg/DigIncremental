@@ -1,7 +1,6 @@
 class_name TouchJoystick
 extends Node2D
-## A floating joystick: appears under a thumb on the left half of the screen and
-## turns its tilt into movement events.
+## A fixed joystick: turns the tilt of a thumb that landed on it into movement events.
 
 @export var config: TouchConfig
 
@@ -16,29 +15,27 @@ func _ready() -> void:
 	add_child(base)
 	_knob.texture = config.joystick_knob
 	add_child(_knob)
-	hide()
+	position = config.joystick_center
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and _finger == -1 and event.position.x < get_viewport_rect().size.x / 2:
-			_grab(event.index, event.position)
+		if event.pressed and _finger == -1 and position.distance_to(event.position) <= config.joystick_radius:
+			_grab(event.index, event.position - position)
 		elif not event.pressed and event.index == _finger:
 			_release()
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_tilt(event.position - position)
 
 
-func _grab(finger: int, at: Vector2) -> void:
+func _grab(finger: int, offset: Vector2) -> void:
 	_finger = finger
-	position = at
-	_knob.position = Vector2.ZERO
-	show()
+	_tilt(offset)
 
 
 func _release() -> void:
 	_finger = -1
-	hide()
+	_knob.position = Vector2.ZERO
 	_request(0.0)
 
 

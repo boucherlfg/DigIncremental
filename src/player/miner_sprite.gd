@@ -1,0 +1,44 @@
+class_name MinerSprite
+extends Sprite2D
+## Animates the miner's picture: bobs while walking and darts toward each hit.
+## Only the picture moves; the body that collides stays put.
+
+@export var player_config: PlayerConfig
+@export var config: AnimationConfig
+
+var _miner_position := Vector2.INF
+var _walking: bool = false
+var _walk_time: float = 0.0
+var _lunge_direction := Vector2.ZERO
+var _lunge_left: float = 0.0
+
+
+func _ready() -> void:
+	texture = player_config.sprite
+	Events.player_moved.connect(_on_player_moved)
+	Events.hit_landed.connect(_on_hit_landed)
+
+
+func _physics_process(delta: float) -> void:
+	_walk_time = _walk_time + delta if _walking else 0.0
+	_lunge_left = maxf(_lunge_left - delta, 0.0)
+	position = _bob() + _lunge()
+
+
+func _bob() -> Vector2:
+	return Vector2.UP * absf(sin(_walk_time * PI * config.bobs_per_second)) * config.bob_height
+
+
+func _lunge() -> Vector2:
+	var progress := 1.0 - _lunge_left / config.lunge_seconds
+	return _lunge_direction * sin(progress * PI) * config.lunge_distance
+
+
+func _on_player_moved(at: Vector2) -> void:
+	_walking = _miner_position.is_finite() and not is_equal_approx(at.x, _miner_position.x)
+	_miner_position = at
+
+
+func _on_hit_landed(at: Vector2) -> void:
+	_lunge_direction = _miner_position.direction_to(at)
+	_lunge_left = config.lunge_seconds

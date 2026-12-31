@@ -11,7 +11,6 @@ var _jump_queued: bool = false
 func _ready() -> void:
 	position = config.spawn_position
 	_add_collision()
-	_add_sprite()
 	Events.move_requested.connect(_on_move_requested)
 	Events.jump_requested.connect(_on_jump_requested)
 
@@ -40,8 +39,3 @@ func _add_collision() -> void:
 	var collision := CollisionShape2D.new()
 	collision.shape = shape
 	add_child(collision)
-
-func _add_sprite() -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = config.sprite
-	add_child(sprite)

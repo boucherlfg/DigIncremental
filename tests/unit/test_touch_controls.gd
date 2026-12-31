@@ -29,40 +29,43 @@ func _record_directions() -> Array[float]:
 	return directions
 
 
-func test_joystick_appears_under_the_thumb_and_hides_on_release() -> void:
+func test_joystick_stays_bottom_left_and_recenters_on_release() -> void:
 	var joystick := _make_joystick()
-	assert_eq(joystick.visible, false)
-	_touch(0, Vector2(100, 200), true)
+	var center := joystick.config.joystick_center
+	var knob: Sprite2D = joystick.get_child(1)
 	assert_eq(joystick.visible, true)
-	assert_eq(joystick.position, Vector2(100, 200))
-	_touch(0, Vector2(100, 200), false)
-	assert_eq(joystick.visible, false)
+	assert_eq(joystick.position, center)
+	_touch(0, center + Vector2(30, 0), true)
+	assert_eq(joystick.position, center)
+	assert_eq(knob.position, Vector2(30, 0))
+	_touch(0, center, false)
+	assert_eq(knob.position, Vector2.ZERO)
 
 
 func test_joystick_tilt_moves_at_full_speed_outside_the_dead_zone() -> void:
-	_make_joystick()
+	var center := _make_joystick().config.joystick_center
 	var directions := _record_directions()
-	_touch(0, Vector2(100, 200), true)
-	_drag(0, Vector2(105, 200))
-	_drag(0, Vector2(120, 200))
-	_drag(0, Vector2(200, 200))
-	_drag(0, Vector2(70, 200))
-	_touch(0, Vector2(70, 200), false)
+	_touch(0, center, true)
+	_drag(0, center + Vector2(5, 0))
+	_drag(0, center + Vector2(20, 0))
+	_drag(0, center + Vector2(100, 0))
+	_drag(0, center + Vector2(-30, 0))
+	_touch(0, center, false)
 	assert_eq(directions, [1.0, -1.0, 0.0] as Array[float])
 
 
-func test_joystick_ignores_the_right_half_and_other_fingers() -> void:
+func test_joystick_only_takes_one_thumb_that_lands_on_it() -> void:
 	var joystick := _make_joystick()
+	var center := joystick.config.joystick_center
 	var directions := _record_directions()
-	_touch(0, Vector2(500, 200), true)
-	assert_eq(joystick.visible, false)
-	_touch(1, Vector2(100, 200), true)
-	_touch(2, Vector2(200, 200), true)
-	_drag(2, Vector2(260, 200))
-	_touch(2, Vector2(260, 200), false)
-	assert_eq(joystick.position, Vector2(100, 200))
-	assert_eq(joystick.visible, true)
-	assert_eq(directions.size(), 0)
+	_touch(0, center + Vector2(joystick.config.joystick_radius + 2, 0), true)
+	_drag(0, center + Vector2(90, 0))
+	assert_eq(directions.size(), 0, "landed outside")
+	_touch(1, center, true)
+	_touch(2, center + Vector2(40, 0), true)
+	_drag(2, center + Vector2(-40, 0))
+	_touch(2, center, false)
+	assert_eq(directions.size(), 0, "second thumb")
 
 
 func test_controls_show_only_with_a_touchscreen() -> void:
@@ -83,12 +86,13 @@ func test_move_and_jump_together_in_the_main_scene() -> void:
 	var start := player.position
 	var button: Vector2 = load("res://resources/touch_config.tres").jump_button_center
 
-	_touch(0, Vector2(100, 250), true)
-	_drag(0, Vector2(150, 250))
+	var stick: Vector2 = load("res://resources/touch_config.tres").joystick_center
+	_touch(0, stick, true)
+	_drag(0, stick + Vector2(50, 0))
 	_touch(1, button, true)
 	await physics_frames(10)
 	_touch(1, button, false)
-	_touch(0, Vector2(150, 250), false)
+	_touch(0, stick + Vector2(50, 0), false)
 
 	assert_eq(player.position.x > start.x, true, "moved right")
 	assert_eq(player.position.y < start.y - 20, true, "jumped")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AnimationConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/animation_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bob_height = 3.0
+bobs_per_second = 6.0
+lunge_distance = 6.0
+lunge_seconds = 0.12
