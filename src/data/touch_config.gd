@@ -10,3 +10,6 @@ extends Resource
 @export var joystick_radius: float
 ## Part of the radius, from 0 to 1, within which the character does not move.
 @export var joystick_dead_zone: float
+@export var jump_button: Texture2D
+## Where the button's center sits, measured left and up from the bottom right corner.
+@export var jump_button_offset: Vector2

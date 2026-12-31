@@ -37,6 +37,30 @@ func test_moves_both_ways_and_stops() -> void:
 	assert_eq(player.position.x, stopped, "stop")
 
 
+func test_jumps_three_blocks_high_and_lands() -> void:
+	var player: Player = await _make_player_on_floor()
+	var ground := player.position.y
+	Events.jump_requested.emit()
+	var highest := ground
+	for frame in 90:
+		await physics_frames(1)
+		highest = minf(highest, player.position.y)
+	var tile: int = load("res://resources/level_config.tres").tile_size
+	var height := ground - highest
+	assert_eq(height >= 3 * tile and height < 4 * tile, true, "rose %s" % height)
+	assert_eq(player.is_on_floor(), true, "landed")
+
+
+func test_cannot_jump_in_mid_air() -> void:
+	var player: Player = await _make_player_on_floor()
+	Events.jump_requested.emit()
+	await physics_frames(10)
+	var falling_speed := player.velocity.y
+	Events.jump_requested.emit()
+	await physics_frames(2)
+	assert_eq(player.velocity.y > falling_speed, true)
+
+
 func test_stays_between_the_ends_of_the_floor() -> void:
 	var player: Player = await _make_player_on_floor()
 	var floor_rect: Rect2 = load("res://resources/level_config.tres").floor_rect()

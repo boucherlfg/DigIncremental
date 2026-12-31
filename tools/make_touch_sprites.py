@@ -4,6 +4,7 @@ from PIL import Image, ImageDraw
 
 FILL = (255, 255, 255, 60)
 EDGE = (255, 255, 255, 140)
+MARK = (255, 255, 255, 220)
 
 
 def circle(size, fill, scale=2):
@@ -19,3 +20,7 @@ def save(image, name, scale=2):
 
 save(circle(96, FILL), "joystick_base")
 save(circle(40, EDGE), "joystick_knob")
+
+jump = circle(64, FILL)
+ImageDraw.Draw(jump).polygon([(16, 8), (25, 19), (19, 19), (19, 24), (12, 24), (12, 19), (6, 19)], MARK)
+save(jump, "jump_button")
