@@ -67,3 +67,7 @@ signal money_tapped
 signal money_granted(amount: int)
 ## The character has this many jumps unused, out of this many.
 signal jumps_changed(left: int, total: int)
+## The player asked to dash.
+signal dash_requested
+## The character should fly this fast for this long.
+signal dash_started(velocity: Vector2, seconds: float)

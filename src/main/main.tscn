@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -48,6 +48,8 @@
 [ext_resource type="Resource" path="res://resources/sale_config.tres" id="53"]
 [ext_resource type="Script" path="res://src/ui/jump_pips.gd" id="54"]
 [ext_resource type="Resource" path="res://resources/jump_pips_config.tres" id="55"]
+[ext_resource type="Script" path="res://src/player/dasher.gd" id="56"]
+[ext_resource type="Resource" path="res://resources/dash_config.tres" id="57"]
 
 [node name="Main" type="Node2D"]
 
@@ -118,6 +120,10 @@ config = ExtResource("51")
 [node name="AutoSeller" type="Node" parent="."]
 script = ExtResource("52")
 config = ExtResource("53")
+
+[node name="Dasher" type="Node" parent="."]
+script = ExtResource("56")
+config = ExtResource("57")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
