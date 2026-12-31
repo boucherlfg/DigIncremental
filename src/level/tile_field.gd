@@ -12,6 +12,8 @@ var _patch_size: Vector2i
 var _rows_laid: int = 0
 ## Blocks one swing may damage beyond the first, from the skill tree.
 var _extra_blocks: int = 0
+## Blocks the character can still carry, or -1 while that is not known.
+var _room: int = -1
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	Events.mine_refused.connect(_on_mine_refused)
 	Events.player_moved.connect(_on_player_moved)
 	Events.skill_changed.connect(_on_skill_changed)
+	Events.inventory_changed.connect(_on_inventory_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -87,21 +90,28 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 
 
 ## The tiles a swing damages: the ones closest to the point, as many as one swing
-## may mine.
+## may mine and the character can still carry.
 func cells_for(at: Vector2) -> Array[Vector2i]:
+	var count := 1 + _extra_blocks
+	if _room >= 0:
+		count = mini(count, _room)
+	return _closest(at, count)
+
+
+func _closest(at: Vector2, count: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if not at.is_finite():
 		return cells
 	var local := to_local(at)
 	var under := _cell_at(at)
 	# Far enough around the point to hold that many, but no farther.
-	var span := ceili(sqrt(1 + _extra_blocks))
+	var span := ceili(sqrt(count))
 	for x in range(under.x - span, under.x + span + 1):
 		for y in range(under.y - span, under.y + span + 1):
 			if has_tile(Vector2i(x, y)):
 				cells.append(Vector2i(x, y))
 	cells.sort_custom(_is_closer.bind(local))
-	return cells.slice(0, 1 + _extra_blocks)
+	return cells.slice(0, count)
 
 
 ## By distance to the tile, so that the one under the point wins, then to its centre.
@@ -136,11 +146,15 @@ func _on_target_requested(at: Vector2) -> void:
 	Events.cells_targeted.emit(cells_for(at))
 
 
-## Empty air has nothing to refuse, so it reports nothing.
+## A full bag refuses the closest tile. Empty air has nothing to refuse.
 func _on_mine_refused(at: Vector2) -> void:
-	var cells := cells_for(at)
+	var cells := _closest(at, 1)
 	if not cells.is_empty():
 		Events.cells_refused.emit(cells)
+
+
+func _on_inventory_changed(_counts: Dictionary, used: int, capacity: int) -> void:
+	_room = maxi(capacity - used, 0)
 
 
 func _cell_at(at: Vector2) -> Vector2i:

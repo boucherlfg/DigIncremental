@@ -228,3 +228,30 @@ func test_the_blocks_skill_never_maxes_and_keeps_getting_dearer() -> void:
 	add(view)
 	Events.skill_changed.emit(multi, 8)
 	assert_eq(view.button_for(&"multi").text, "Blocks +1\nLv 8  $%d" % multi.cost_of(8))
+
+
+func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	var inventory := Inventory.new()
+	inventory.config = load("res://resources/inventory_config.tres")
+	add(inventory)
+	var dirt: BlockType = load("res://resources/blocks/dirt.tres")
+	var targets: Array[int] = []
+	listen(Events.cells_targeted, func(cells: Array[Vector2i]) -> void: targets.append(cells.size()))
+	var refused: Array[int] = []
+	listen(Events.cells_refused, func(cells: Array[Vector2i]) -> void: refused.append(cells.size()))
+	var at := tiles.to_global(tiles.map_to_local(Vector2i(5, 2)))
+	Events.skill_changed.emit(_skill(&"multi"), 9)
+	for i in 3:
+		Events.block_mined.emit(dirt)
+	Events.target_requested.emit(at)
+	assert_eq(targets.back(), 2, "room for two")
+	Events.hit_requested.emit(at, 5.0)
+	assert_eq(inventory.used(), 5, "both kept")
+	assert_eq(tiles.get_used_cells().size(), 160 * tiles.config.rows_ahead - 2, "none wasted")
+	Events.target_requested.emit(at)
+	assert_eq(targets.back(), 0, "full")
+	Events.mine_refused.emit(at)
+	assert_eq(refused, [1] as Array[int], "one tile flashes")
