@@ -2,7 +2,7 @@ class_name MiningConfig
 extends Resource
 ## Static tuning of mining.
 
-## Length of the ray from the character's centre: the farthest tile that can be hit.
+## Farthest point from the character's centre that can be hit or clicked.
 @export var reach: float
 ## Seconds between two hits.
 @export var hit_cooldown: float

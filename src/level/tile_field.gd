@@ -69,19 +69,22 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 		ray.end = found[1]
 
 
-func _on_hit_requested(from: Vector2, to: Vector2) -> void:
-	var found := first_tile_on_ray(from, to)
-	if not found.is_empty():
-		_damage(found[0])
-		Events.hit_landed.emit(found[1])
+func _on_hit_requested(at: Vector2) -> void:
+	var cell := _cell_at(at)
+	if has_tile(cell):
+		_damage(cell)
+		Events.hit_landed.emit(at)
 
 
-func _on_target_requested(from: Vector2, to: Vector2) -> void:
-	var found := first_tile_on_ray(from, to)
+func _on_target_requested(at: Vector2) -> void:
 	var cells: Array[Vector2i] = []
-	if not found.is_empty():
-		cells.append(found[0])
+	if at.is_finite() and has_tile(_cell_at(at)):
+		cells.append(_cell_at(at))
 	Events.cells_targeted.emit(cells)
+
+
+func _cell_at(at: Vector2) -> Vector2i:
+	return local_to_map(to_local(at))
 
 
 func _damage(cell: Vector2i) -> void:

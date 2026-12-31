@@ -7,17 +7,17 @@ func _make_pickaxe() -> Pickaxe:
 	var pickaxe := Pickaxe.new()
 	pickaxe.config = load("res://resources/mining_config.tres")
 	add(pickaxe)
-	listen(Events.hit_requested, func(_from: Vector2, to: Vector2) -> void: _hits.append(to))
+	listen(Events.hit_requested, func(at: Vector2) -> void: _hits.append(at))
 	Events.player_moved.emit(Vector2.ZERO, true)
 	return pickaxe
 
 
-func test_swings_toward_the_point_as_far_as_the_reach() -> void:
-	var pickaxe := _make_pickaxe()
-	Events.mine_requested.emit(Vector2(500, 0))
+func test_swings_at_the_pointed_spot_only_within_reach() -> void:
+	var reach := _make_pickaxe().config.reach
+	Events.mine_requested.emit(Vector2(reach + 1, 0))
 	Events.mine_requested.emit(Vector2(0, 5))
-	var reach := pickaxe.config.reach
-	assert_eq(_hits, [Vector2(reach, 0), Vector2(0, reach)] as Array[Vector2])
+	Events.mine_requested.emit(Vector2(reach, 0))
+	assert_eq(_hits, [Vector2(0, 5), Vector2(reach, 0)] as Array[Vector2])
 
 
 func test_a_landed_hit_blocks_the_next_one_for_a_second() -> void:

@@ -29,15 +29,14 @@ func test_shades_only_the_tile_a_click_would_hit() -> void:
 	var shade: TargetHighlight = main.get_node("TargetHighlight")
 	var player: Player = main.get_node("Player")
 	await physics_frames(10)
-	var below := tiles.local_to_map(tiles.to_local(player.position + Vector2(0, 17)))
-	# Pointing far below, past the reach and behind other tiles.
-	Events.aim_changed.emit(player.position + Vector2(0, 300))
-	assert_eq(shade.get_used_cells(), [below] as Array[Vector2i])
-	# Pointing at the air between the character and the floor still finds the tile beyond.
-	Events.aim_changed.emit(player.position + Vector2(0, 2))
-	assert_eq(shade.get_used_cells(), [below] as Array[Vector2i])
+	# Two tiles down, with another tile on top of it.
+	var buried := player.position + Vector2(0, 34)
+	Events.aim_changed.emit(buried)
+	assert_eq(shade.get_used_cells(), [tiles.local_to_map(tiles.to_local(buried))] as Array[Vector2i])
 	Events.aim_changed.emit(player.position + Vector2(0, -30))
-	assert_eq(shade.get_used_cells().size(), 0, "nothing that way")
-	Events.aim_changed.emit(player.position + Vector2(0, 30))
+	assert_eq(shade.get_used_cells().size(), 0, "air")
+	Events.aim_changed.emit(player.position + Vector2(0, 60))
+	assert_eq(shade.get_used_cells().size(), 0, "out of reach")
+	Events.aim_changed.emit(buried)
 	Events.aim_changed.emit(Vector2.INF)
 	assert_eq(shade.get_used_cells().size(), 0, "nowhere")

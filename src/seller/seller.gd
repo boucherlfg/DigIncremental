@@ -13,13 +13,14 @@ func _ready() -> void:
 	Events.ray_probed.connect(_on_ray_probed)
 
 
+## Claims a click that is on the seller and whose ray gets to him.
 func _on_ray_probed(ray: AimRay) -> void:
-	if _is_crossed_by(ray):
+	var area := get_global_transform() * get_rect()
+	if area.has_point(ray.pointed) and _is_reached_by(ray, area):
 		ray.action = Events.sell_requested.emit
 
 
-func _is_crossed_by(ray: AimRay) -> bool:
-	var area := get_global_transform() * get_rect()
+func _is_reached_by(ray: AimRay, area: Rect2) -> bool:
 	var corners := PackedVector2Array([
 		area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y),
 	])

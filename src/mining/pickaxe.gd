@@ -1,6 +1,6 @@
 class_name Pickaxe
 extends Node
-## Decides which way the pickaxe reaches, and when a mine request becomes a swing.
+## Decides what the pickaxe can reach, and when a mine request becomes a swing.
 
 @export var config: MiningConfig
 
@@ -34,16 +34,20 @@ func _on_mine_requested(at: Vector2) -> void:
 	var ray := _cast(at)
 	if ray.action.is_valid():
 		ray.action.call()
-	elif _cooldown_left == 0.0 and not _inventory_full:
-		Events.hit_requested.emit(_player_position, _ray_end(at))
+	elif _cooldown_left == 0.0 and not _inventory_full and _in_reach(at):
+		Events.hit_requested.emit(at)
 
 
 func _on_aim_changed(at: Vector2) -> void:
 	var can_mine := at.is_finite() and _player_position.is_finite() and not _inventory_full
-	if can_mine and not _cast(at).action.is_valid():
-		Events.target_requested.emit(_player_position, _ray_end(at))
+	if can_mine and _in_reach(at) and not _cast(at).action.is_valid():
+		Events.target_requested.emit(at)
 	else:
-		Events.target_requested.emit(Vector2.ZERO, Vector2.ZERO)
+		Events.target_requested.emit(Vector2.INF)
+
+
+func _in_reach(at: Vector2) -> bool:
+	return _player_position.distance_to(at) <= config.reach
 
 
 func _on_inventory_changed(_counts: Dictionary, used: int, capacity: int) -> void:
@@ -51,15 +55,10 @@ func _on_inventory_changed(_counts: Dictionary, used: int, capacity: int) -> voi
 
 
 func _cast(toward: Vector2) -> AimRay:
-	var ray := AimRay.new(_player_position, _ray_end(toward))
+	var ray := AimRay.new(_player_position, toward, config.reach)
 	Events.ray_obstructed.emit(ray)
 	Events.ray_probed.emit(ray)
 	return ray
-
-
-## A ray toward the point, always as long as the reach, however near the point is.
-func _ray_end(toward: Vector2) -> Vector2:
-	return _player_position + _player_position.direction_to(toward) * config.reach
 
 
 ## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.
