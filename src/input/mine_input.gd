@@ -9,20 +9,33 @@ const MOUSE := -1
 var _held: Dictionary[int, Vector2] = {}
 
 
+## Releases and drags are seen first, so that nothing can swallow them.
 func _input(event: InputEvent) -> void:
-	# Touches also arrive as emulated mouse events; they are handled as touches.
-	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+	if _is_emulated(event):
 		return
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_set_held(MOUSE, event.position, event.pressed)
-	elif event is InputEventMouseMotion:
-		if _held.has(MOUSE):
-			_held[MOUSE] = event.position
-	elif event is InputEventScreenTouch:
-		_set_held(event.index, event.position, event.pressed)
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_held.erase(MOUSE)
+	elif event is InputEventScreenTouch and not event.pressed:
+		_held.erase(event.index)
+	elif event is InputEventMouseMotion and _held.has(MOUSE):
+		_held[MOUSE] = event.position
 	elif event is InputEventScreenDrag and _held.has(event.index):
 		_held[event.index] = event.position
+
+
+## Presses are only seen if no button, menu or joystick took them.
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_emulated(event):
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_hold(MOUSE, event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		_hold(event.index, event.position)
+
+
+## Touches also arrive as emulated mouse events; they are handled as touches.
+func _is_emulated(event: InputEvent) -> bool:
+	return event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION
 
 
 ## A release can go missing when the window loses focus.
@@ -37,13 +50,10 @@ func _physics_process(_delta: float) -> void:
 		_request(screen_position)
 
 
-func _set_held(pointer: int, screen_position: Vector2, pressed: bool) -> void:
-	if pressed:
-		_held[pointer] = screen_position
-		# At once, so that a click shorter than a frame still counts.
-		_request(screen_position)
-	else:
-		_held.erase(pointer)
+func _hold(pointer: int, screen_position: Vector2) -> void:
+	_held[pointer] = screen_position
+	# At once, so that a click shorter than a frame still counts.
+	_request(screen_position)
 
 
 func _request(screen_position: Vector2) -> void:

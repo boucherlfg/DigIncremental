@@ -23,6 +23,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _finger == -1 and position.distance_to(event.position) <= config.joystick_radius:
 			_grab(event.index, event.position - position)
+			get_viewport().set_input_as_handled()
 		elif not event.pressed and event.index == _finger:
 			_release()
 	elif event is InputEventScreenDrag and event.index == _finger:

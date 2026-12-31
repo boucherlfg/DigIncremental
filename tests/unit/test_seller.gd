@@ -1,0 +1,113 @@
+extends TestCase
+## Selling, in the shipped scene.
+
+var _main: Node
+var _player: Player
+var _seller: Seller
+var _inventory: Inventory
+var _dirt: BlockType = load("res://resources/blocks/dirt.tres")
+
+
+## Stands the character this far to the left of the seller.
+func _start(distance: float) -> void:
+	_main = add(load("res://src/main/main.tscn").instantiate())
+	_player = _main.get_node("Player")
+	_seller = _main.get_node("Seller")
+	_inventory = _main.get_node("Inventory")
+	_player.position = _seller.position - Vector2(distance, 0)
+	await physics_frames(5)
+
+
+func test_stands_on_the_floor_in_the_middle_of_the_level() -> void:
+	await _start(30)
+	assert_eq(_seller.position, Vector2(960, 304))
+
+
+func test_clicking_him_in_range_sells_everything() -> void:
+	await _start(40)
+	for i in 3:
+		Events.block_mined.emit(_dirt)
+	Events.mine_requested.emit(_seller.position)
+	assert_eq(_inventory.used(), 0)
+	assert_eq((_main.get_node("Wallet") as Wallet).money, 3)
+
+
+func test_cannot_sell_out_of_range_or_when_pointing_elsewhere() -> void:
+	await _start(120)
+	Events.block_mined.emit(_dirt)
+	Events.mine_requested.emit(_seller.position)
+	assert_eq(_inventory.used(), 1, "too far")
+	_player.position = _seller.position - Vector2(40, 0)
+	await physics_frames(2)
+	Events.mine_requested.emit(_player.position + Vector2(-20, 0))
+	assert_eq(_inventory.used(), 1, "other way")
+
+
+func test_a_tile_in_the_way_blocks_the_sale() -> void:
+	await _start(30)
+	Events.block_mined.emit(_dirt)
+	var tiles: TileField = _main.get_node("TileField")
+	_player.set_physics_process(false)
+	# Down in the floor, beside the seller, with tiles between them.
+	_player.position = _seller.position + Vector2(-20, 30)
+	Events.player_moved.emit(_player.position, true)
+	Events.mine_requested.emit(_seller.position)
+	assert_eq(_inventory.used(), 1)
+	assert_eq(tiles.has_tile(tiles.local_to_map(tiles.to_local(Vector2(950, 330)))), true)
+
+
+func test_clicking_him_does_not_mine_behind_him() -> void:
+	await _start(30)
+	var swings: Array[bool] = []
+	listen(Events.hit_requested, func(_from: Vector2, _to: Vector2) -> void: swings.append(true))
+	var targets: Array[Vector2] = []
+	listen(Events.target_requested, func(from: Vector2, to: Vector2) -> void: targets.append(to - from))
+	# Low on the seller, on a line that carries on into the floor.
+	var low := _seller.position + Vector2(0, 12)
+	Events.mine_requested.emit(low)
+	Events.aim_changed.emit(low)
+	assert_eq(swings.size(), 0)
+	assert_eq(targets.back(), Vector2.ZERO, "no shading")
+
+
+func test_a_full_inventory_stops_mining_but_not_selling() -> void:
+	await _start(40)
+	for i in 5:
+		Events.block_mined.emit(_dirt)
+	var swings: Array[bool] = []
+	listen(Events.hit_requested, func(_from: Vector2, _to: Vector2) -> void: swings.append(true))
+	var cells: Array[Vector2i] = []
+	listen(Events.cells_targeted, func(found: Array[Vector2i]) -> void: cells = found)
+	var below := _player.position + Vector2(0, 40)
+	Events.mine_requested.emit(below)
+	Events.aim_changed.emit(below)
+	assert_eq(swings.size(), 0, "no swing")
+	assert_eq(cells.size(), 0, "no shading")
+	Events.mine_requested.emit(_seller.position)
+	assert_eq(_inventory.used(), 0, "sold")
+	Events.mine_requested.emit(below)
+	assert_eq(swings.size(), 1, "mining again")
+
+
+func test_touching_the_joystick_or_a_button_does_not_mine() -> void:
+	var emulating := Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+	await _start(400)
+	await get_tree().process_frame
+	var requests: Array[Vector2] = []
+	listen(Events.mine_requested, func(at: Vector2) -> void: requests.append(at))
+	var stick: Vector2 = _main.get_node("TouchControls/Joystick").position
+	var button: Control = _main.get_node("Hud/InventoryButton")
+	var full: Control = _main.get_node("Hud/FullscreenButton")
+	var spots: Array[Vector2] = [stick, button.get_rect().get_center(), full.get_rect().get_center()]
+	for i in spots.size():
+		var touch := InputEventScreenTouch.new()
+		touch.index = i
+		touch.position = spots[i]
+		touch.pressed = true
+		get_viewport().push_input(touch, true)
+		await physics_frames(3)
+		touch.pressed = false
+		get_viewport().push_input(touch, true)
+		assert_eq(requests.size(), 0, "spot %d" % i)
+	Input.emulate_touch_from_mouse = emulating

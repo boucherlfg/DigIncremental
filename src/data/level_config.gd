@@ -15,6 +15,8 @@ extends Resource
 ## Laid over one tile to mark it as targeted.
 @export var shade_texture: Texture2D
 @export var hits_per_tile: int
+## What a broken tile drops.
+@export var block: BlockType
 ## Time without being hit for a damaged tile to recover one hit.
 @export var heal_seconds: float
 

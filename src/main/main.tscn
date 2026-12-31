@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -23,6 +23,14 @@
 [ext_resource type="Script" path="res://src/level/target_highlight.gd" id="22"]
 [ext_resource type="Script" path="res://src/input/hover_input.gd" id="23"]
 [ext_resource type="Script" path="res://src/ui/mouse_cursor.gd" id="24"]
+[ext_resource type="Script" path="res://src/inventory/inventory.gd" id="30"]
+[ext_resource type="Script" path="res://src/economy/wallet.gd" id="31"]
+[ext_resource type="Script" path="res://src/seller/seller.gd" id="32"]
+[ext_resource type="Script" path="res://src/ui/inventory_button.gd" id="33"]
+[ext_resource type="Script" path="res://src/ui/inventory_menu.gd" id="34"]
+[ext_resource type="Resource" path="res://resources/inventory_config.tres" id="35"]
+[ext_resource type="Resource" path="res://resources/seller_config.tres" id="36"]
+[ext_resource type="Resource" path="res://resources/inventory_ui_config.tres" id="37"]
 
 [node name="Main" type="Node2D"]
 
@@ -51,6 +59,18 @@ script = ExtResource("11")
 [node name="Pickaxe" type="Node" parent="."]
 script = ExtResource("12")
 config = ExtResource("13")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("30")
+config = ExtResource("35")
+
+[node name="Wallet" type="Node" parent="."]
+script = ExtResource("31")
+
+[node name="Seller" type="Sprite2D" parent="."]
+script = ExtResource("32")
+config = ExtResource("36")
+level = ExtResource("4")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
@@ -82,6 +102,14 @@ config = ExtResource("9")
 script = ExtResource("18")
 
 [node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="InventoryButton" type="TextureButton" parent="Hud"]
+script = ExtResource("33")
+config = ExtResource("37")
+
+[node name="InventoryMenu" type="PanelContainer" parent="Hud"]
+script = ExtResource("34")
+config = ExtResource("37")
 
 [node name="FullscreenButton" type="TextureButton" parent="Hud"]
 script = ExtResource("19")

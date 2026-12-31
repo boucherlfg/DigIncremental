@@ -25,3 +25,17 @@ signal cells_targeted(cells: Array[Vector2i])
 signal pointer_moved(screen_position: Vector2)
 ## How recharged the pickaxe is, from 0 just after a hit to 1 when ready.
 signal cooldown_changed(charge: float)
+## The first stage of casting a ray: solid things shorten it.
+signal ray_obstructed(ray: AimRay)
+## The second stage: things that react to clicks claim it.
+signal ray_probed(ray: AimRay)
+## A tile broke and dropped a block of this kind.
+signal block_mined(block: BlockType)
+## The carried blocks: counts by BlockType, and how full that makes the inventory.
+signal inventory_changed(counts: Dictionary, used: int, capacity: int)
+signal inventory_toggle_requested
+## The player wants to sell everything carried.
+signal sell_requested
+## These blocks were handed over: counts by BlockType.
+signal blocks_sold(sold: Dictionary)
+signal money_changed(money: int)

@@ -18,6 +18,7 @@ func _ready() -> void:
 			set_cell(Vector2i(x, y), 0, Vector2i(x % _patch_size.x, y % _patch_size.y))
 	# Build the collision now so that nothing falls through on the first frame.
 	update_internals()
+	Events.ray_obstructed.connect(_on_ray_obstructed)
 	Events.hit_requested.connect(_on_hit_requested)
 	Events.target_requested.connect(_on_target_requested)
 
@@ -61,6 +62,13 @@ func first_tile_on_ray(from: Vector2, to: Vector2) -> Array:
 	return []
 
 
+## Ends the ray where it first meets a tile.
+func _on_ray_obstructed(ray: AimRay) -> void:
+	var found := first_tile_on_ray(ray.start, ray.end)
+	if not found.is_empty():
+		ray.end = found[1]
+
+
 func _on_hit_requested(from: Vector2, to: Vector2) -> void:
 	var found := first_tile_on_ray(from, to)
 	if not found.is_empty():
@@ -82,6 +90,7 @@ func _damage(cell: Vector2i) -> void:
 		erase_cell(cell)
 		_hits.erase(cell)
 		_heal_left.erase(cell)
+		Events.block_mined.emit(config.block)
 	else:
 		_hits[cell] = hits
 		_heal_left[cell] = config.heal_seconds
