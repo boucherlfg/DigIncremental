@@ -26,6 +26,7 @@ func _on_skill_changed(skill: SkillData, level: int) -> void:
 	_levels[skill.id] = level
 	if not _buttons.has(skill.id):
 		_add_skill(skill)
+		_arrange()
 	_refresh()
 
 
@@ -35,9 +36,7 @@ func _on_money_changed(money: int) -> void:
 
 
 func _add_skill(skill: SkillData) -> void:
-	var middle := config.tree_center + skill.offset
 	var button := Button.new()
-	button.position = middle - config.skill_size / 2
 	button.size = config.skill_size
 	# Without this, Space or Enter would press the button once it had been clicked.
 	button.focus_mode = Control.FOCUS_NONE
@@ -49,15 +48,33 @@ func _add_skill(skill: SkillData) -> void:
 	button.add_theme_color_override("font_disabled_color", Color.WHITE)
 	_buttons[skill.id] = button
 	add_child(button)
-	if _skills.has(skill.parent):
+	if skill.parent != &"":
 		var link := Line2D.new()
 		link.width = 2
 		link.default_color = config.link_color
-		link.points = PackedVector2Array([config.tree_center + _skills[skill.parent].offset, middle])
 		_links[skill.id] = link
 		add_child(link)
 		# Lines run between centres, so they go underneath the buttons.
 		move_child(link, 0)
+
+
+## Places every known skill, with the whole tree centred in its area.
+func _arrange() -> void:
+	var parents := {}
+	for id: StringName in _skills:
+		parents[id] = _skills[id].parent
+	var offsets := RadialLayout.offsets(parents, config.tree_step, deg_to_rad(config.tree_start_angle))
+	if offsets.is_empty():
+		return
+	var bounds := Rect2(offsets.values()[0], Vector2.ZERO)
+	for offset: Vector2 in offsets.values():
+		bounds = bounds.expand(offset)
+	var shift := config.tree_size / 2 - bounds.get_center()
+	for id: StringName in offsets:
+		_buttons[id].position = offsets[id] + shift - config.skill_size / 2
+		if _links.has(id):
+			var from: Vector2 = offsets[_skills[id].parent]
+			_links[id].points = PackedVector2Array([from + shift, offsets[id] + shift])
 
 
 func _node_box() -> StyleBoxTexture:

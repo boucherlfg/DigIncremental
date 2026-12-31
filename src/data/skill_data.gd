@@ -11,5 +11,3 @@ extends Resource
 ## The skill that hides this one until it is bought, or empty for the root.
 @export var parent: StringName
 @export var parent_level: int = 1
-## Where the skill sits in the drawn tree, from the root in the middle.
-@export var offset: Vector2

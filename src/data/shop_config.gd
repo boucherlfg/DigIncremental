@@ -12,9 +12,12 @@ extends Resource
 @export var cost_format: String
 @export var maxed_text: String
 @export var skill_size: Vector2
-## Size of the area the tree is drawn in, and where its root goes inside it.
+## Size of the area the tree is drawn in.
 @export var tree_size: Vector2
-@export var tree_center: Vector2
+## Distance from the root for each step down the tree, across and down.
+@export var tree_step: Vector2
+## Where the first branch's slice of the circle begins, in degrees, 0 being right.
+@export var tree_start_angle: float
 ## Brightens the panel art behind each skill, to stand out from the menu.
 @export var node_tint: Color
 ## Tint of a skill that cannot be bought right now.

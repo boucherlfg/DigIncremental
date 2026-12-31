@@ -10,4 +10,3 @@ per_level = 0.15
 costs = Array[int]([10, 25, 60, 150, 375])
 parent = &"damage"
 parent_level = 1
-offset = Vector2(-100, -105)

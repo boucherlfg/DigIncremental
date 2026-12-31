@@ -176,6 +176,12 @@ func test_branches_spread_from_the_middle_without_overlapping() -> void:
 		for other in places:
 			assert_eq(place.intersects(other), false, "%s overlaps" % skill.id)
 		places.append(place)
-		if skill.parent != &"":
-			var parent := _skill(skill.parent)
-			assert_eq(skill.offset.length() > parent.offset.length(), true, "%s goes inward" % skill.id)
+
+
+func test_the_layout_fans_branches_out_from_the_root() -> void:
+	var parents := {&"root": &"", &"a": &"root", &"b": &"root", &"far": &"a"}
+	var placed := RadialLayout.offsets(parents, Vector2(10, 10), 0.0)
+	assert_eq(placed[&"root"], Vector2.ZERO)
+	assert_eq(placed[&"a"].is_equal_approx(Vector2(0, 10)), true, "a")
+	assert_eq(placed[&"b"].is_equal_approx(Vector2(0, -10)), true, "b")
+	assert_eq(placed[&"far"].is_equal_approx(Vector2(0, 20)), true, "farther along its branch")
