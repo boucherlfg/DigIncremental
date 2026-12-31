@@ -10,7 +10,8 @@
 script = ExtResource("1")
 floor_position = Vector2(0, 320)
 columns = 160
-rows = 20
+rows = 2000
+rows_ahead = 80
 tile_size = 12
 tile_texture = ExtResource("2")
 crack_texture = ExtResource("3")

@@ -40,8 +40,11 @@ func _on_block_mined(block: BlockType) -> void:
 func _on_sell_requested() -> void:
 	if _counts.is_empty():
 		return
-	var sold := _counts.duplicate()
-	_counts.clear()
+	var block: BlockType = _counts.keys()[0]
+	var sold: Dictionary[BlockType, int] = {block: 1}
+	_counts[block] -= 1
+	if _counts[block] == 0:
+		_counts.erase(block)
 	_publish()
 	Events.blocks_sold.emit(sold)
 

@@ -36,7 +36,7 @@ signal block_mined(block: BlockType)
 ## The carried blocks: counts by BlockType, and how full that makes the inventory.
 signal inventory_changed(counts: Dictionary, used: int, capacity: int)
 signal inventory_toggle_requested
-## The player wants to sell everything carried.
+## One carried block should be sold.
 signal sell_requested
 ## These blocks were handed over: counts by BlockType.
 signal blocks_sold(sold: Dictionary)

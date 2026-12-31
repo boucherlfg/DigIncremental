@@ -12,11 +12,24 @@ func test_tiles_are_square() -> void:
 	assert_eq(_make_tiles().tile_set.tile_size, Vector2i(12, 12))
 
 
-func test_floor_is_three_screens_wide_and_twenty_tiles_deep() -> void:
+func test_floor_is_three_screens_wide_and_two_thousand_tiles_deep() -> void:
 	var tiles := _make_tiles()
 	var screen: int = ProjectSettings.get_setting("display/window/size/viewport_width")
-	assert_eq(tiles.get_used_rect().size, Vector2i(screen * 3 / tiles.config.tile_size, 20))
-	assert_eq(tiles.get_used_cells().size(), 160 * 20)
+	assert_eq(tiles.config.columns, screen * 3 / tiles.config.tile_size)
+	assert_eq(tiles.config.rows, 2000)
+	assert_eq(tiles.get_used_rect().size, Vector2i(160, tiles.config.rows_ahead), "laid at first")
+
+
+func test_more_rows_are_laid_on_the_way_down_to_the_bottom() -> void:
+	var tiles := _make_tiles()
+	var hole := Vector2i(3, 0)
+	tiles.erase_cell(hole)
+	Events.player_moved.emit(_tile_point(tiles, 3.5, 500.5), true)
+	assert_eq(tiles.has_tile(Vector2i(3, 500 + tiles.config.rows_ahead - 1)), true, "ahead")
+	assert_eq(tiles.has_tile(hole), false, "a dug hole stays")
+	Events.player_moved.emit(_tile_point(tiles, 3.5, 1999.5), true)
+	assert_eq(tiles.has_tile(Vector2i(0, 1999)), true, "the last row")
+	assert_eq(tiles.has_tile(Vector2i(0, 2000)), false, "and no further")
 
 
 func test_a_tile_breaks_on_the_fifth_hit_only_itself() -> void:

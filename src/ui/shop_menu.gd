@@ -1,10 +1,9 @@
 class_name ShopMenu
 extends PanelContainer
-## The seller's full screen menu: lays out the skill tree, the money and the buttons.
+## The seller's full screen menu: lays out the skill tree, the money and the close button.
 
 @export var config: ShopConfig
 
-var sell_button := Button.new()
 var close_button := Button.new()
 var tree := SkillTreeView.new()
 var view := PanZoom.new()
@@ -24,31 +23,20 @@ func _ready() -> void:
 	body.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var row := HBoxContainer.new()
-	body.add_child(row)
-	_add_button(row, sell_button, config.sell_all_text)
 	money.config = config
-	row.add_child(money)
-	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	body.add_child(money)
+	money.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+	money.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	_add_button(body, close_button, config.close_text)
 	close_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
 	close_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
-	sell_button.pressed.connect(Events.sell_requested.emit)
 	close_button.pressed.connect(hide)
 	hide()
 	visibility_changed.connect(func() -> void: Events.shop_visibility_changed.emit(visible))
 	Events.shop_open_requested.connect(show)
 	Events.shop_close_requested.connect(hide)
-	Events.inventory_changed.connect(_on_inventory_changed)
-
-
-## Nothing to sell grays the button out.
-func _on_inventory_changed(_counts: Dictionary, used: int, _capacity: int) -> void:
-	sell_button.disabled = used == 0
-	sell_button.modulate = config.locked_tint if used == 0 else Color.WHITE
 
 
 func _add_button(parent: Node, button: Button, label: String) -> void:

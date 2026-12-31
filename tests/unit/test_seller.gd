@@ -1,5 +1,5 @@
 extends TestCase
-## Selling, in the shipped scene.
+## Trading with the seller, in the shipped scene.
 
 var _main: Node
 var _player: Player
@@ -25,20 +25,14 @@ func test_stands_on_the_floor_in_the_middle_of_the_level() -> void:
 	assert_eq(_seller.global_position, Vector2(960, 304))
 
 
-func test_clicking_him_in_range_opens_a_menu_that_sells_everything() -> void:
+func test_clicking_him_in_range_opens_his_menu() -> void:
 	await _start(40)
-	for i in 3:
-		Events.block_mined.emit(_dirt)
 	assert_eq(_menu.visible, false)
 	Events.mine_requested.emit(_seller.global_position)
 	assert_eq(_menu.visible, true)
-	assert_eq(_inventory.used(), 3, "not sold yet")
-	_menu.sell_button.pressed.emit()
-	assert_eq(_inventory.used(), 0)
-	assert_eq((_main.get_node("Wallet") as Wallet).money, 3)
 
 
-func test_cannot_sell_out_of_range_or_when_pointing_elsewhere() -> void:
+func test_cannot_reach_him_out_of_range_or_when_pointing_elsewhere() -> void:
 	await _start(120)
 	Events.block_mined.emit(_dirt)
 	Events.mine_requested.emit(_seller.global_position)
@@ -49,7 +43,7 @@ func test_cannot_sell_out_of_range_or_when_pointing_elsewhere() -> void:
 	assert_eq(_menu.visible, false, "other way")
 
 
-func test_a_tile_in_the_way_blocks_the_sale() -> void:
+func test_a_tile_in_the_way_keeps_his_menu_shut() -> void:
 	await _start(30)
 	Events.block_mined.emit(_dirt)
 	var tiles: TileField = _main.get_node("TileField")
@@ -75,7 +69,7 @@ func test_clicking_him_does_not_mine_behind_him() -> void:
 	assert_eq(targets.back(), Vector2.INF, "no shading")
 
 
-func test_a_full_inventory_stops_mining_but_not_selling() -> void:
+func test_a_full_inventory_stops_mining_until_a_block_sells() -> void:
 	await _start(40)
 	for i in 5:
 		Events.block_mined.emit(_dirt)
@@ -88,9 +82,8 @@ func test_a_full_inventory_stops_mining_but_not_selling() -> void:
 	Events.aim_changed.emit(below)
 	assert_eq(swings.size(), 0, "no swing")
 	assert_eq(cells.size(), 0, "no shading")
-	Events.mine_requested.emit(_seller.global_position)
-	_menu.sell_button.pressed.emit()
-	assert_eq(_inventory.used(), 0, "sold")
+	Events.sell_requested.emit()
+	assert_eq(_inventory.used(), 4, "sold one")
 	Events.mine_requested.emit(below)
 	assert_eq(swings.size(), 1, "mining again")
 
@@ -119,7 +112,7 @@ func test_touching_the_joystick_or_a_button_does_not_mine() -> void:
 	Input.emulate_touch_from_mouse = emulating
 
 
-func test_clicking_a_tile_beyond_him_mines_it_instead_of_selling() -> void:
+func test_clicking_a_tile_beyond_him_mines_it_instead() -> void:
 	await _start(20)
 	Events.block_mined.emit(_dirt)
 	var swings: Array[Vector2] = []

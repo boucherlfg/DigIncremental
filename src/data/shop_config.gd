@@ -5,7 +5,6 @@ extends Resource
 ## Opaque art that fills the menu.
 @export var background: Texture2D
 @export var margin: float
-@export var sell_all_text: String
 @export var close_text: String
 @export var money_format: String
 ## Name, level, number of levels and price.
@@ -25,7 +24,7 @@ extends Resource
 @export var locked_tint: Color
 @export var skill_font_size: int
 @export var link_color: Color
-## Smallest size of the sell and close buttons, big enough for a thumb.
+## Smallest size of the close button, big enough for a thumb.
 @export var button_size: Vector2
 ## How quickly the money runs to its new amount; higher is faster.
 @export var money_speed: float

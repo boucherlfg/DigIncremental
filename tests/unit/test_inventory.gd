@@ -18,7 +18,7 @@ func test_holds_five_blocks_and_no_more() -> void:
 	assert_eq(inventory.used(), 5)
 
 
-func test_selling_hands_everything_over() -> void:
+func test_selling_hands_over_one_block_at_a_time() -> void:
 	var inventory := _make_inventory()
 	var sales: Array[Dictionary] = []
 	listen(Events.blocks_sold, func(sold: Dictionary) -> void: sales.append(sold))
@@ -28,7 +28,9 @@ func test_selling_hands_everything_over() -> void:
 	Events.block_mined.emit(_dirt)
 	Events.sell_requested.emit()
 	assert_eq(sales.size(), 1)
-	assert_eq(sales[0][_dirt], 2)
+	assert_eq(sales[0][_dirt], 1)
+	assert_eq(inventory.used(), 1)
+	Events.sell_requested.emit()
 	assert_eq(inventory.used(), 0)
 
 

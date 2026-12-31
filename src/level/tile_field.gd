@@ -8,20 +8,21 @@ var _hits: Dictionary[Vector2i, float] = {}
 ## Time until each damaged tile next recovers a hit.
 var _heal_left: Dictionary[Vector2i, float] = {}
 var _patch_size: Vector2i
+## Rows laid so far, from the top. A row is laid only once, so dug holes stay.
+var _rows_laid: int = 0
 
 
 func _ready() -> void:
 	position = config.floor_position
 	tile_set = _make_tile_set()
-	for x in config.columns:
-		for y in config.rows:
-			set_cell(Vector2i(x, y), 0, Vector2i(x % _patch_size.x, y % _patch_size.y))
+	_lay_rows(config.rows_ahead)
 	# Build the collision now so that nothing falls through on the first frame.
 	update_internals()
 	Events.ray_obstructed.connect(_on_ray_obstructed)
 	Events.hit_requested.connect(_on_hit_requested)
 	Events.target_requested.connect(_on_target_requested)
 	Events.mine_refused.connect(_on_mine_refused)
+	Events.player_moved.connect(_on_player_moved)
 
 
 func _physics_process(delta: float) -> void:
@@ -33,6 +34,18 @@ func _physics_process(delta: float) -> void:
 
 func has_tile(cell: Vector2i) -> bool:
 	return get_cell_source_id(cell) != -1
+
+
+## Lays every row above this one that is not there yet.
+func _lay_rows(end: int) -> void:
+	for y in range(_rows_laid, mini(end, config.rows)):
+		for x in config.columns:
+			set_cell(Vector2i(x, y), 0, Vector2i(x % _patch_size.x, y % _patch_size.y))
+		_rows_laid = y + 1
+
+
+func _on_player_moved(at: Vector2, _on_floor: bool) -> void:
+	_lay_rows(_cell_at(at).y + config.rows_ahead)
 
 
 ## The first tile met going from one global point to another, as

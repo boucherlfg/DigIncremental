@@ -6,6 +6,8 @@ extends Resource
 @export var floor_position: Vector2
 @export var columns: int
 @export var rows: int
+## How many rows of tiles are laid below the character; more are laid on the way down.
+@export var rows_ahead: int
 ## Width and height of one square tile.
 @export var tile_size: int
 ## A seamless patch of floor, a whole number of tiles in each direction.

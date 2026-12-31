@@ -22,16 +22,6 @@ func test_covers_the_whole_screen_with_an_x_at_the_top_right() -> void:
 	assert_eq(close.end.x > screen.end.x - 20 and close.position.y < 20, true, str(close))
 
 
-func test_sell_all_is_grayed_out_with_nothing_to_sell() -> void:
-	var menu := _make_menu()
-	Events.inventory_changed.emit({}, 0, 5)
-	assert_eq(menu.sell_button.disabled, true)
-	assert_eq(menu.sell_button.modulate, _config.locked_tint)
-	Events.inventory_changed.emit({}, 2, 5)
-	assert_eq(menu.sell_button.disabled, false)
-	assert_eq(menu.sell_button.modulate, Color.WHITE)
-
-
 func test_the_money_runs_up_to_its_new_amount() -> void:
 	var menu := _make_menu()
 	menu.money.set_process(false)

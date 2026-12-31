@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -45,6 +45,8 @@
 [ext_resource type="Script" path="res://src/seller/falling_body.gd" id="49"]
 [ext_resource type="Script" path="res://src/economy/money_cheat.gd" id="50"]
 [ext_resource type="Resource" path="res://resources/cheat_config.tres" id="51"]
+[ext_resource type="Script" path="res://src/economy/auto_seller.gd" id="52"]
+[ext_resource type="Resource" path="res://resources/sale_config.tres" id="53"]
 
 [node name="Main" type="Node2D"]
 
@@ -111,6 +113,10 @@ catalog = ExtResource("47")
 [node name="MoneyCheat" type="Node" parent="."]
 script = ExtResource("50")
 config = ExtResource("51")
+
+[node name="AutoSeller" type="Node" parent="."]
+script = ExtResource("52")
+config = ExtResource("53")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
