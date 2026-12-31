@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShopConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/shop_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/panel.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+panel = ExtResource("2")
+margin = 8.0
+sell_all_text = "Sell all blocks"
+close_text = "Close"

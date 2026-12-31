@@ -43,3 +43,7 @@ signal blocks_sold(sold: Dictionary)
 signal money_changed(money: int)
 ## The tile centred at this point broke.
 signal tile_broken(at: Vector2, block: BlockType)
+## The player clicked the seller from within reach.
+signal shop_open_requested
+## The character is too far from the seller to trade.
+signal shop_close_requested
