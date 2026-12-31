@@ -5,9 +5,9 @@ extends Node
 signal move_requested(direction: float)
 ## The player is clicking or touching a point of the world to mine it.
 signal mine_requested(at: Vector2)
-## The pickaxe swings at a point that is within reach.
-signal hit_requested(at: Vector2, radius: float)
-## A swing damaged at least one tile.
+## The pickaxe swings along a ray, from the character out to its reach.
+signal hit_requested(from: Vector2, to: Vector2)
+## A swing damaged a tile, at this point of it.
 signal hit_landed(at: Vector2)
 ## A tile's damage changed: it now carries this many hits.
 signal tile_damaged(cell: Vector2i, hits: int)
@@ -17,8 +17,8 @@ signal player_moved(position: Vector2, on_floor: bool)
 signal fullscreen_requested
 ## The mouse points at this spot of the world, or at Vector2.INF for nowhere.
 signal aim_changed(at: Vector2)
-## Which tiles would a hit here damage? A radius of 0 means none.
-signal target_requested(at: Vector2, radius: float)
+## Which tile would a swing along this ray damage? A ray of no length means none.
+signal target_requested(from: Vector2, to: Vector2)
 ## The tiles that a click would damage right now.
 signal cells_targeted(cells: Array[Vector2i])
 ## The mouse moved to this spot of the screen, or left the game (Vector2.INF).

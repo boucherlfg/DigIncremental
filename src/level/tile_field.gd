@@ -33,33 +33,47 @@ func has_tile(cell: Vector2i) -> bool:
 	return get_cell_source_id(cell) != -1
 
 
-## The tiles that a circle, given in global coordinates, overlaps.
-func cells_in_circle(center: Vector2, radius: float) -> Array[Vector2i]:
-	var local := to_local(center)
-	var reach := Vector2(radius, radius)
-	var first := local_to_map(local - reach)
-	var last := local_to_map(local + reach)
+## The first tile met going from one global point to another, as
+## [cell, point where the ray enters it], or an empty array if there is none.
+func first_tile_on_ray(from: Vector2, to: Vector2) -> Array:
+	var start := to_local(from)
+	var ray := to_local(to) - start
+	if ray.is_zero_approx():
+		return []
+	var cell := local_to_map(start)
+	var step := Vector2i(ray.sign())
+	# Distances along the ray, as fractions of it, to the next edge on each axis and between edges.
+	var next := Vector2(INF, INF)
+	var between := Vector2(INF, INF)
+	for axis in 2:
+		if step[axis] != 0:
+			var edge := (cell[axis] + maxi(step[axis], 0)) * config.tile_size
+			next[axis] = (edge - start[axis]) / ray[axis]
+			between[axis] = config.tile_size / absf(ray[axis])
+	var travelled := 0.0
+	while travelled <= 1.0:
+		if has_tile(cell):
+			return [cell, to_global(start + ray * travelled)]
+		var axis := 0 if next.x <= next.y else 1
+		travelled = next[axis]
+		next[axis] += between[axis]
+		cell[axis] += step[axis]
+	return []
+
+
+func _on_hit_requested(from: Vector2, to: Vector2) -> void:
+	var found := first_tile_on_ray(from, to)
+	if not found.is_empty():
+		_damage(found[0])
+		Events.hit_landed.emit(found[1])
+
+
+func _on_target_requested(from: Vector2, to: Vector2) -> void:
+	var found := first_tile_on_ray(from, to)
 	var cells: Array[Vector2i] = []
-	for x in range(first.x, last.x + 1):
-		for y in range(first.y, last.y + 1):
-			var cell := Vector2i(x, y)
-			var corner := Vector2(cell * config.tile_size)
-			var nearest := local.clamp(corner, corner + Vector2(tile_set.tile_size))
-			if has_tile(cell) and local.distance_to(nearest) < radius:
-				cells.append(cell)
-	return cells
-
-
-func _on_hit_requested(at: Vector2, radius: float) -> void:
-	var cells := cells_in_circle(at, radius)
-	for cell in cells:
-		_damage(cell)
-	if not cells.is_empty():
-		Events.hit_landed.emit(at)
-
-
-func _on_target_requested(at: Vector2, radius: float) -> void:
-	Events.cells_targeted.emit(cells_in_circle(at, radius))
+	if not found.is_empty():
+		cells.append(found[0])
+	Events.cells_targeted.emit(cells)
 
 
 func _damage(cell: Vector2i) -> void:

@@ -23,23 +23,21 @@ func test_reports_the_mouse_but_not_touches_or_a_mouse_that_left() -> void:
 	assert_eq(aims.back(), Vector2.INF, "left")
 
 
-func test_shades_exactly_the_tiles_a_click_would_hit() -> void:
+func test_shades_only_the_tile_a_click_would_hit() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	var tiles: TileField = main.get_node("TileField")
 	var shade: TargetHighlight = main.get_node("TargetHighlight")
 	var player: Player = main.get_node("Player")
 	await physics_frames(10)
-	# The corner shared by four tiles below the character.
-	var cell := tiles.local_to_map(tiles.to_local(player.position + Vector2(6, 22)))
-	var corner := tiles.to_global(Vector2(cell * tiles.config.tile_size))
-	Events.aim_changed.emit(corner)
-	var expected := tiles.cells_in_circle(corner, 3.0)
-	assert_eq(expected.size() > 1, true, "several tiles")
-	assert_eq(shade.get_used_cells().size(), expected.size())
-	for target in expected:
-		assert_eq(shade.get_cell_source_id(target), 0, str(target))
-	Events.aim_changed.emit(player.position + Vector2(200, 30))
-	assert_eq(shade.get_used_cells().size(), 0, "out of reach")
-	Events.aim_changed.emit(corner)
+	var below := tiles.local_to_map(tiles.to_local(player.position + Vector2(0, 17)))
+	# Pointing far below, past the reach and behind other tiles.
+	Events.aim_changed.emit(player.position + Vector2(0, 300))
+	assert_eq(shade.get_used_cells(), [below] as Array[Vector2i])
+	# Pointing at the air between the character and the floor still finds the tile beyond.
+	Events.aim_changed.emit(player.position + Vector2(0, 2))
+	assert_eq(shade.get_used_cells(), [below] as Array[Vector2i])
+	Events.aim_changed.emit(player.position + Vector2(0, -30))
+	assert_eq(shade.get_used_cells().size(), 0, "nothing that way")
+	Events.aim_changed.emit(player.position + Vector2(0, 30))
 	Events.aim_changed.emit(Vector2.INF)
 	assert_eq(shade.get_used_cells().size(), 0, "nowhere")

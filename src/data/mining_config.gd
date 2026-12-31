@@ -2,11 +2,11 @@ class_name MiningConfig
 extends Resource
 ## Static tuning of mining.
 
-## Farthest point from the character's centre that can be hit.
+## Length of the ray from the character's centre: the farthest tile that can be hit.
 @export var reach: float
 ## Seconds between two hits.
 @export var hit_cooldown: float
-## Diameter of the circle that damages every tile it overlaps.
+## Diameter of the circle shown as the cursor and where a hit lands.
 @export var hit_diameter: float
 @export var hit_texture: Texture2D
 ## How long the circle stays visible after a hit.
