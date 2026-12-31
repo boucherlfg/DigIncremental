@@ -5,6 +5,8 @@ extends TileMapLayer
 @export var config: LevelConfig
 
 var _hits: Dictionary[Vector2i, int] = {}
+## Time until each damaged tile next recovers a hit.
+var _heal_left: Dictionary[Vector2i, float] = {}
 var _patch_size: Vector2i
 
 
@@ -18,6 +20,13 @@ func _ready() -> void:
 	update_internals()
 	Events.hit_requested.connect(_on_hit_requested)
 	Events.target_requested.connect(_on_target_requested)
+
+
+func _physics_process(delta: float) -> void:
+	for cell: Vector2i in _heal_left.keys():
+		_heal_left[cell] -= delta
+		if _heal_left[cell] <= 0.0:
+			_heal(cell)
 
 
 func has_tile(cell: Vector2i) -> bool:
@@ -58,9 +67,22 @@ func _damage(cell: Vector2i) -> void:
 	if hits >= config.hits_per_tile:
 		erase_cell(cell)
 		_hits.erase(cell)
+		_heal_left.erase(cell)
 	else:
 		_hits[cell] = hits
-	Events.tile_hit.emit(cell, hits)
+		_heal_left[cell] = config.heal_seconds
+	Events.tile_damaged.emit(cell, hits)
+
+
+func _heal(cell: Vector2i) -> void:
+	_hits[cell] -= 1
+	var hits := _hits[cell]
+	if hits == 0:
+		_hits.erase(cell)
+		_heal_left.erase(cell)
+	else:
+		_heal_left[cell] += config.heal_seconds
+	Events.tile_damaged.emit(cell, hits)
 
 
 func _make_tile_set() -> TileSet:

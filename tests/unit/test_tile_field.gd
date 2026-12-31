@@ -36,7 +36,7 @@ func test_a_tile_breaks_on_the_fifth_hit_only_itself() -> void:
 func test_hitting_empty_air_reports_nothing() -> void:
 	_make_tiles()
 	var cells: Array[Vector2i] = []
-	listen(Events.tile_hit, func(cell: Vector2i, _hits: int) -> void: cells.append(cell))
+	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: cells.append(cell))
 	listen(Events.hit_landed, func(_at: Vector2) -> void: cells.append(Vector2i.ZERO))
 	Events.hit_requested.emit(Vector2(10, 10), 3.0)
 	assert_eq(cells.size(), 0)
@@ -51,7 +51,7 @@ func test_the_circle_damages_every_tile_it_overlaps() -> void:
 	var inside := tiles.to_global(tiles.map_to_local(Vector2i(3, 0))) + Vector2(2, 0)
 	assert_eq(tiles.cells_in_circle(inside, 3.0), [Vector2i(3, 0)] as Array[Vector2i])
 	var hit: Array[Vector2i] = []
-	listen(Events.tile_hit, func(cell: Vector2i, _hits: int) -> void: hit.append(cell))
+	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: hit.append(cell))
 	Events.hit_requested.emit(corner, 3.0)
 	assert_eq(hit, expected)
 
@@ -65,3 +65,32 @@ func test_floor_has_no_outlines() -> void:
 			if image.get_pixel(x, y) == base:
 				same += 1
 		assert_eq(same > image.get_height() / 2, true, "a line along column %d" % x)
+
+
+func test_a_damaged_tile_recovers_one_hit_every_five_seconds() -> void:
+	var tiles := _make_tiles()
+	var cell := Vector2i(3, 0)
+	var at := tiles.to_global(tiles.map_to_local(cell))
+	var damage: Array[int] = []
+	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
+	Events.hit_requested.emit(at, 3.0)
+	Events.hit_requested.emit(at, 3.0)
+	tiles._physics_process(4.9)
+	assert_eq(damage, [1, 2] as Array[int], "not yet")
+	tiles._physics_process(0.2)
+	assert_eq(damage, [1, 2, 1] as Array[int], "one back")
+	tiles._physics_process(5.0)
+	tiles._physics_process(20.0)
+	assert_eq(damage, [1, 2, 1, 0] as Array[int], "whole, and no further")
+
+
+func test_a_new_hit_restarts_the_healing_timer() -> void:
+	var tiles := _make_tiles()
+	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
+	var damage: Array[int] = []
+	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
+	Events.hit_requested.emit(at, 3.0)
+	tiles._physics_process(4.0)
+	Events.hit_requested.emit(at, 3.0)
+	tiles._physics_process(4.0)
+	assert_eq(damage, [1, 2] as Array[int])

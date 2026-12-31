@@ -8,7 +8,7 @@ extends TileMapLayer
 func _ready() -> void:
 	position = config.floor_position
 	tile_set = _make_tile_set()
-	Events.tile_hit.connect(_on_tile_hit)
+	Events.tile_damaged.connect(_on_tile_damaged)
 
 
 ## Which crack image a cell shows, or -1 if it is not cracked.
@@ -16,8 +16,8 @@ func stage_of(cell: Vector2i) -> int:
 	return get_cell_atlas_coords(cell).x
 
 
-func _on_tile_hit(cell: Vector2i, hits: int) -> void:
-	if hits >= config.hits_per_tile:
+func _on_tile_damaged(cell: Vector2i, hits: int) -> void:
+	if hits <= 0 or hits >= config.hits_per_tile:
 		erase_cell(cell)
 		return
 	var stages := config.crack_texture.get_width() / config.tile_size

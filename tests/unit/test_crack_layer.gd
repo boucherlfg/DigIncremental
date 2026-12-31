@@ -13,7 +13,10 @@ func test_cracks_worsen_with_each_hit_and_vanish_with_the_tile() -> void:
 	var cell := Vector2i(2, 1)
 	assert_eq(cracks.stage_of(cell), -1)
 	for hits in [1, 2, 3, 4]:
-		Events.tile_hit.emit(cell, hits)
+		Events.tile_damaged.emit(cell, hits)
 		assert_eq(cracks.stage_of(cell), hits - 1)
-	Events.tile_hit.emit(cell, 5)
+	Events.tile_damaged.emit(cell, 5)
+	assert_eq(cracks.stage_of(cell), -1)
+	Events.tile_damaged.emit(cell, 1)
+	Events.tile_damaged.emit(cell, 0)
 	assert_eq(cracks.stage_of(cell), -1)
