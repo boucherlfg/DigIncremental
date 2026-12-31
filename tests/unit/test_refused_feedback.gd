@@ -18,19 +18,16 @@ func test_a_full_inventory_refuses_swings_within_reach() -> void:
 	assert_eq(refused, [Vector2(0, 10)] as Array[Vector2])
 
 
-func test_the_tile_and_cursor_turn_red_then_recover() -> void:
+func test_the_tile_turns_red_then_recovers() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	var tiles: TileField = main.get_node("TileField")
 	var flash: RefusedFlash = main.get_node("RefusedFlash")
-	var cursor: MouseCursor = main.get_node("CursorLayer/MouseCursor")
 	await physics_frames(2)
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	Events.mine_refused.emit(at, 0.0)
 	assert_eq(flash.get_used_cells(), [Vector2i(3, 0)] as Array[Vector2i])
-	assert_eq(cursor.modulate, _mining.refused_tint)
 	await get_tree().create_timer(_mining.refused_seconds + 0.2).timeout
 	assert_eq(flash.get_used_cells().size(), 0)
-	assert_eq(cursor.modulate, Color.WHITE)
 
 
 func test_refusing_empty_air_shows_nothing() -> void:

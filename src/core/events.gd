@@ -23,10 +23,6 @@ signal aim_changed(at: Vector2)
 signal target_requested(at: Vector2, radius: float)
 ## The tiles that a click would damage right now.
 signal cells_targeted(cells: Array[Vector2i])
-## The mouse moved to this spot of the screen, or left the game (Vector2.INF).
-signal pointer_moved(screen_position: Vector2)
-## How recharged the pickaxe is, from 0 just after a hit to 1 when ready.
-signal cooldown_changed(charge: float)
 ## The first stage of casting a ray: solid things shorten it.
 signal ray_obstructed(ray: AimRay)
 ## The second stage: things that react to clicks claim it.

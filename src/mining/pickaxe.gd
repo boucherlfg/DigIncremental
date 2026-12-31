@@ -23,7 +23,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _cooldown_left > 0.0:
 		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
-		_publish_charge()
 
 
 func reach() -> float:
@@ -89,8 +88,3 @@ func _cast(toward: Vector2) -> AimRay:
 ## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.
 func _on_hit_landed(_at: Vector2) -> void:
 	_cooldown_left = cooldown()
-	_publish_charge()
-
-
-func _publish_charge() -> void:
-	Events.cooldown_changed.emit(clampf(1.0 - _cooldown_left / cooldown(), 0.0, 1.0))

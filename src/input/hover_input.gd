@@ -1,6 +1,6 @@
 class_name HoverInput
 extends Node2D
-## Reports where the mouse is, on screen and in the world.
+## Reports where in the world the mouse is.
 
 var _screen_position := Vector2.INF
 
@@ -18,7 +18,6 @@ func _notification(what: int) -> void:
 
 func _move_to(screen_position: Vector2) -> void:
 	_screen_position = screen_position
-	Events.pointer_moved.emit(screen_position)
 
 
 ## Every frame, because the camera moves the world under a still mouse.
