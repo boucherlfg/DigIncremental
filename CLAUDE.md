@@ -11,7 +11,9 @@ asked for (extra features, placeholder content, design choices the request leave
    tests in the same commit. A bug fix gets a test that fails without the fix. Never delete or
    weaken a test just to make the suite pass.
 2. **Always commit and push to `main`.** No feature branches or pull requests, even if a session
-   suggests another branch. Run the tests first: a push to `main` deploys.
+   suggests another branch. A push to `main` deploys.
+   **Do not run the tests locally.** CI runs them on every push, and a failing run does not deploy.
+   Check the CI result after pushing and fix what it catches.
 3. **One responsibility per script.** If describing a script needs "and", split it.
 4. **Communicate through events.** Systems emit and listen to signals on the `Events` autoload
    (`src/core/events.gd`). Do not look up or call another system's node. A parent may configure its
@@ -32,7 +34,7 @@ asked for (extra features, placeholder content, design choices the request leave
 
 ## Commands
 
-- Tests: `GODOT=/path/to/godot tools/run_tests.sh`
+- Tests (run by CI, not locally): `tools/run_tests.sh`
 - Web build: `mkdir -p build/web && touch build/.gdignore && godot --headless --export-release Web`
 
 Commit the `.uid` files Godot generates next to scripts.
