@@ -4,7 +4,7 @@ extends TileMapLayer
 
 @export var config: LevelConfig
 
-var _hits: Dictionary[Vector2i, int] = {}
+var _hits: Dictionary[Vector2i, float] = {}
 ## Time until each damaged tile next recovers a hit.
 var _heal_left: Dictionary[Vector2i, float] = {}
 var _patch_size: Vector2i
@@ -69,47 +69,73 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 		ray.end = found[1]
 
 
-func _on_hit_requested(at: Vector2) -> void:
-	var cell := _cell_at(at)
-	if has_tile(cell):
-		_damage(cell)
+## The tiles a swing damages: the one under the point, and any within the radius.
+func cells_for(at: Vector2, radius: float) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not at.is_finite():
+		return cells
+	var local := to_local(at)
+	var reach := Vector2(radius, radius)
+	var first := local_to_map(local - reach)
+	var last := local_to_map(local + reach)
+	var under := _cell_at(at)
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var cell := Vector2i(x, y)
+			var corner := Vector2(cell * config.tile_size)
+			var nearest := local.clamp(corner, corner + Vector2(tile_set.tile_size))
+			if has_tile(cell) and (cell == under or local.distance_to(nearest) < radius):
+				cells.append(cell)
+	return cells
+
+
+func _on_hit_requested(at: Vector2, damage: float, radius: float) -> void:
+	var cells := cells_for(at, radius)
+	for cell in cells:
+		_damage(cell, damage)
+	if not cells.is_empty():
 		Events.hit_landed.emit(at)
 
 
-func _on_target_requested(at: Vector2) -> void:
-	var cells: Array[Vector2i] = []
-	if at.is_finite() and has_tile(_cell_at(at)):
-		cells.append(_cell_at(at))
-	Events.cells_targeted.emit(cells)
+func _on_target_requested(at: Vector2, radius: float) -> void:
+	Events.cells_targeted.emit(cells_for(at, radius))
 
 
 func _cell_at(at: Vector2) -> Vector2i:
 	return local_to_map(to_local(at))
 
 
-func _damage(cell: Vector2i) -> void:
-	var hits: int = _hits.get(cell, 0) + 1
-	if hits >= config.hits_per_tile:
+func _damage(cell: Vector2i, damage: float) -> void:
+	var hits: float = _hits.get(cell, 0.0) + damage
+	# A hair of slack, because fractions of damage do not add up exactly.
+	if hits >= config.hits_per_tile - 0.001:
 		erase_cell(cell)
 		_hits.erase(cell)
 		_heal_left.erase(cell)
 		Events.block_mined.emit(config.block)
 		Events.tile_broken.emit(to_global(map_to_local(cell)), config.block)
+		Events.tile_damaged.emit(cell, config.hits_per_tile)
 	else:
 		_hits[cell] = hits
 		_heal_left[cell] = config.heal_seconds
-	Events.tile_damaged.emit(cell, hits)
+		Events.tile_damaged.emit(cell, _whole(hits))
 
 
 func _heal(cell: Vector2i) -> void:
-	_hits[cell] -= 1
-	var hits := _hits[cell]
-	if hits == 0:
+	var hits := maxf(_hits[cell] - 1.0, 0.0)
+	if hits < 0.001:
 		_hits.erase(cell)
 		_heal_left.erase(cell)
+		Events.tile_damaged.emit(cell, 0)
 	else:
+		_hits[cell] = hits
 		_heal_left[cell] += config.heal_seconds
-	Events.tile_damaged.emit(cell, hits)
+		Events.tile_damaged.emit(cell, _whole(hits))
+
+
+## Damage as whole hits, for showing: any damage at all counts as one.
+func _whole(hits: float) -> int:
+	return maxi(floori(hits + 0.001), 1)
 
 
 func _make_tile_set() -> TileSet:

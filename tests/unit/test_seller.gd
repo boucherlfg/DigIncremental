@@ -65,9 +65,9 @@ func test_a_tile_in_the_way_blocks_the_sale() -> void:
 func test_clicking_him_does_not_mine_behind_him() -> void:
 	await _start(30)
 	var swings: Array[bool] = []
-	listen(Events.hit_requested, func(_at: Vector2) -> void: swings.append(true))
+	listen(Events.hit_requested, func(_at: Vector2, _damage: float, _radius: float) -> void: swings.append(true))
 	var targets: Array[Vector2] = []
-	listen(Events.target_requested, func(at: Vector2) -> void: targets.append(at))
+	listen(Events.target_requested, func(at: Vector2, _radius: float) -> void: targets.append(at))
 	var low := _seller.position + Vector2(0, 12)
 	Events.mine_requested.emit(low)
 	Events.aim_changed.emit(low)
@@ -80,7 +80,7 @@ func test_a_full_inventory_stops_mining_but_not_selling() -> void:
 	for i in 5:
 		Events.block_mined.emit(_dirt)
 	var swings: Array[bool] = []
-	listen(Events.hit_requested, func(_at: Vector2) -> void: swings.append(true))
+	listen(Events.hit_requested, func(_at: Vector2, _damage: float, _radius: float) -> void: swings.append(true))
 	var cells: Array[Vector2i] = []
 	listen(Events.cells_targeted, func(found: Array[Vector2i]) -> void: cells = found)
 	var below := _player.position + Vector2(0, 40)
@@ -123,7 +123,7 @@ func test_clicking_a_tile_beyond_him_mines_it_instead_of_selling() -> void:
 	await _start(20)
 	Events.block_mined.emit(_dirt)
 	var swings: Array[Vector2] = []
-	listen(Events.hit_requested, func(at: Vector2) -> void: swings.append(at))
+	listen(Events.hit_requested, func(at: Vector2, _damage: float, _radius: float) -> void: swings.append(at))
 	# On the floor, on a line from the character that passes through the seller.
 	var beyond := _player.position + Vector2(36, 20)
 	Events.mine_requested.emit(beyond)

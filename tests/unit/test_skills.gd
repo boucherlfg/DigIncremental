@@ -1,0 +1,143 @@
+extends TestCase
+
+var _catalog: SkillCatalog = load("res://resources/skill_catalog.tres")
+
+
+func _skill(id: StringName) -> SkillData:
+	for skill in _catalog.skills:
+		if skill.id == id:
+			return skill
+	return null
+
+
+func _make_tree(money: int) -> SkillTree:
+	var wallet: Wallet = add(Wallet.new())
+	wallet.money = money
+	var tree := SkillTree.new()
+	tree.catalog = _catalog
+	add(tree)
+	return tree
+
+
+func test_every_skill_has_five_rising_prices_and_follows_its_parent() -> void:
+	var seen: Array[StringName] = [&""]
+	for skill in _catalog.skills:
+		assert_eq(skill.costs.size(), 5, str(skill.id))
+		for i in 4:
+			assert_eq(skill.costs[i] < skill.costs[i + 1], true, str(skill.id))
+		assert_eq(skill.parent in seen, true, str(skill.id))
+		seen.append(skill.id)
+
+
+func test_buying_takes_the_money_and_raises_the_level() -> void:
+	var tree := _make_tree(40)
+	var wallet: Wallet = get_child(0)
+	Events.skill_purchase_requested.emit(&"bag")
+	Events.skill_purchase_requested.emit(&"bag")
+	Events.skill_purchase_requested.emit(&"bag")
+	assert_eq(tree.level_of(&"bag"), 2, "the third costs too much")
+	assert_eq(wallet.money, 5)
+
+
+func test_a_hidden_skill_cannot_be_bought() -> void:
+	var tree := _make_tree(1000)
+	Events.skill_purchase_requested.emit(&"damage")
+	assert_eq(tree.level_of(&"damage"), 0)
+	Events.skill_purchase_requested.emit(&"bag")
+	Events.skill_purchase_requested.emit(&"damage")
+	assert_eq(tree.level_of(&"damage"), 1)
+
+
+func test_no_skill_goes_past_its_last_level() -> void:
+	var tree := _make_tree(10000)
+	for i in 7:
+		Events.skill_purchase_requested.emit(&"bag")
+	assert_eq(tree.level_of(&"bag"), 5)
+
+
+func test_bag_and_price_skills() -> void:
+	var inventory := Inventory.new()
+	inventory.config = load("res://resources/inventory_config.tres")
+	add(inventory)
+	var wallet: Wallet = add(Wallet.new())
+	Events.skill_changed.emit(_skill(&"bag"), 2)
+	Events.skill_changed.emit(_skill(&"price"), 3)
+	assert_eq(inventory.capacity(), 15)
+	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 2})
+	assert_eq(wallet.money, 8)
+
+
+func test_pickaxe_skills() -> void:
+	var pickaxe := Pickaxe.new()
+	pickaxe.config = load("res://resources/mining_config.tres")
+	add(pickaxe)
+	for id: StringName in [&"damage", &"speed", &"reach", &"radius"]:
+		Events.skill_changed.emit(_skill(id), 5)
+	assert_eq(is_equal_approx(pickaxe.damage(), 5.0), true, "damage")
+	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.25), true, "cooldown")
+	assert_eq(pickaxe.reach(), 108.0)
+	assert_eq(pickaxe.radius(), 40.0)
+
+
+func test_damage_and_radius_on_the_tiles() -> void:
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	var centre := tiles.to_global(tiles.map_to_local(Vector2i(5, 2)))
+	assert_eq(tiles.cells_for(centre, 0.0).size(), 1, "one tile without the skill")
+	assert_eq(tiles.cells_for(centre, 8.0).size(), 5, "its neighbours too")
+	Events.hit_requested.emit(centre, 5.0, 8.0)
+	assert_eq(tiles.has_tile(Vector2i(5, 2)), false)
+	assert_eq(tiles.has_tile(Vector2i(6, 2)), false)
+	assert_eq(tiles.has_tile(Vector2i(6, 3)), true)
+
+
+func _peak(player: Player) -> float:
+	var ground := player.position.y
+	Events.jump_requested.emit()
+	var highest := ground
+	for frame in 90:
+		await physics_frames(1)
+		highest = minf(highest, player.position.y)
+	return ground - highest
+
+
+func test_jump_skills() -> void:
+	var level := Level.new()
+	level.config = load("res://resources/level_config.tres")
+	add(level)
+	var tiles := TileField.new()
+	tiles.config = level.config
+	add(tiles)
+	var player := Player.new()
+	player.config = load("res://resources/player_config.tres")
+	add(player)
+	await physics_frames(10)
+	var normal: float = await _peak(player)
+	Events.skill_changed.emit(_skill(&"jump"), 2)
+	var higher: float = await _peak(player)
+	assert_eq(higher - normal > 20.0, true, "%s then %s" % [normal, higher])
+	Events.skill_changed.emit(_skill(&"air_jump"), 1)
+	Events.jump_requested.emit()
+	await physics_frames(20)
+	Events.jump_requested.emit()
+	await physics_frames(2)
+	assert_eq(player.velocity.y < -200.0, true, "jumped again in the air")
+	await physics_frames(10)
+	var falling := player.velocity.y
+	Events.jump_requested.emit()
+	await physics_frames(2)
+	assert_eq(player.velocity.y > falling, true, "only one extra")
+
+
+func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	await physics_frames(2)
+	var view: SkillTreeView = (main.get_node("Hud/ShopMenu") as ShopMenu).tree
+	assert_eq(view.button_for(&"bag").visible, true)
+	assert_eq(view.button_for(&"damage").visible, false)
+	(main.get_node("Wallet") as Wallet).money = 100
+	view.button_for(&"bag").pressed.emit()
+	assert_eq(view.button_for(&"damage").visible, true)
+	assert_eq(view.button_for(&"speed").visible, false)
+	assert_eq(view.button_for(&"bag").text, "Bag +5  1/5\n$25")

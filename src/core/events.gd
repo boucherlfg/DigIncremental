@@ -8,7 +8,7 @@ signal jump_requested
 ## The player is clicking or touching a point of the world to mine it.
 signal mine_requested(at: Vector2)
 ## The pickaxe swings at a point that is within reach.
-signal hit_requested(at: Vector2)
+signal hit_requested(at: Vector2, damage: float, radius: float)
 ## A swing damaged a tile, at this point of it.
 signal hit_landed(at: Vector2)
 ## A tile's damage changed: it now carries this many hits.
@@ -19,8 +19,8 @@ signal player_moved(position: Vector2, on_floor: bool)
 signal fullscreen_requested
 ## The mouse points at this spot of the world, or at Vector2.INF for nowhere.
 signal aim_changed(at: Vector2)
-## Which tile would a swing at this point damage? Vector2.INF means none.
-signal target_requested(at: Vector2)
+## Which tiles would a swing at this point damage? Vector2.INF means none.
+signal target_requested(at: Vector2, radius: float)
 ## The tiles that a click would damage right now.
 signal cells_targeted(cells: Array[Vector2i])
 ## The mouse moved to this spot of the screen, or left the game (Vector2.INF).
@@ -47,3 +47,11 @@ signal tile_broken(at: Vector2, block: BlockType)
 signal shop_open_requested
 ## The character is too far from the seller to trade.
 signal shop_close_requested
+## The player wants to buy the next level of a skill.
+signal skill_purchase_requested(id: StringName)
+## A skill now has this many levels.
+signal skill_changed(skill: SkillData, level: int)
+## Someone wants to spend money.
+signal payment_requested(order_id: StringName, cost: int)
+## The money for an order was taken.
+signal payment_accepted(order_id: StringName)

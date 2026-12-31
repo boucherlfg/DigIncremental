@@ -47,7 +47,7 @@ func test_a_broken_tile_drops_dirt() -> void:
 	listen(Events.block_mined, func(block: BlockType) -> void: mined.append(block))
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	for i in 4:
-		Events.hit_requested.emit(at)
+		Events.hit_requested.emit(at, 1.0, 0.0)
 	assert_eq(mined.size(), 0, "not yet")
-	Events.hit_requested.emit(at)
+	Events.hit_requested.emit(at, 1.0, 0.0)
 	assert_eq(mined, [_dirt] as Array[BlockType])

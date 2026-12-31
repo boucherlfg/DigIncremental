@@ -6,6 +6,9 @@ extends CharacterBody2D
 
 var _direction: float = 0.0
 var _jump_queued: bool = false
+var _extra_jump_height: float = 0.0
+var _air_jumps: int = 0
+var _air_jumps_left: int = 0
 
 
 func _ready() -> void:
@@ -13,13 +16,20 @@ func _ready() -> void:
 	_add_collision()
 	Events.move_requested.connect(_on_move_requested)
 	Events.jump_requested.connect(_on_jump_requested)
+	Events.skill_changed.connect(_on_skill_changed)
 
 
 func _physics_process(delta: float) -> void:
 	velocity.x = _direction * config.speed
 	velocity.y += config.gravity * delta
-	if _jump_queued and is_on_floor():
-		velocity.y = -config.jump_velocity
+	if is_on_floor():
+		_air_jumps_left = _air_jumps
+	if _jump_queued:
+		if is_on_floor():
+			velocity.y = -_jump_velocity()
+		elif _air_jumps_left > 0:
+			_air_jumps_left -= 1
+			velocity.y = -_jump_velocity()
 	_jump_queued = false
 	move_and_slide()
 	Events.player_moved.emit(position, is_on_floor())
@@ -31,6 +41,18 @@ func _on_move_requested(direction: float) -> void:
 
 func _on_jump_requested() -> void:
 	_jump_queued = true
+
+
+## The take-off speed that climbs the extra height on top of the normal jump.
+func _jump_velocity() -> float:
+	return sqrt(config.jump_velocity * config.jump_velocity + 2.0 * config.gravity * _extra_jump_height)
+
+
+func _on_skill_changed(skill: SkillData, level: int) -> void:
+	if skill.id == &"jump":
+		_extra_jump_height = skill.per_level * level
+	elif skill.id == &"air_jump":
+		_air_jumps = roundi(skill.per_level * level)
 
 
 func _add_collision() -> void:

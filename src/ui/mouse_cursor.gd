@@ -14,10 +14,11 @@ func _ready() -> void:
 	step = 0.0
 	value = 1.0
 	size = texture_under.get_size()
-	scale = Vector2.ONE * config.hit_diameter / size.x
+	_set_diameter(config.hit_diameter)
 	hide()
 	Events.pointer_moved.connect(_on_pointer_moved)
 	Events.cooldown_changed.connect(_on_cooldown_changed)
+	Events.skill_changed.connect(_on_skill_changed)
 
 
 func _exit_tree() -> void:
@@ -30,6 +31,18 @@ func _on_pointer_moved(screen_position: Vector2) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if visible else Input.MOUSE_MODE_VISIBLE
 	if visible:
 		position = screen_position - size * scale / 2
+
+
+## Keeps the circle centred where it was while it changes size.
+func _set_diameter(diameter: float) -> void:
+	var center := position + size * scale / 2
+	scale = Vector2.ONE * diameter / size.x
+	position = center - size * scale / 2
+
+
+func _on_skill_changed(skill: SkillData, level: int) -> void:
+	if skill.id == &"radius":
+		_set_diameter(maxf(config.hit_diameter, 2.0 * skill.per_level * level))
 
 
 func _on_cooldown_changed(charge: float) -> void:

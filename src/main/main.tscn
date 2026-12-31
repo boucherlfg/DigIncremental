@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -39,6 +39,8 @@
 [ext_resource type="Script" path="res://src/seller/seller_shade.gd" id="43"]
 [ext_resource type="Script" path="res://src/ui/shop_menu.gd" id="44"]
 [ext_resource type="Resource" path="res://resources/shop_config.tres" id="45"]
+[ext_resource type="Script" path="res://src/skills/skill_tree.gd" id="46"]
+[ext_resource type="Resource" path="res://resources/skill_catalog.tres" id="47"]
 
 [node name="Main" type="Node2D"]
 
@@ -88,6 +90,10 @@ config = ExtResource("36")
 [node name="DebrisBurst" type="Node2D" parent="."]
 script = ExtResource("40")
 config = ExtResource("42")
+
+[node name="SkillTree" type="Node" parent="."]
+script = ExtResource("46")
+catalog = ExtResource("47")
 
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("2")
