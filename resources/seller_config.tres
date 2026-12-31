@@ -6,3 +6,4 @@
 [resource]
 script = ExtResource("1")
 sprite = ExtResource("2")
+hover_shade = Color(0, 0, 0, 0.27)

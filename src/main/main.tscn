@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -36,6 +36,7 @@
 [ext_resource type="Script" path="res://src/effects/debris_burst.gd" id="40"]
 [ext_resource type="Script" path="res://src/effects/pickup_flight.gd" id="41"]
 [ext_resource type="Resource" path="res://resources/effects_config.tres" id="42"]
+[ext_resource type="Script" path="res://src/seller/seller_shade.gd" id="43"]
 
 [node name="Main" type="Node2D"]
 
@@ -76,6 +77,10 @@ script = ExtResource("31")
 script = ExtResource("32")
 config = ExtResource("36")
 level = ExtResource("4")
+
+[node name="Shade" type="Sprite2D" parent="Seller"]
+script = ExtResource("43")
+config = ExtResource("36")
 
 [node name="DebrisBurst" type="Node2D" parent="."]
 script = ExtResource("40")
