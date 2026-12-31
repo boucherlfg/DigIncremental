@@ -17,6 +17,7 @@ func _ready() -> void:
 	# Build the collision now so that nothing falls through on the first frame.
 	update_internals()
 	Events.hit_requested.connect(_on_hit_requested)
+	Events.target_requested.connect(_on_target_requested)
 
 
 func has_tile(cell: Vector2i) -> bool:
@@ -46,6 +47,10 @@ func _on_hit_requested(at: Vector2, radius: float) -> void:
 		_damage(cell)
 	if not cells.is_empty():
 		Events.hit_landed.emit(at)
+
+
+func _on_target_requested(at: Vector2, radius: float) -> void:
+	Events.cells_targeted.emit(cells_in_circle(at, radius))
 
 
 func _damage(cell: Vector2i) -> void:

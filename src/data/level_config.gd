@@ -12,6 +12,8 @@ extends Resource
 @export var tile_texture: Texture2D
 ## Crack overlays in one row, from lightest to heaviest.
 @export var crack_texture: Texture2D
+## Laid over one tile to mark it as targeted.
+@export var shade_texture: Texture2D
 @export var hits_per_tile: int
 
 

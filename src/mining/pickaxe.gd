@@ -1,6 +1,6 @@
 class_name Pickaxe
 extends Node
-## Decides when a mine request becomes a hit: within reach and off cooldown.
+## Decides what the pickaxe can reach, and when a mine request becomes a hit.
 
 @export var config: MiningConfig
 
@@ -11,6 +11,7 @@ var _cooldown_left: float = 0.0
 func _ready() -> void:
 	Events.player_moved.connect(_on_player_moved)
 	Events.mine_requested.connect(_on_mine_requested)
+	Events.aim_changed.connect(_on_aim_changed)
 	Events.hit_landed.connect(_on_hit_landed)
 
 
@@ -23,8 +24,19 @@ func _on_player_moved(position: Vector2) -> void:
 
 
 func _on_mine_requested(at: Vector2) -> void:
-	if _cooldown_left == 0.0 and _miner_position.distance_to(at) <= config.reach:
+	if _cooldown_left == 0.0 and _in_reach(at):
 		Events.hit_requested.emit(at, config.hit_diameter / 2)
+
+
+func _on_aim_changed(at: Vector2) -> void:
+	if _in_reach(at):
+		Events.target_requested.emit(at, config.hit_diameter / 2)
+	else:
+		Events.target_requested.emit(Vector2.ZERO, 0.0)
+
+
+func _in_reach(at: Vector2) -> bool:
+	return _miner_position.distance_to(at) <= config.reach
 
 
 ## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.

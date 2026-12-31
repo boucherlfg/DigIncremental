@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="LevelConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="LevelConfig" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/level_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/dirt_tiles.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/cracks.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/tile_shade.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -12,4 +13,5 @@ rows = 20
 tile_size = 12
 tile_texture = ExtResource("2")
 crack_texture = ExtResource("3")
+shade_texture = ExtResource("4")
 hits_per_tile = 5

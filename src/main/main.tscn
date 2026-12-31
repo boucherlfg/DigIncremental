@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://src/screen/fullscreen_button.gd" id="19"]
 [ext_resource type="Resource" path="res://resources/screen_config.tres" id="20"]
 [ext_resource type="Script" path="res://src/camera/level_camera.gd" id="21"]
+[ext_resource type="Script" path="res://src/level/target_highlight.gd" id="22"]
+[ext_resource type="Script" path="res://src/input/hover_input.gd" id="23"]
 
 [node name="Main" type="Node2D"]
 
@@ -35,6 +37,13 @@ config = ExtResource("4")
 [node name="CrackLayer" type="TileMapLayer" parent="."]
 script = ExtResource("14")
 config = ExtResource("4")
+
+[node name="TargetHighlight" type="TileMapLayer" parent="."]
+script = ExtResource("22")
+config = ExtResource("4")
+
+[node name="HoverInput" type="Node2D" parent="."]
+script = ExtResource("23")
 
 [node name="TapInput" type="Node2D" parent="."]
 script = ExtResource("11")

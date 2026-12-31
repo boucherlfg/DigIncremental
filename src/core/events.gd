@@ -17,3 +17,9 @@ signal tile_hit(cell: Vector2i, hits: int)
 signal player_moved(position: Vector2)
 ## The player wants to enter or leave full screen.
 signal fullscreen_requested
+## The mouse points at this spot of the world, or at Vector2.INF for nowhere.
+signal aim_changed(at: Vector2)
+## Which tiles would a hit here damage? A radius of 0 means none.
+signal target_requested(at: Vector2, radius: float)
+## The tiles that a click would damage right now.
+signal cells_targeted(cells: Array[Vector2i])
