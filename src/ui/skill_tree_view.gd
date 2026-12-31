@@ -43,6 +43,10 @@ func _add_skill(skill: SkillData) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", config.skill_font_size)
 	button.pressed.connect(Events.skill_purchase_requested.emit.bind(skill.id))
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, _node_box())
+	# Graying is left to the tint alone, so that the text stays readable.
+	button.add_theme_color_override("font_disabled_color", Color.WHITE)
 	_buttons[skill.id] = button
 	add_child(button)
 	if _skills.has(skill.parent):
@@ -54,6 +58,14 @@ func _add_skill(skill: SkillData) -> void:
 		add_child(link)
 		# Lines run between centres, so they go underneath the buttons.
 		move_child(link, 0)
+
+
+func _node_box() -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = config.panel
+	box.set_texture_margin_all(2)
+	box.modulate_color = config.node_tint
+	return box
 
 
 func _refresh() -> void:

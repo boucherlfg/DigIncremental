@@ -15,6 +15,8 @@ extends Resource
 ## Size of the area the tree is drawn in, and where its root goes inside it.
 @export var tree_size: Vector2
 @export var tree_center: Vector2
+## Brightens the panel art behind each skill, to stand out from the menu.
+@export var node_tint: Color
 ## Tint of a skill that cannot be bought right now.
 @export var locked_tint: Color
 @export var skill_font_size: int
