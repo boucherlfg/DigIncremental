@@ -1,6 +1,6 @@
 class_name SkillTreeView
 extends Control
-## Draws the revealed skills as a tree of buttons joined by lines.
+## Draws the revealed skills as branches spreading from the root, joined by lines.
 
 @export var config: ShopConfig
 
@@ -8,10 +8,13 @@ var _buttons: Dictionary[StringName, Button] = {}
 var _links: Dictionary[StringName, Line2D] = {}
 var _skills: Dictionary[StringName, SkillData] = {}
 var _levels: Dictionary[StringName, int] = {}
+var _money: int = 0
 
 
 func _ready() -> void:
+	custom_minimum_size = config.tree_size
 	Events.skill_changed.connect(_on_skill_changed)
+	Events.money_changed.connect(_on_money_changed)
 
 
 func button_for(id: StringName) -> Button:
@@ -26,29 +29,31 @@ func _on_skill_changed(skill: SkillData, level: int) -> void:
 	_refresh()
 
 
+func _on_money_changed(money: int) -> void:
+	_money = money
+	_refresh()
+
+
 func _add_skill(skill: SkillData) -> void:
-	var step := config.skill_size + config.skill_gap
+	var middle := config.tree_center + skill.offset
 	var button := Button.new()
-	button.position = Vector2(skill.cell) * step
+	button.position = middle - config.skill_size / 2
 	button.size = config.skill_size
 	# Without this, Space or Enter would press the button once it had been clicked.
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", config.skill_font_size)
 	button.pressed.connect(Events.skill_purchase_requested.emit.bind(skill.id))
 	_buttons[skill.id] = button
-	custom_minimum_size = custom_minimum_size.max(button.position + button.size)
+	add_child(button)
 	if _skills.has(skill.parent):
-		var from: Vector2 = Vector2(_skills[skill.parent].cell) * step
 		var link := Line2D.new()
 		link.width = 2
 		link.default_color = config.link_color
-		link.points = PackedVector2Array([
-			from + Vector2(config.skill_size.x, config.skill_size.y / 2),
-			button.position + Vector2(0, config.skill_size.y / 2),
-		])
+		link.points = PackedVector2Array([config.tree_center + _skills[skill.parent].offset, middle])
 		_links[skill.id] = link
 		add_child(link)
-	add_child(button)
+		# Lines run between centres, so they go underneath the buttons.
+		move_child(link, 0)
 
 
 func _refresh() -> void:
@@ -59,8 +64,9 @@ func _refresh() -> void:
 		_buttons[id].visible = shown
 		if _links.has(id):
 			_links[id].visible = shown
-		var price := config.maxed_text
-		if level < skill.costs.size():
-			price = config.cost_format % skill.costs[level]
-		var title := config.skill_format % [skill.display_name, level, skill.costs.size()]
-		_buttons[id].text = title + "\n" + price
+		var maxed := level >= skill.costs.size()
+		var price := config.maxed_text if maxed else config.cost_format % skill.costs[level]
+		var button := _buttons[id]
+		button.text = config.skill_format % [skill.display_name, level, skill.costs.size(), price]
+		button.disabled = maxed or _money < skill.costs[level]
+		button.modulate = config.locked_tint if button.disabled else Color.WHITE

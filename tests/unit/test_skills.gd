@@ -137,7 +137,45 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	assert_eq(view.button_for(&"bag").visible, true)
 	assert_eq(view.button_for(&"damage").visible, false)
 	(main.get_node("Wallet") as Wallet).money = 100
+	Events.money_changed.emit(100)
 	view.button_for(&"bag").pressed.emit()
 	assert_eq(view.button_for(&"damage").visible, true)
 	assert_eq(view.button_for(&"speed").visible, false)
-	assert_eq(view.button_for(&"bag").text, "Bag +5  1/5\n$25")
+	assert_eq(view.button_for(&"bag").text, "Bag +5\n1/5  $25")
+
+
+func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
+	var view := SkillTreeView.new()
+	view.config = load("res://resources/shop_config.tres")
+	add(view)
+	Events.skill_changed.emit(_skill(&"bag"), 0)
+	var button := view.button_for(&"bag")
+	Events.money_changed.emit(9)
+	assert_eq(button.disabled, true, "too poor")
+	assert_eq(button.modulate, view.config.locked_tint)
+	Events.money_changed.emit(10)
+	assert_eq(button.disabled, false, "affordable")
+	assert_eq(button.modulate, Color.WHITE)
+	Events.money_changed.emit(10000)
+	Events.skill_changed.emit(_skill(&"bag"), 5)
+	assert_eq(button.disabled, true, "maxed")
+
+
+func test_branches_spread_from_the_middle_without_overlapping() -> void:
+	var view := SkillTreeView.new()
+	view.config = load("res://resources/shop_config.tres")
+	add(view)
+	for skill in _catalog.skills:
+		Events.skill_changed.emit(skill, 5)
+	var area := Rect2(Vector2.ZERO, view.config.tree_size)
+	var places: Array[Rect2] = []
+	for skill in _catalog.skills:
+		var place := view.button_for(skill.id).get_rect()
+		assert_eq(place.size, view.config.skill_size, "%s text does not fit" % skill.id)
+		assert_eq(area.encloses(place), true, "%s is outside" % skill.id)
+		for other in places:
+			assert_eq(place.intersects(other), false, "%s overlaps" % skill.id)
+		places.append(place)
+		if skill.parent != &"":
+			var parent := _skill(skill.parent)
+			assert_eq(skill.offset.length() > parent.offset.length(), true, "%s goes inward" % skill.id)
