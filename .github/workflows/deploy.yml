@@ -1,0 +1,71 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.8-stable
+  TEMPLATE_DIR: 4.8.stable
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Godot and export templates
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          editor="Godot_v${GODOT_VERSION}_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          for file in "$editor.zip" "$templates" SHA512-SUMS.txt; do
+            curl -sSfL --retry 3 -O "$base/$file"
+          done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q "$editor.zip"
+          dest="$HOME/.local/share/godot/export_templates/$TEMPLATE_DIR"
+          mkdir -p "$dest"
+          unzip -q -j "$templates" 'templates/web_nothreads_*' -d "$dest"
+          echo "GODOT=$RUNNER_TEMP/$editor" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: tools/run_tests.sh
+
+      - name: Export web build
+        run: |
+          mkdir -p build/web
+          touch build/.gdignore
+          "$GODOT" --headless --export-release Web
+          test -f build/web/index.html
+          test -f build/web/index.wasm
+          test -f build/web/index.pck
+
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
