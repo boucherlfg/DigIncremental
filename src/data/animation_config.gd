@@ -12,3 +12,5 @@ extends Resource
 ## Height and length of the hop when landing from a jump.
 @export var bounce_height: float
 @export var bounce_seconds: float
+## How quickly the head swings toward the flight direction; higher is faster.
+@export var follow_speed: float

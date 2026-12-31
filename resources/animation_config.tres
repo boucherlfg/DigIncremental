@@ -10,3 +10,4 @@ lunge_distance = 6.0
 lunge_seconds = 0.12
 bounce_height = 5.0
 bounce_seconds = 0.2
+follow_speed = 10.0
