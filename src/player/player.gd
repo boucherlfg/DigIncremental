@@ -56,6 +56,7 @@ func _steer(delta: float) -> void:
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			velocity.y = -_jump_velocity()
+			Events.air_jumped.emit(global_position + Vector2(0, config.size.y / 2))
 
 
 func _on_dash_started(dash_velocity: Vector2, seconds: float) -> void:

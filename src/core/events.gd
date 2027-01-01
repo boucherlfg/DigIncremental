@@ -74,3 +74,5 @@ signal dash_started(velocity: Vector2, seconds: float)
 signal dashes_changed(ready: int, total: int)
 ## How far along the block now being sold is, from 0 to 1.
 signal sale_progressed(fraction: float)
+## The character jumped again in the air, with its feet at this point.
+signal air_jumped(feet: Vector2)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -55,6 +55,8 @@
 [ext_resource type="Script" path="res://src/effects/afterimages.gd" id="60"]
 [ext_resource type="Resource" path="res://resources/afterimage_config.tres" id="61"]
 [ext_resource type="Script" path="res://src/ui/money_counter.gd" id="62"]
+[ext_resource type="Script" path="res://src/effects/jump_puff.gd" id="63"]
+[ext_resource type="Resource" path="res://resources/puff_config.tres" id="64"]
 
 [node name="Main" type="Node2D"]
 
@@ -113,6 +115,10 @@ config = ExtResource("36")
 [node name="Afterimages" type="Node2D" parent="."]
 script = ExtResource("60")
 config = ExtResource("61")
+
+[node name="JumpPuff" type="Node2D" parent="."]
+script = ExtResource("63")
+config = ExtResource("64")
 
 [node name="DebrisBurst" type="Node2D" parent="."]
 script = ExtResource("40")
