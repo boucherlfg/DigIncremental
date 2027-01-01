@@ -1,14 +1,11 @@
 class_name Player
 extends CharacterBody2D
 ## Moves the player body in response to movement events.
-## While a dash lasts, it flies straight and ignores gravity and steering.
 
 @export var config: PlayerConfig
 
 var _direction: float = 0.0
 var _jump_queued: bool = false
-var _dash_velocity := Vector2.ZERO
-var _dash_left: float = 0.0
 var _extra_jump_height: float = 0.0
 var _air_jumps: int = 0
 var _air_jumps_left: int = 0
@@ -23,25 +20,15 @@ func _ready() -> void:
 	_add_collision()
 	Events.move_requested.connect(_on_move_requested)
 	Events.jump_requested.connect(_on_jump_requested)
-	Events.dash_started.connect(_on_dash_started)
 	Events.skill_changed.connect(_on_skill_changed)
 
 
 func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		_air_jumps_left = _air_jumps
-	# A hair of slack, so that rounding does not stretch a dash by a frame.
-	if _dash_left > 0.001:
-		_dash_left -= delta
-		velocity = _dash_velocity
-	else:
-		_steer(delta)
+	_steer(delta)
 	_jump_queued = false
 	move_and_slide()
-	# A finished dash does not carry its upward speed into the fall.
-	if _dash_velocity != Vector2.ZERO and _dash_left <= 0.001:
-		velocity.y = 0.0
-		_dash_velocity = Vector2.ZERO
 	Events.player_moved.emit(position, is_on_floor())
 	_report_jumps()
 
@@ -57,11 +44,6 @@ func _steer(delta: float) -> void:
 			_air_jumps_left -= 1
 			velocity.y = -_jump_velocity()
 			Events.air_jumped.emit(global_position + Vector2(0, config.size.y / 2))
-
-
-func _on_dash_started(dash_velocity: Vector2, seconds: float) -> void:
-	_dash_velocity = dash_velocity
-	_dash_left = seconds
 
 
 func _report_jumps() -> void:

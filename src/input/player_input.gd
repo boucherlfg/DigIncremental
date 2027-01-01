@@ -12,5 +12,3 @@ func _physics_process(_delta: float) -> void:
 		Events.move_requested.emit(direction)
 	if Input.is_action_just_pressed("jump"):
 		Events.jump_requested.emit()
-	if Input.is_action_just_pressed("dash"):
-		Events.dash_requested.emit()

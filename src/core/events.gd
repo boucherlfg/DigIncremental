@@ -66,12 +66,6 @@ signal money_tapped
 signal money_granted(amount: int)
 ## The character has this many jumps unused, out of this many.
 signal jumps_changed(left: int, total: int)
-## The player asked to dash.
-signal dash_requested
-## The character should fly this fast for this long.
-signal dash_started(velocity: Vector2, seconds: float)
-## This many of the dashes bought are ready, out of this many.
-signal dashes_changed(ready: int, total: int)
 ## How far along the block now being sold is, from 0 to 1.
 signal sale_progressed(fraction: float)
 ## The character jumped again in the air, with its feet at this point.
