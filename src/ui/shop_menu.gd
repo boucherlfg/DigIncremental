@@ -39,6 +39,13 @@ func _ready() -> void:
 	Events.shop_close_requested.connect(hide)
 
 
+## Escape, the built-in cancel action, closes it like the X.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
 func _add_button(parent: Node, button: Button, label: String) -> void:
 	button.text = label
 	# Without this, Space or Enter would press the button once it had been clicked.

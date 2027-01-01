@@ -122,3 +122,13 @@ func test_the_touch_controls_are_off_while_it_is_open() -> void:
 	assert_eq(controls.visible, false)
 	menu.close_button.pressed.emit()
 	assert_eq(controls.process_mode, Node.PROCESS_MODE_INHERIT)
+
+
+func test_escape_closes_it() -> void:
+	var menu := _make_menu()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	_push(escape)
+	assert_eq(menu.visible, false)
