@@ -53,6 +53,7 @@ func test_the_seller_reports_its_progress() -> void:
 	seller.config = load("res://resources/sale_config.tres")
 	add(seller)
 	seller.set_process(false)
+	Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), 1)
 	var progress: Array[float] = []
 	listen(Events.sale_progressed, func(fraction: float) -> void: progress.append(fraction))
 	Events.inventory_changed.emit({_dirt: 1}, 1, 5)

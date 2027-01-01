@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SaleHintConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/sale_hint_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hint_arrow.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+arrow = ExtResource("2")
+text = "Click the block to sell it!"
+position = Vector2(68, 37)
