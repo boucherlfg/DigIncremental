@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"bag"
 display_name = "Bag +5"
 per_level = 5.0
-costs = Array[int]([5, 13, 30, 75, 188])
+costs = Array[int]([5, 13, 30])
 parent = &"damage"
 parent_level = 1

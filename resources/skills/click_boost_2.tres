@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"click_boost_2"
+display_name = "Click +0.25s"
+per_level = 0.25
+costs = Array[int]([75, 188, 470])
+parent = &"bag_2"
+parent_level = 1
+effect = &"click_boost"

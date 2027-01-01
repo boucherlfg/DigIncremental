@@ -5,7 +5,7 @@ extends Node
 @export var config: InventoryConfig
 
 var _counts: Dictionary[BlockType, int] = {}
-var _capacity_bonus: int = 0
+var _bonus := SkillBonus.new()
 
 
 func _ready() -> void:
@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func capacity() -> int:
-	return config.capacity + _capacity_bonus
+	return config.capacity + roundi(_bonus.of(&"bag"))
 
 
 func used() -> int:
@@ -50,8 +50,8 @@ func _on_sell_requested() -> void:
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if skill.id == &"bag":
-		_capacity_bonus = roundi(skill.per_level * level)
+	_bonus.take(skill, level)
+	if skill.effect_name() == &"bag":
 		_publish()
 
 

@@ -8,10 +8,8 @@ extends Node
 var _carried: int = 0
 var _waited: float = 0.0
 var _automatic: bool = false
-## What the skill tree takes off the time for one block.
-var _faster: float = 0.0
-## What the skill tree adds to the time one click takes off.
-var _click_bonus: float = 0.0
+## Holds what the skill tree takes off each sale and adds to each click.
+var _bonus := SkillBonus.new()
 
 
 func _ready() -> void:
@@ -21,11 +19,11 @@ func _ready() -> void:
 
 
 func seconds_per_block() -> float:
-	return maxf(config.seconds_per_block - _faster, config.min_seconds)
+	return maxf(config.seconds_per_block - _bonus.of(&"sell_speed"), config.min_seconds)
 
 
 func click_seconds() -> float:
-	return config.click_seconds + _click_bonus
+	return config.click_seconds + _bonus.of(&"click_boost")
 
 
 func _process(delta: float) -> void:
@@ -53,12 +51,9 @@ func _on_inventory_changed(_counts: Dictionary, used: int, _capacity: int) -> vo
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if skill.id == &"sell_speed":
-		_faster = skill.per_level * level
-	elif skill.id == &"auto_sell":
+	_bonus.take(skill, level)
+	if skill.id == &"auto_sell":
 		_automatic = level > 0
-	elif skill.id == &"click_boost":
-		_click_bonus = skill.per_level * level
 
 
 ## A click counts as that much time gone by.

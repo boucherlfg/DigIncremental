@@ -14,6 +14,7 @@ var _unlocked: Dictionary[StringName, bool] = {}
 ## Rows laid so far, from the top. A row is laid only once, so dug holes stay.
 var _rows_laid: int = 0
 ## Blocks one swing may damage beyond the first, from the skill tree.
+var _bonus := SkillBonus.new()
 var _extra_blocks: int = 0
 ## Blocks the character can still carry, or -1 while that is not known.
 var _room: int = -1
@@ -155,8 +156,8 @@ func _gap(cell: Vector2i, point: Vector2) -> float:
 func _on_skill_changed(skill: SkillData, level: int) -> void:
 	if level > 0:
 		_unlocked[skill.id] = true
-	if skill.id == &"multi":
-		_extra_blocks = roundi(skill.per_level * level)
+	_bonus.take(skill, level)
+	_extra_blocks = roundi(_bonus.of(&"multi"))
 
 
 func _on_hit_requested(at: Vector2, damage: float) -> void:

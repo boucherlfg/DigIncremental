@@ -4,7 +4,7 @@ extends Node
 
 var money: int = 0
 
-var _price_bonus: int = 0
+var _bonus := SkillBonus.new()
 
 
 func _ready() -> void:
@@ -17,7 +17,7 @@ func _ready() -> void:
 
 func _on_blocks_sold(sold: Dictionary) -> void:
 	for block: BlockType in sold:
-		money += (block.price + _price_bonus) * sold[block]
+		money += (block.price + roundi(_bonus.of(&"price"))) * sold[block]
 	_publish()
 
 
@@ -35,8 +35,7 @@ func _on_payment_requested(order_id: StringName, cost: int) -> void:
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if skill.id == &"price":
-		_price_bonus = roundi(skill.per_level * level)
+	_bonus.take(skill, level)
 
 
 func _publish() -> void:

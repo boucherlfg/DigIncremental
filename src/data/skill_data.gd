@@ -4,7 +4,7 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
-## An improvement that several skills add up to, or empty when only its id says it.
+## An improvement that several skills add up to, or empty when it is the id.
 @export var effect: StringName
 ## What one level adds; each system reads its own skills' units.
 @export var per_level: float
@@ -17,6 +17,10 @@ extends Resource
 @export var requires: StringName
 ## On the path to new kinds of upgrade: drawn bigger, with a gold border.
 @export var milestone: bool
+
+
+func effect_name() -> StringName:
+	return id if effect == &"" else effect
 
 
 func is_maxed(level: int) -> bool:

@@ -6,11 +6,9 @@ extends CharacterBody2D
 
 var _direction: float = 0.0
 var _jump_queued: bool = false
-var _extra_jump_height: float = 0.0
+var _bonus := SkillBonus.new()
 var _air_jumps: int = 0
 var _air_jumps_left: int = 0
-## The air jumps given by each skill bought.
-var _air_jump_skills: Dictionary[StringName, int] = {}
 ## The last jumps reported, as (left, total).
 var _reported_jumps := Vector2i(-1, -1)
 
@@ -67,17 +65,12 @@ func _on_jump_requested() -> void:
 
 ## The take-off speed that climbs the extra height on top of the normal jump.
 func _jump_velocity() -> float:
-	return sqrt(config.jump_velocity * config.jump_velocity + 2.0 * config.gravity * _extra_jump_height)
+	return sqrt(config.jump_velocity * config.jump_velocity + 2.0 * config.gravity * _bonus.of(&"jump"))
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if skill.id == &"jump":
-		_extra_jump_height = skill.per_level * level
-	elif skill.effect == &"air_jump":
-		_air_jump_skills[skill.id] = roundi(skill.per_level * level)
-		_air_jumps = 0
-		for jumps: int in _air_jump_skills.values():
-			_air_jumps += jumps
+	_bonus.take(skill, level)
+	_air_jumps = roundi(_bonus.of(&"air_jump"))
 
 
 func _add_collision() -> void:

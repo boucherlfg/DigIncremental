@@ -7,8 +7,7 @@ extends Node
 var _player_position := Vector2.INF
 var _cooldown_left: float = 0.0
 var _inventory_full: bool = false
-## What the skill tree adds, by skill id.
-var _bonus: Dictionary[StringName, float] = {}
+var _bonus := SkillBonus.new()
 
 
 func _ready() -> void:
@@ -26,19 +25,19 @@ func _physics_process(delta: float) -> void:
 
 
 func reach() -> float:
-	return config.reach + _bonus.get(&"reach", 0.0)
+	return config.reach + _bonus.of(&"reach")
 
 
 func damage() -> float:
-	return 1.0 + _bonus.get(&"damage", 0.0)
+	return 1.0 + _bonus.of(&"damage")
 
 
 func cooldown() -> float:
-	return maxf(config.hit_cooldown - _bonus.get(&"speed", 0.0), 0.05)
+	return maxf(config.hit_cooldown - _bonus.of(&"speed"), 0.05)
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus[skill.id] = skill.per_level * level
+	_bonus.take(skill, level)
 
 
 func _on_player_moved(position: Vector2, _on_floor: bool) -> void:

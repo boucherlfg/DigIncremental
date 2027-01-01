@@ -22,8 +22,9 @@ func _make_tree(money: int) -> SkillTree:
 func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		# Each extra jump is a node of its own, and a milestone is bought once.
-		var levels := 5
+		# Most are split in two nodes of three levels. Each extra jump is a node of its
+		# own, and a milestone is bought once.
+		var levels := 3
 		if skill.milestone or skill.effect == &"air_jump":
 			levels = 1
 		assert_eq(skill.costs.size(), levels, str(skill.id))
@@ -56,7 +57,7 @@ func test_no_skill_goes_past_its_last_level() -> void:
 	var tree := _make_tree(10000)
 	for i in 7:
 		Events.skill_purchase_requested.emit(&"damage")
-	assert_eq(tree.level_of(&"damage"), 5)
+	assert_eq(tree.level_of(&"damage"), 3)
 
 
 func test_bag_and_price_skills() -> void:
@@ -145,7 +146,7 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	view.button_for(&"damage").pressed.emit()
 	assert_eq(view.button_for(&"bag").visible, true)
 	assert_eq(view.button_for(&"multi").visible, false)
-	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/5  $13")
+	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/3  $13")
 
 
 func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
@@ -218,19 +219,50 @@ func test_each_swing_takes_the_closest_blocks_however_many_are_allowed() -> void
 	assert_eq(tiles.cells_for(at), [Vector2i(6, 2)] as Array[Vector2i])
 
 
-func test_the_blocks_skill_stops_at_five_levels() -> void:
-	var multi := _skill(&"multi")
+func test_the_two_blocks_skills_stop_at_three_levels_each() -> void:
 	var tree := _make_tree(1000000)
-	for id: StringName in [&"damage", &"damage"]:
+	for id: StringName in [&"damage", &"damage", &"damage", &"stone",
+			&"bag", &"bag", &"bag", &"iron"]:
 		Events.skill_purchase_requested.emit(id)
 	for i in 8:
 		Events.skill_purchase_requested.emit(&"multi")
-	assert_eq(tree.level_of(&"multi"), 5)
+		Events.skill_purchase_requested.emit(&"multi_2")
+	assert_eq([tree.level_of(&"multi"), tree.level_of(&"multi_2")], [3, 3])
 	var view := SkillTreeView.new()
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
-	Events.skill_changed.emit(multi, 5)
-	assert_eq(view.button_for(&"multi").text, "Blocks +1\n5/5  MAX")
+	Events.skill_changed.emit(_skill(&"multi_2"), 3)
+	assert_eq(view.button_for(&"multi_2").text, "Blocks +1\n3/3  MAX")
+
+
+func test_both_halves_of_a_skill_add_up() -> void:
+	var pickaxe := Pickaxe.new()
+	pickaxe.config = load("res://resources/mining_config.tres")
+	add(pickaxe)
+	var inventory := Inventory.new()
+	inventory.config = load("res://resources/inventory_config.tres")
+	add(inventory)
+	var wallet: Wallet = add(Wallet.new())
+	var seller := AutoSeller.new()
+	seller.config = load("res://resources/sale_config.tres")
+	add(seller)
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	for id: StringName in [&"damage", &"speed", &"reach", &"bag", &"price", &"multi",
+			&"sell_speed", &"click_boost"]:
+		Events.skill_changed.emit(_skill(id), 3)
+		Events.skill_changed.emit(_skill(StringName(id + "_2")), 3)
+	assert_eq(is_equal_approx(pickaxe.damage(), 5.8), true, "damage")
+	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.1), true, "cooldown")
+	assert_eq(pickaxe.reach(), 120.0)
+	assert_eq(inventory.capacity(), 35)
+	assert_eq(seller.seconds_per_block(), 4.0)
+	assert_eq(is_equal_approx(seller.click_seconds(), 2.5), true, "click")
+	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 1})
+	assert_eq(wallet.money, 7)
+	var centre := tiles.to_global(tiles.map_to_local(Vector2i(20, 20)))
+	assert_eq(tiles.cells_for(centre).size(), 7)
 
 
 func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:
