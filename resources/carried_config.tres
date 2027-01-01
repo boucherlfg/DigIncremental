@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CarriedConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carried_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+margin = 8.0
+money_height = 24.0
+gap = 4
+count_format = "x%d"
+icon_half = 12.0
+sale_fill = Color(1, 0.84, 0.35, 0.6)

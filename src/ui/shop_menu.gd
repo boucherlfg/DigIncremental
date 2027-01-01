@@ -7,7 +7,7 @@ extends PanelContainer
 var close_button := Button.new()
 var tree := SkillTreeView.new()
 var view := PanZoom.new()
-var money := MoneyCounter.new()
+var money := TappableMoney.new()
 
 
 func _ready() -> void:

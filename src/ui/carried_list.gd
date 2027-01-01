@@ -1,0 +1,75 @@
+class_name CarriedList
+extends VBoxContainer
+## One line for each kind of block carried: its picture and how many. The first
+## line's picture fills up as one of those blocks is sold.
+
+@export var config: CarriedConfig
+
+var _sale_fraction: float = 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_constant_override("separation", config.gap)
+	Events.inventory_changed.connect(_on_inventory_changed)
+	Events.sale_progressed.connect(_on_sale_progressed)
+
+
+## The count on every line, from top to bottom.
+func counts() -> PackedStringArray:
+	var result := PackedStringArray()
+	for row in get_children():
+		result.append((row.get_child(1) as Label).text)
+	return result
+
+
+func _on_inventory_changed(carried: Dictionary, _used: int, _capacity: int) -> void:
+	for row in get_children():
+		row.free()
+	for block: BlockType in carried:
+		add_child(_make_row(block, carried[block]))
+	_show_sale()
+
+
+## The part of the first picture that is filled, or an empty rectangle.
+func sale_fill() -> Rect2:
+	if get_child_count() == 0:
+		return Rect2()
+	var fill := get_child(0).get_child(0).get_child(0) as ColorRect
+	return Rect2(fill.position, fill.size)
+
+
+func _on_sale_progressed(fraction: float) -> void:
+	_sale_fraction = fraction
+	_show_sale()
+
+
+## Blocks are sold from the first line, so that is the one that fills, from the bottom.
+func _show_sale() -> void:
+	for i in get_child_count():
+		var icon := get_child(i).get_child(0) as TextureRect
+		var full := icon.texture.get_size()
+		var fill := icon.get_child(0) as ColorRect
+		var height := full.y * _sale_fraction if i == 0 else 0.0
+		fill.position = Vector2(0, full.y - height)
+		fill.size = Vector2(full.x, height)
+
+
+func _make_row(block: BlockType, count: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture = block.icon
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	# Keeps it exactly the size of its picture, so that the fill lines up.
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fill := ColorRect.new()
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.color = config.sale_fill
+	icon.add_child(fill)
+	row.add_child(icon)
+	var label := Label.new()
+	label.text = config.count_format % count
+	row.add_child(label)
+	return row

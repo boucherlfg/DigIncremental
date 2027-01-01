@@ -1,9 +1,9 @@
 class_name PickupFlight
 extends Node2D
-## Flies a broken block's picture across the screen to the inventory button.
+## Flies a broken block's picture across the screen to the carried blocks.
 
 @export var config: EffectsConfig
-@export var ui: InventoryUiConfig
+@export var ui: CarriedConfig
 
 ## Where on screen each flying block started, and how long ago.
 var _starts: Dictionary[Sprite2D, Vector2] = {}
@@ -14,9 +14,10 @@ func _ready() -> void:
 	Events.tile_broken.connect(_on_tile_broken)
 
 
-## The centre of the inventory button, on screen.
+## Where on screen the first carried block is drawn, under the money.
 func target() -> Vector2:
-	return Vector2.ONE * ui.margin + ui.button.get_size() / 2
+	var below_money := Vector2(0, ui.money_height + ui.gap)
+	return Vector2.ONE * ui.margin + below_money + Vector2.ONE * ui.icon_half
 
 
 func _process(delta: float) -> void:

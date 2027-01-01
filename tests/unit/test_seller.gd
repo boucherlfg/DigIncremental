@@ -96,9 +96,8 @@ func test_touching_the_joystick_or_a_button_does_not_mine() -> void:
 	var requests: Array[Vector2] = []
 	listen(Events.mine_requested, func(at: Vector2) -> void: requests.append(at))
 	var stick: Vector2 = _main.get_node("TouchControls/Joystick").position
-	var button: Control = _main.get_node("Hud/InventoryButton")
 	var full: Control = _main.get_node("Hud/FullscreenButton")
-	var spots: Array[Vector2] = [stick, button.get_rect().get_center(), full.get_rect().get_center()]
+	var spots: Array[Vector2] = [stick, full.get_rect().get_center()]
 	for i in spots.size():
 		var touch := InputEventScreenTouch.new()
 		touch.index = i

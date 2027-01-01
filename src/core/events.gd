@@ -31,7 +31,6 @@ signal ray_probed(ray: AimRay)
 signal block_mined(block: BlockType)
 ## The carried blocks: counts by BlockType, and how full that makes the inventory.
 signal inventory_changed(counts: Dictionary, used: int, capacity: int)
-signal inventory_toggle_requested
 ## One carried block should be sold.
 signal sell_requested
 ## These blocks were handed over: counts by BlockType.
@@ -73,3 +72,5 @@ signal dash_requested
 signal dash_started(velocity: Vector2, seconds: float)
 ## This many of the dashes bought are ready, out of this many.
 signal dashes_changed(ready: int, total: int)
+## How far along the block now being sold is, from 0 to 1.
+signal sale_progressed(fraction: float)

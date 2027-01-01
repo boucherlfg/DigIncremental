@@ -16,20 +16,20 @@ func _start() -> Array:
 	return [inventory, wallet, seller]
 
 
-func test_sells_one_block_each_second() -> void:
+func test_sells_one_block_every_five_seconds() -> void:
 	var parts := _start()
 	var inventory: Inventory = parts[0]
 	var wallet: Wallet = parts[1]
 	var seller: AutoSeller = parts[2]
 	for i in 3:
 		Events.block_mined.emit(_dirt)
-	seller._process(0.9)
+	seller._process(4.9)
 	assert_eq(inventory.used(), 3, "not yet")
 	seller._process(0.2)
 	assert_eq(inventory.used(), 2)
 	assert_eq(wallet.money, 1)
-	seller._process(1.0)
-	seller._process(1.0)
+	seller._process(5.0)
+	seller._process(5.0)
 	assert_eq(inventory.used(), 0)
 	assert_eq(wallet.money, 3)
 
@@ -40,7 +40,7 @@ func test_time_with_an_empty_bag_does_not_count() -> void:
 	var seller: AutoSeller = parts[2]
 	seller._process(10.0)
 	Events.block_mined.emit(_dirt)
-	seller._process(0.5)
+	seller._process(4.5)
 	assert_eq(inventory.used(), 1)
 
 
@@ -48,6 +48,6 @@ func test_the_shipped_scene_sells_on_its_own() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	await physics_frames(2)
 	Events.block_mined.emit(_dirt)
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(5.3).timeout
 	assert_eq((main.get_node("Inventory") as Inventory).used(), 0)
 	assert_eq((main.get_node("Wallet") as Wallet).money, 1)

@@ -14,7 +14,7 @@ func _make_burst() -> DebrisBurst:
 func _make_flight() -> PickupFlight:
 	var flight := PickupFlight.new()
 	flight.config = _config
-	flight.ui = load("res://resources/inventory_ui_config.tres")
+	flight.ui = load("res://resources/carried_config.tres")
 	add(flight)
 	return flight
 
@@ -47,7 +47,7 @@ func test_chunks_burst_from_the_tile_then_disappear() -> void:
 	assert_eq(burst.get_child_count(), 0)
 
 
-func test_the_block_flies_to_the_inventory_button_then_disappears() -> void:
+func test_the_block_flies_to_the_carried_blocks_then_disappears() -> void:
 	var flight := _make_flight()
 	var start := Vector2(300, 200)
 	Events.tile_broken.emit(get_viewport().get_canvas_transform().affine_inverse() * start, _dirt)
@@ -63,9 +63,12 @@ func test_the_block_flies_to_the_inventory_button_then_disappears() -> void:
 	assert_eq(flight.get_child_count(), 0)
 
 
-func test_the_target_is_the_inventory_button() -> void:
-	var flight := _make_flight()
-	var button := InventoryButton.new()
-	button.config = flight.ui
-	add(button)
-	assert_eq(flight.target(), button.get_rect().get_center())
+func test_the_target_is_the_first_carried_block() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	var flight: PickupFlight = main.get_node("Hud/PickupFlight")
+	await physics_frames(3)
+	Events.block_mined.emit(_dirt)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var icon: Control = main.get_node("Hud/Status/Carried").get_child(0).get_child(0)
+	assert_eq(icon.get_global_rect().has_point(flight.target()), true, "%s in %s" % [flight.target(), icon.get_global_rect()])

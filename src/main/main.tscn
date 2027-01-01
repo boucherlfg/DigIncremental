@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -26,11 +26,11 @@
 [ext_resource type="Script" path="res://src/inventory/inventory.gd" id="30"]
 [ext_resource type="Script" path="res://src/economy/wallet.gd" id="31"]
 [ext_resource type="Script" path="res://src/seller/seller.gd" id="32"]
-[ext_resource type="Script" path="res://src/ui/inventory_button.gd" id="33"]
-[ext_resource type="Script" path="res://src/ui/inventory_menu.gd" id="34"]
+[ext_resource type="Script" path="res://src/ui/corner_column.gd" id="33"]
+[ext_resource type="Script" path="res://src/ui/carried_list.gd" id="34"]
 [ext_resource type="Resource" path="res://resources/inventory_config.tres" id="35"]
 [ext_resource type="Resource" path="res://resources/seller_config.tres" id="36"]
-[ext_resource type="Resource" path="res://resources/inventory_ui_config.tres" id="37"]
+[ext_resource type="Resource" path="res://resources/carried_config.tres" id="37"]
 [ext_resource type="Script" path="res://src/player/jump_tumble.gd" id="25"]
 [ext_resource type="Script" path="res://src/effects/debris_burst.gd" id="40"]
 [ext_resource type="Script" path="res://src/effects/pickup_flight.gd" id="41"]
@@ -54,6 +54,7 @@
 [ext_resource type="Resource" path="res://resources/dash_pips.tres" id="59"]
 [ext_resource type="Script" path="res://src/effects/afterimages.gd" id="60"]
 [ext_resource type="Resource" path="res://resources/afterimage_config.tres" id="61"]
+[ext_resource type="Script" path="res://src/ui/money_counter.gd" id="62"]
 
 [node name="Main" type="Node2D"]
 
@@ -173,8 +174,16 @@ script = ExtResource("18")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="InventoryButton" type="TextureButton" parent="Hud"]
+[node name="Status" type="VBoxContainer" parent="Hud"]
 script = ExtResource("33")
+config = ExtResource("37")
+
+[node name="Money" type="Label" parent="Hud/Status"]
+script = ExtResource("62")
+config = ExtResource("45")
+
+[node name="Carried" type="VBoxContainer" parent="Hud/Status"]
+script = ExtResource("34")
 config = ExtResource("37")
 
 [node name="JumpPips" type="HBoxContainer" parent="Hud"]
@@ -184,10 +193,6 @@ config = ExtResource("55")
 [node name="DashPips" type="HBoxContainer" parent="Hud"]
 script = ExtResource("58")
 config = ExtResource("59")
-
-[node name="InventoryMenu" type="PanelContainer" parent="Hud"]
-script = ExtResource("34")
-config = ExtResource("37")
 
 [node name="PickupFlight" type="Node2D" parent="Hud"]
 script = ExtResource("41")
