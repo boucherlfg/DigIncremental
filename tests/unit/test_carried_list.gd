@@ -28,7 +28,7 @@ func test_money_and_blocks_are_always_at_the_top_left() -> void:
 	await get_tree().create_timer(1.0).timeout
 	assert_eq(column.visible, true)
 	assert_eq(column.position, Vector2.ONE * _config.margin)
-	assert_eq(money.text, "$7")
+	assert_eq(money.text, "\uE0007")
 	assert_eq(list.counts(), PackedStringArray(["x1"]))
 	assert_eq(money.mouse_filter, Control.MOUSE_FILTER_IGNORE, "clicks pass through")
 

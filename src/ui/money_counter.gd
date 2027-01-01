@@ -9,6 +9,7 @@ var _target: int = 0
 
 
 func _ready() -> void:
+	add_theme_font_override("font", config.coin_font)
 	text = config.money_format % 0
 	Events.money_changed.connect(_on_money_changed)
 

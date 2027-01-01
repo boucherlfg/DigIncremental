@@ -146,7 +146,7 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	view.button_for(&"damage").pressed.emit()
 	assert_eq(view.button_for(&"bag").visible, true)
 	assert_eq(view.button_for(&"multi").visible, false)
-	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/3  $13")
+	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/3  \uE00013")
 
 
 func test_skills_that_cannot_be_bought_are_grayed_out() -> void:

@@ -27,13 +27,13 @@ func test_the_money_runs_up_to_its_new_amount() -> void:
 	menu.money.set_process(false)
 	Events.money_changed.emit(100)
 	menu.money._process(0.05)
-	var early := int(menu.money.text.trim_prefix("$"))
+	var early := int(menu.money.text.trim_prefix("\uE000"))
 	assert_eq(early > 0 and early < 100, true, menu.money.text)
 	menu.money._process(0.05)
-	assert_eq(int(menu.money.text.trim_prefix("$")) > early, true, "rising")
+	assert_eq(int(menu.money.text.trim_prefix("\uE000")) > early, true, "rising")
 	for i in 100:
 		menu.money._process(0.05)
-	assert_eq(menu.money.text, "$100")
+	assert_eq(menu.money.text, "\uE000100")
 
 
 func _push(event: InputEvent) -> void:

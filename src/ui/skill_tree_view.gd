@@ -48,6 +48,7 @@ func _add_skill(skill: SkillData) -> void:
 	button.size = config.milestone_size if skill.milestone else config.skill_size
 	# Without this, Space or Enter would press the button once it had been clicked.
 	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_override("font", config.coin_font)
 	button.add_theme_font_size_override("font_size", config.skill_font_size)
 	button.pressed.connect(_on_skill_pressed.bind(skill.id))
 	for state in ["normal", "hover", "pressed", "disabled"]:

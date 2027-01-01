@@ -37,3 +37,5 @@ extends Resource
 ## Art and size of a milestone, larger than the other skills.
 @export var milestone_node: Texture2D
 @export var milestone_size: Vector2
+## The usual font, which can also write the coin that stands for money.
+@export var coin_font: Font

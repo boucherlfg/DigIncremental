@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cbe77rc7lmmax"
+path="res://.godot/imported/coin_font.fnt-3364be0824e0fe593d916dd19f23b8a6.fontdata"
+
+[deps]
+
+source_file="res://assets/coin_font.fnt"
+dest_files=["res://.godot/imported/coin_font.fnt-3364be0824e0fe593d916dd19f23b8a6.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

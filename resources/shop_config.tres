@@ -1,18 +1,19 @@
-[gd_resource type="Resource" script_class="ShopConfig" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="ShopConfig" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/data/shop_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/menu_background.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/skill_node.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/skill_node_milestone.png" id="4"]
+[ext_resource type="FontVariation" path="res://resources/coin_font.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
 background = ExtResource("2")
 margin = 8.0
 close_text = "X"
-money_format = "$%d"
+money_format = "%d"
 skill_format = "%s\n%d/%d  %s"
-cost_format = "$%d"
+cost_format = "%d"
 maxed_text = "MAX"
 skill_size = Vector2(92, 34)
 tree_size = Vector2(880, 500)
@@ -30,3 +31,4 @@ zoom_step = 1.15
 drag_threshold = 8.0
 milestone_node = ExtResource("4")
 milestone_size = Vector2(108, 44)
+coin_font = ExtResource("5")
