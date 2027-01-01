@@ -12,7 +12,6 @@ margin = 8.0
 close_text = "X"
 money_format = "$%d"
 skill_format = "%s\n%d/%d  %s"
-endless_skill_format = "%s\nLv %d  %s"
 cost_format = "$%d"
 maxed_text = "MAX"
 skill_size = Vector2(92, 34)

@@ -219,21 +219,19 @@ func test_each_swing_takes_the_closest_blocks_however_many_are_allowed() -> void
 	assert_eq(tiles.cells_for(at), [Vector2i(6, 2)] as Array[Vector2i])
 
 
-func test_the_blocks_skill_never_maxes_and_keeps_getting_dearer() -> void:
+func test_the_blocks_skill_stops_at_five_levels() -> void:
 	var multi := _skill(&"multi")
-	assert_eq([multi.cost_of(0), multi.cost_of(4), multi.cost_of(5), multi.cost_of(6)], [5, 188, 470, 1175])
-	assert_eq(multi.is_maxed(100), false)
 	var tree := _make_tree(1000000)
 	for id: StringName in [&"damage", &"damage"]:
 		Events.skill_purchase_requested.emit(id)
 	for i in 8:
 		Events.skill_purchase_requested.emit(&"multi")
-	assert_eq(tree.level_of(&"multi"), 8)
+	assert_eq(tree.level_of(&"multi"), 5)
 	var view := SkillTreeView.new()
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
-	Events.skill_changed.emit(multi, 8)
-	assert_eq(view.button_for(&"multi").text, "Blocks +1\nLv 8  $%d" % multi.cost_of(8))
+	Events.skill_changed.emit(multi, 5)
+	assert_eq(view.button_for(&"multi").text, "Blocks +1\n5/5  MAX")
 
 
 func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:
