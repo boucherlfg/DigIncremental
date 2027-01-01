@@ -22,10 +22,9 @@ func _make_tree(money: int) -> SkillTree:
 func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		# Extra jump stops a level early, so that there are five jumps at most,
-		# and a milestone is bought once.
-		var levels := 4 if skill.id == &"air_jump" else 5
-		if skill.milestone:
+		# Each extra jump is a node of its own, and a milestone is bought once.
+		var levels := 5
+		if skill.milestone or skill.effect == &"air_jump":
 			levels = 1
 		assert_eq(skill.costs.size(), levels, str(skill.id))
 		for i in levels - 1:

@@ -53,12 +53,23 @@ func test_there_are_five_jumps_at_most() -> void:
 	var tree: SkillTree = main.get_node("SkillTree")
 	(main.get_node("Wallet") as Wallet).money = 100000
 	await physics_frames(5)
-	# Jump opens behind Mine Stone, and Extra jump behind Mine Iron.
-	for id: StringName in [&"damage", &"damage", &"damage", &"stone", &"jump", &"jump",
+	# The four extra jumps lie behind Bag, Cooldown, Mine Stone and Mine Iron.
+	for id: StringName in [&"damage", &"damage", &"damage", &"stone", &"speed", &"speed",
 			&"bag", &"bag", &"bag", &"iron"]:
 		Events.skill_purchase_requested.emit(id)
-	for i in 10:
-		Events.skill_purchase_requested.emit(&"air_jump")
+	var nodes: Array[StringName] = [&"air_jump", &"air_jump_2", &"air_jump_3", &"air_jump_4"]
+	for i in 3:
+		for id in nodes:
+			Events.skill_purchase_requested.emit(id)
 	await physics_frames(5)
-	assert_eq(tree.level_of(&"air_jump"), 4)
+	for id in nodes:
+		assert_eq(tree.level_of(id), 1, "bought once: %s" % id)
 	assert_eq(_lit(main.get_node("Hud/JumpPips")).size(), 5)
+
+
+func test_each_extra_jump_node_has_its_own_place_and_price() -> void:
+	var found: Array = []
+	for file: String in ["air_jump", "air_jump_2", "air_jump_3", "air_jump_4"]:
+		var skill: SkillData = load("res://resources/skills/%s.tres" % file)
+		found.append([skill.parent, skill.cost_of(0)])
+	assert_eq(found, [[&"bag", 5], [&"speed", 13], [&"stone", 30], [&"iron", 75]])

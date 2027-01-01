@@ -4,6 +4,8 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
+## An improvement that several skills add up to, or empty when only its id says it.
+@export var effect: StringName
 ## What one level adds; each system reads its own skills' units.
 @export var per_level: float
 ## Price of each level; the number of prices is the number of levels.
