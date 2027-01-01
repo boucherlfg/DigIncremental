@@ -9,6 +9,7 @@ func test_lists_each_block_with_its_count() -> void:
 	list.config = _config
 	add(list)
 	var stone := BlockType.new()
+	stone.icon = _dirt.icon
 	Events.inventory_changed.emit({_dirt: 3, stone: 1}, 4, 5)
 	assert_eq(list.counts(), PackedStringArray(["x3", "x1"]))
 	assert_eq((list.get_child(0).get_child(0) as TextureRect).texture, _dirt.icon)
