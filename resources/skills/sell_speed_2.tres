@@ -8,6 +8,6 @@ id = &"sell_speed_2"
 display_name = "Selling -1s"
 per_level = 1.0
 costs = Array[int]([75, 188, 470])
-parent = &"click_boost"
+parent = &"price_2"
 parent_level = 1
 effect = &"sell_speed"

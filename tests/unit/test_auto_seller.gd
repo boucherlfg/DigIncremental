@@ -89,12 +89,12 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_ten_times() -> void:
 	Events.sale_boost_requested.emit()
 	assert_eq(inventory.used(), 0)
 	var skill: SkillData = load("res://resources/skills/click_boost.tres")
-	assert_eq(skill.parent, &"sell_speed")
+	assert_eq(skill.parent, &"damage", "bought before auto-selling")
 	Events.skill_changed.emit(skill, 2)
 	assert_eq(seller.click_seconds(), 1.5)
 
 
-func test_auto_selling_is_a_one_time_milestone_under_damage() -> void:
+func test_auto_selling_is_a_one_time_milestone_after_the_click_upgrade() -> void:
 	var skill: SkillData = load("res://resources/skills/auto_sell.tres")
 	assert_eq([skill.parent, skill.parent_level, skill.costs, skill.milestone],
-		[&"damage", 1, [25] as Array[int], true])
+		[&"click_boost", 3, [25] as Array[int], true])
