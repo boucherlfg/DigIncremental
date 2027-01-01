@@ -75,7 +75,7 @@ func test_each_level_of_the_upgrade_takes_a_second_off() -> void:
 	assert_eq(inventory.used(), 0)
 
 
-func test_without_the_upgrade_blocks_sell_only_by_clicking_five_times() -> void:
+func test_without_the_upgrade_blocks_sell_only_by_clicking_ten_times() -> void:
 	var parts := _start(false)
 	var inventory: Inventory = parts[0]
 	var seller: AutoSeller = parts[2]
@@ -83,7 +83,7 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_five_times() -> void:
 	Events.block_mined.emit(_dirt)
 	seller._process(100.0)
 	assert_eq(inventory.used(), 1, "nothing on its own")
-	for i in 4:
+	for i in 9:
 		Events.sale_boost_requested.emit()
 	assert_eq(inventory.used(), 1, "one click short, and none counted with an empty bag")
 	Events.sale_boost_requested.emit()
@@ -91,7 +91,7 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_five_times() -> void:
 	var skill: SkillData = load("res://resources/skills/click_boost.tres")
 	assert_eq(skill.parent, &"sell_speed")
 	Events.skill_changed.emit(skill, 2)
-	assert_eq(seller.click_seconds(), 2.5)
+	assert_eq(seller.click_seconds(), 1.5)
 
 
 func test_auto_selling_is_a_one_time_milestone_under_damage() -> void:
