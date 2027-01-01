@@ -1,6 +1,6 @@
 class_name TileField
 extends TileMapLayer
-## The floor's tiles and the damage each one has taken.
+## The ground's tiles and the damage each one has taken.
 
 @export var config: LevelConfig
 
@@ -8,6 +8,9 @@ var _hits: Dictionary[Vector2i, float] = {}
 ## Time until each damaged tile next recovers a hit.
 var _heal_left: Dictionary[Vector2i, float] = {}
 var _patch_size: Vector2i
+var _ores: OreMap
+## Skills that let blocks be mined, once bought.
+var _unlocked: Dictionary[StringName, bool] = {}
 ## Rows laid so far, from the top. A row is laid only once, so dug holes stay.
 var _rows_laid: int = 0
 ## Blocks one swing may damage beyond the first, from the skill tree.
@@ -19,6 +22,7 @@ var _room: int = -1
 func _ready() -> void:
 	position = config.floor_position
 	tile_set = _make_tile_set()
+	_ores = OreMap.new(config)
 	_lay_rows(config.rows_ahead)
 	# Build the collision now so that nothing falls through on the first frame.
 	update_internals()
@@ -46,12 +50,21 @@ func has_tile(cell: Vector2i) -> bool:
 func _lay_rows(end: int) -> void:
 	for y in range(_rows_laid, mini(end, config.rows)):
 		for x in config.columns:
-			set_cell(Vector2i(x, y), 0, Vector2i(x % _patch_size.x, y % _patch_size.y))
+			set_cell(Vector2i(x, y), _ores.index_at(Vector2i(x, y)), Vector2i(x % _patch_size.x, y % _patch_size.y))
 		_rows_laid = y + 1
 
 
 func _on_player_moved(at: Vector2, _on_floor: bool) -> void:
 	_lay_rows(_cell_at(at).y + config.rows_ahead)
+
+
+func block_at(cell: Vector2i) -> BlockType:
+	return config.blocks[get_cell_source_id(cell)] if has_tile(cell) else null
+
+
+func can_mine(cell: Vector2i) -> bool:
+	var block := block_at(cell)
+	return block != null and (block.unlock == &"" or _unlocked.has(block.unlock))
 
 
 ## The first tile met going from one global point to another, as
@@ -90,15 +103,25 @@ func _on_ray_obstructed(ray: AimRay) -> void:
 
 
 ## The tiles a swing damages: the ones closest to the point, as many as one swing
-## may mine and the character can still carry.
+## may mine and the character can still carry. Blocks not unlocked yet are left
+## alone, and pointing straight at one targets nothing.
 func cells_for(at: Vector2) -> Array[Vector2i]:
+	if _is_locked_at(at):
+		return []
 	var count := 1 + _extra_blocks
 	if _room >= 0:
 		count = mini(count, _room)
-	return _closest(at, count)
+	return _closest(at, count, can_mine)
 
 
-func _closest(at: Vector2, count: int) -> Array[Vector2i]:
+func _is_locked_at(at: Vector2) -> bool:
+	if not at.is_finite():
+		return false
+	var under := _cell_at(at)
+	return has_tile(under) and not can_mine(under)
+
+
+func _closest(at: Vector2, count: int, wanted: Callable) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if not at.is_finite():
 		return cells
@@ -108,7 +131,7 @@ func _closest(at: Vector2, count: int) -> Array[Vector2i]:
 	var span := ceili(sqrt(count))
 	for x in range(under.x - span, under.x + span + 1):
 		for y in range(under.y - span, under.y + span + 1):
-			if has_tile(Vector2i(x, y)):
+			if wanted.call(Vector2i(x, y)):
 				cells.append(Vector2i(x, y))
 	cells.sort_custom(_is_closer.bind(local))
 	return cells.slice(0, count)
@@ -130,6 +153,8 @@ func _gap(cell: Vector2i, point: Vector2) -> float:
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
+	if level > 0:
+		_unlocked[skill.id] = true
 	if skill.id == &"multi":
 		_extra_blocks = roundi(skill.per_level * level)
 
@@ -140,6 +165,8 @@ func _on_hit_requested(at: Vector2, damage: float) -> void:
 		_damage(cell, damage)
 	if not cells.is_empty():
 		Events.hit_landed.emit(at)
+	elif _is_locked_at(at):
+		Events.cells_refused.emit([_cell_at(at)] as Array[Vector2i])
 
 
 func _on_target_requested(at: Vector2) -> void:
@@ -148,7 +175,7 @@ func _on_target_requested(at: Vector2) -> void:
 
 ## A full bag refuses the closest tile. Empty air has nothing to refuse.
 func _on_mine_refused(at: Vector2) -> void:
-	var cells := _closest(at, 1)
+	var cells := _closest(at, 1, has_tile)
 	if not cells.is_empty():
 		Events.cells_refused.emit(cells)
 
@@ -162,19 +189,20 @@ func _cell_at(at: Vector2) -> Vector2i:
 
 
 func _damage(cell: Vector2i, damage: float) -> void:
+	var block := block_at(cell)
 	var hits: float = _hits.get(cell, 0.0) + damage
 	# A hair of slack, because fractions of damage do not add up exactly.
-	if hits >= config.hits_per_tile - 0.001:
+	if hits >= block.hits - 0.001:
 		erase_cell(cell)
 		_hits.erase(cell)
 		_heal_left.erase(cell)
-		Events.block_mined.emit(config.block)
-		Events.tile_broken.emit(to_global(map_to_local(cell)), config.block)
-		Events.tile_damaged.emit(cell, config.hits_per_tile)
+		Events.block_mined.emit(block)
+		Events.tile_broken.emit(to_global(map_to_local(cell)), block)
+		Events.tile_damaged.emit(cell, 1.0)
 	else:
 		_hits[cell] = hits
 		_heal_left[cell] = config.heal_seconds
-		Events.tile_damaged.emit(cell, _whole(hits))
+		Events.tile_damaged.emit(cell, hits / block.hits)
 
 
 func _heal(cell: Vector2i) -> void:
@@ -182,36 +210,33 @@ func _heal(cell: Vector2i) -> void:
 	if hits < 0.001:
 		_hits.erase(cell)
 		_heal_left.erase(cell)
-		Events.tile_damaged.emit(cell, 0)
+		Events.tile_damaged.emit(cell, 0.0)
 	else:
 		_hits[cell] = hits
 		_heal_left[cell] += config.heal_seconds
-		Events.tile_damaged.emit(cell, _whole(hits))
+		Events.tile_damaged.emit(cell, hits / block_at(cell).hits)
 
 
-## Damage as whole hits, for showing: any damage at all counts as one.
-func _whole(hits: float) -> int:
-	return maxi(floori(hits + 0.001), 1)
-
-
+## One source per block, numbered as in the level's blocks.
 func _make_tile_set() -> TileSet:
 	var size := Vector2i(config.tile_size, config.tile_size)
 	var tiles := TileSet.new()
 	tiles.tile_size = size
 	tiles.add_physics_layer()
-	var source := TileSetAtlasSource.new()
-	source.texture = config.tile_texture
-	source.texture_region_size = size
-	tiles.add_source(source, 0)
-	_patch_size = Vector2i(config.tile_texture.get_size()) / config.tile_size
 	var half := config.tile_size / 2.0
 	var square := PackedVector2Array([
 		Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half),
 	])
-	for x in _patch_size.x:
-		for y in _patch_size.y:
-			source.create_tile(Vector2i(x, y))
-			var data := source.get_tile_data(Vector2i(x, y), 0)
-			data.add_collision_polygon(0)
-			data.set_collision_polygon_points(0, 0, square)
+	for i in config.blocks.size():
+		var source := TileSetAtlasSource.new()
+		source.texture = config.blocks[i].tile_texture
+		source.texture_region_size = size
+		tiles.add_source(source, i)
+		_patch_size = Vector2i(source.texture.get_size()) / config.tile_size
+		for x in _patch_size.x:
+			for y in _patch_size.y:
+				source.create_tile(Vector2i(x, y))
+				var data := source.get_tile_data(Vector2i(x, y), 0)
+				data.add_collision_polygon(0)
+				data.set_collision_polygon_points(0, 0, square)
 	return tiles

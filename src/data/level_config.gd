@@ -10,15 +10,22 @@ extends Resource
 @export var rows_ahead: int
 ## Width and height of one square tile.
 @export var tile_size: int
-## A seamless patch of floor, a whole number of tiles in each direction.
-@export var tile_texture: Texture2D
 ## Crack overlays in one row, from lightest to heaviest.
 @export var crack_texture: Texture2D
 ## Laid over one tile to mark it as targeted.
 @export var shade_texture: Texture2D
-@export var hits_per_tile: int
-## What a broken tile drops.
-@export var block: BlockType
+## Every kind of block, the shallowest first.
+@export var blocks: Array[BlockType]
+## Where the ores lie: the same number gives the same ground.
+@export var ore_seed: int
+## Width in tiles of the squares that each hold at most one clump of the newest ore.
+@export var clump_spacing: int
+## How many of those squares hold one, from 0 to 1.
+@export var clump_chance: float
+## In tiles.
+@export var clump_radius: float
+## How much of the common rock is instead an older block, from 0 to 1.
+@export var stray_chance: float
 ## Time without being hit for a damaged tile to recover one hit.
 @export var heal_seconds: float
 

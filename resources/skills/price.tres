@@ -8,5 +8,5 @@ id = &"price"
 display_name = "Price +$1"
 per_level = 1.0
 costs = Array[int]([5, 13, 30, 75, 188])
-parent = &"bag"
+parent = &"stone"
 parent_level = 1

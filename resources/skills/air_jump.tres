@@ -8,5 +8,5 @@ id = &"air_jump"
 display_name = "Extra jump"
 per_level = 1.0
 costs = Array[int]([5, 13, 30, 75])
-parent = &"jump"
-parent_level = 2
+parent = &"iron"
+parent_level = 1

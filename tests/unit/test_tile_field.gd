@@ -46,7 +46,7 @@ func test_a_tile_breaks_on_the_fifth_hit_only_itself() -> void:
 func test_hitting_empty_air_reports_nothing() -> void:
 	_make_tiles()
 	var cells: Array[Vector2i] = []
-	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: cells.append(cell))
+	listen(Events.tile_damaged, func(cell: Vector2i, _damage: float) -> void: cells.append(cell))
 	listen(Events.hit_landed, func(_at: Vector2) -> void: cells.append(Vector2i.ZERO))
 	Events.hit_requested.emit(Vector2(10, 10), 1.0)
 	assert_eq(cells.size(), 0)
@@ -60,7 +60,7 @@ func _tile_point(tiles: TileField, x: float, y: float) -> Vector2:
 func test_any_tile_can_be_hit_even_one_that_is_buried() -> void:
 	var tiles := _make_tiles()
 	var hit: Array[Vector2i] = []
-	listen(Events.tile_damaged, func(cell: Vector2i, _hits: int) -> void: hit.append(cell))
+	listen(Events.tile_damaged, func(cell: Vector2i, _damage: float) -> void: hit.append(cell))
 	Events.hit_requested.emit(_tile_point(tiles, 3.5, 3.5), 1.0)
 	assert_eq(hit, [Vector2i(3, 3)] as Array[Vector2i])
 
@@ -93,7 +93,7 @@ func test_the_ray_reports_where_it_enters_and_stops_at_its_end() -> void:
 
 
 func test_floor_has_no_outlines() -> void:
-	var image: Image = (load("res://resources/level_config.tres") as LevelConfig).tile_texture.get_image()
+	var image: Image = (load("res://resources/blocks/dirt.tres") as BlockType).tile_texture.get_image()
 	var base := image.get_pixel(0, 0)
 	for x in range(0, image.get_width(), 12):
 		var same := 0
@@ -108,7 +108,8 @@ func test_a_damaged_tile_recovers_one_hit_every_five_seconds() -> void:
 	var cell := Vector2i(3, 0)
 	var at := tiles.to_global(tiles.map_to_local(cell))
 	var damage: Array[int] = []
-	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
+	# In whole hits: dirt takes five.
+	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 5)))
 	Events.hit_requested.emit(at, 1.0)
 	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.9)
@@ -124,7 +125,8 @@ func test_a_new_hit_restarts_the_healing_timer() -> void:
 	var tiles := _make_tiles()
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	var damage: Array[int] = []
-	listen(Events.tile_damaged, func(_cell: Vector2i, hits: int) -> void: damage.append(hits))
+	# In whole hits: dirt takes five.
+	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 5)))
 	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.0)
 	Events.hit_requested.emit(at, 1.0)

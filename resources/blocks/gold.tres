@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/gold_icon.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/gold_tiles.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/gold_debris.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"gold"
+display_name = "Gold"
+icon = ExtResource("2")
+price = 20
+depth = 500
+hits = 50.0
+tile_texture = ExtResource("3")
+debris_texture = ExtResource("4")
+unlock = &"gold"

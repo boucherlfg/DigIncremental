@@ -8,5 +8,5 @@ id = &"reach"
 display_name = "Range +1"
 per_level = 12.0
 costs = Array[int]([5, 13, 30, 75, 188])
-parent = &"speed"
+parent = &"iron"
 parent_level = 1

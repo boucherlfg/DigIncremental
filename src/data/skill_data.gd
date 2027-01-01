@@ -14,6 +14,10 @@ extends Resource
 ## The skill that hides this one until it is bought, or empty for the root.
 @export var parent: StringName
 @export var parent_level: int = 1
+## A second skill that must be bought before this one shows, or empty for none.
+@export var requires: StringName
+## On the path to new kinds of upgrade: drawn bigger, with a gold border.
+@export var milestone: bool
 
 
 func is_endless() -> bool:

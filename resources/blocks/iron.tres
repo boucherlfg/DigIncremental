@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/iron_icon.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/iron_tiles.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/iron_debris.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"iron"
+display_name = "Iron"
+icon = ExtResource("2")
+price = 8
+depth = 200
+hits = 25.0
+tile_texture = ExtResource("3")
+debris_texture = ExtResource("4")
+unlock = &"iron"

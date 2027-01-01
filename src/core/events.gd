@@ -11,8 +11,8 @@ signal mine_requested(at: Vector2)
 signal hit_requested(at: Vector2, damage: float)
 ## A swing damaged a tile, at this point of it.
 signal hit_landed(at: Vector2)
-## A tile's damage changed: it now carries this many hits.
-signal tile_damaged(cell: Vector2i, hits: int)
+## How much of a tile is broken now, from 0 to 1.
+signal tile_damaged(cell: Vector2i, damage: float)
 ## The character is at this position, standing on something or in the air.
 signal player_moved(position: Vector2, on_floor: bool)
 ## The player wants to enter or leave full screen.

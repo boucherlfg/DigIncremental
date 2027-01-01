@@ -19,6 +19,8 @@ func level_of(id: StringName) -> int:
 
 
 func is_revealed(skill: SkillData) -> bool:
+	if skill.requires != &"" and level_of(skill.requires) == 0:
+		return false
 	return skill.parent == &"" or level_of(skill.parent) >= skill.parent_level
 
 

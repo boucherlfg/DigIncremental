@@ -36,3 +36,6 @@ extends Resource
 @export var zoom_step: float
 ## How far a pointer moves before it drags instead of clicking.
 @export var drag_threshold: float
+## Art and size of a milestone, larger than the other skills.
+@export var milestone_node: Texture2D
+@export var milestone_size: Vector2

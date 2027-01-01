@@ -8,5 +8,5 @@ id = &"jump"
 display_name = "Jump +1 block"
 per_level = 12.0
 costs = Array[int]([5, 13, 30, 75, 188])
-parent = &"bag"
+parent = &"stone"
 parent_level = 1

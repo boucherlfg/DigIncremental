@@ -22,8 +22,11 @@ func _make_tree(money: int) -> SkillTree:
 func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		# Extra jump stops a level early, so that there are five jumps at most.
+		# Extra jump stops a level early, so that there are five jumps at most,
+		# and a milestone is bought once.
 		var levels := 4 if skill.id == &"air_jump" else 5
+		if skill.milestone:
+			levels = 1
 		assert_eq(skill.costs.size(), levels, str(skill.id))
 		for i in levels - 1:
 			assert_eq(skill.costs[i] < skill.costs[i + 1], true, str(skill.id))
@@ -173,7 +176,8 @@ func test_branches_spread_from_the_middle_without_overlapping() -> void:
 	var places: Array[Rect2] = []
 	for skill in _catalog.skills:
 		var place := view.button_for(skill.id).get_rect()
-		assert_eq(place.size.is_equal_approx(view.config.skill_size), true, "%s text does not fit" % skill.id)
+		var size := view.config.milestone_size if skill.milestone else view.config.skill_size
+		assert_eq(place.size.is_equal_approx(size), true, "%s text does not fit" % skill.id)
 		assert_eq(area.encloses(place), true, "%s is outside" % skill.id)
 		for other in places:
 			assert_eq(place.intersects(other), false, "%s overlaps" % skill.id)

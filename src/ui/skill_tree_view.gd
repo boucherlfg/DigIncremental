@@ -45,13 +45,13 @@ func _on_skill_pressed(id: StringName) -> void:
 
 func _add_skill(skill: SkillData) -> void:
 	var button := Button.new()
-	button.size = config.skill_size
+	button.size = config.milestone_size if skill.milestone else config.skill_size
 	# Without this, Space or Enter would press the button once it had been clicked.
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", config.skill_font_size)
 	button.pressed.connect(_on_skill_pressed.bind(skill.id))
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		button.add_theme_stylebox_override(state, _node_box())
+		button.add_theme_stylebox_override(state, _node_box(skill))
 	# Graying is left to the tint alone, so that the text stays readable.
 	button.add_theme_color_override("font_disabled_color", Color.WHITE)
 	_buttons[skill.id] = button
@@ -79,15 +79,15 @@ func _arrange() -> void:
 		bounds = bounds.expand(offset)
 	var shift := config.tree_size / 2 - bounds.get_center()
 	for id: StringName in offsets:
-		_buttons[id].position = offsets[id] + shift - config.skill_size / 2
+		_buttons[id].position = offsets[id] + shift - _buttons[id].size / 2
 		if _links.has(id):
 			var from: Vector2 = offsets[_skills[id].parent]
 			_links[id].points = PackedVector2Array([from + shift, offsets[id] + shift])
 
 
-func _node_box() -> StyleBoxTexture:
+func _node_box(skill: SkillData) -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
-	box.texture = config.node
+	box.texture = config.milestone_node if skill.milestone else config.node
 	box.set_texture_margin_all(2)
 	return box
 
@@ -97,6 +97,7 @@ func _refresh() -> void:
 		var skill := _skills[id]
 		var level := _levels[id]
 		var shown: bool = skill.parent == &"" or _levels.get(skill.parent, 0) >= skill.parent_level
+		shown = shown and (skill.requires == &"" or _levels.get(skill.requires, 0) > 0)
 		_buttons[id].visible = shown
 		if _links.has(id):
 			_links[id].visible = shown

@@ -2,7 +2,6 @@ class_name EffectsConfig
 extends Resource
 ## Static tuning of the effects played when a tile breaks.
 
-@export var debris_texture: Texture2D
 @export var debris_count: int
 ## Launch speed of a chunk, in pixels per second.
 @export var debris_speed: float

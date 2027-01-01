@@ -1,10 +1,13 @@
-[gd_resource type="Resource" script_class="LevelConfig" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="LevelConfig" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/level_config.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/dirt_tiles.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/cracks.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/tile_shade.png" id="4"]
-[ext_resource type="Resource" path="res://resources/blocks/dirt.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/blocks/dirt.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/blocks/stone.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/blocks/iron.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/blocks/gold.tres" id="13"]
+[ext_resource type="Resource" path="res://resources/blocks/crystal.tres" id="14"]
 
 [resource]
 script = ExtResource("1")
@@ -13,9 +16,12 @@ columns = 160
 rows = 2000
 rows_ahead = 80
 tile_size = 12
-tile_texture = ExtResource("2")
 crack_texture = ExtResource("3")
 shade_texture = ExtResource("4")
-hits_per_tile = 5
 heal_seconds = 5.0
-block = ExtResource("5")
+blocks = Array[Resource("res://src/data/block_type.gd")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
+ore_seed = 1
+clump_spacing = 5
+clump_chance = 0.5
+clump_radius = 1.6
+stray_chance = 0.08

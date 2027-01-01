@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="ShopConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ShopConfig" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/shop_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/menu_background.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/skill_node.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/skill_node_milestone.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -15,9 +16,9 @@ endless_skill_format = "%s\nLv %d  %s"
 cost_format = "$%d"
 maxed_text = "MAX"
 skill_size = Vector2(92, 34)
-tree_size = Vector2(720, 380)
-tree_step = Vector2(115, 65)
-tree_start_angle = 180.0
+tree_size = Vector2(640, 330)
+tree_step = Vector2(125, 60)
+tree_start_angle = 30.0
 node = ExtResource("3")
 locked_tint = Color(0.55, 0.55, 0.55, 1)
 skill_font_size = 10
@@ -28,3 +29,5 @@ min_zoom = 0.5
 max_zoom = 2.5
 zoom_step = 1.15
 drag_threshold = 8.0
+milestone_node = ExtResource("4")
+milestone_size = Vector2(108, 44)

@@ -16,12 +16,14 @@ func stage_of(cell: Vector2i) -> int:
 	return get_cell_atlas_coords(cell).x
 
 
-func _on_tile_damaged(cell: Vector2i, hits: int) -> void:
-	if hits <= 0 or hits >= config.hits_per_tile:
+func _on_tile_damaged(cell: Vector2i, damage: float) -> void:
+	if damage <= 0.0 or damage >= 1.0:
 		erase_cell(cell)
 		return
+	# Even steps of damage, the last crack showing just before the tile breaks.
 	var stages := config.crack_texture.get_width() / config.tile_size
-	set_cell(cell, 0, Vector2i(mini(hits, stages) - 1, 0))
+	var stage := ceili(damage * (stages + 1) - 0.001) - 1
+	set_cell(cell, 0, Vector2i(clampi(stage, 0, stages - 1), 0))
 
 
 func _make_tile_set() -> TileSet:

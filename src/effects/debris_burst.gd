@@ -1,6 +1,6 @@
 class_name DebrisBurst
 extends Node2D
-## Throws chunks of dirt out of a tile as it breaks.
+## Throws chunks of a block out of its tile as it breaks.
 
 @export var config: EffectsConfig
 
@@ -25,10 +25,10 @@ func _process(delta: float) -> void:
 		chunk.modulate.a = 1.0 - _ages[chunk] / config.debris_seconds
 
 
-func _on_tile_broken(at: Vector2, _block: BlockType) -> void:
+func _on_tile_broken(at: Vector2, block: BlockType) -> void:
 	for i in config.debris_count:
 		var chunk := Sprite2D.new()
-		chunk.texture = config.debris_texture
+		chunk.texture = block.debris_texture
 		chunk.position = to_local(at)
 		add_child(chunk)
 		# Spread all around, every other chunk slower so that they do not form a ring.

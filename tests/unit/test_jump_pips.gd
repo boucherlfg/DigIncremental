@@ -53,7 +53,9 @@ func test_there_are_five_jumps_at_most() -> void:
 	var tree: SkillTree = main.get_node("SkillTree")
 	(main.get_node("Wallet") as Wallet).money = 100000
 	await physics_frames(5)
-	for id: StringName in [&"damage", &"bag", &"jump", &"jump"]:
+	# Jump opens behind Mine Stone, and Extra jump behind Mine Iron.
+	for id: StringName in [&"damage", &"damage", &"damage", &"stone", &"jump", &"jump",
+			&"bag", &"bag", &"bag", &"iron"]:
 		Events.skill_purchase_requested.emit(id)
 	for i in 10:
 		Events.skill_purchase_requested.emit(&"air_jump")
