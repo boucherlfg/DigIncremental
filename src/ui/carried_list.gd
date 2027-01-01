@@ -1,7 +1,8 @@
 class_name CarriedList
 extends VBoxContainer
 ## One line for each kind of block carried: its picture and how many. The first
-## line's picture fills up as one of those blocks is sold.
+## line's picture fills up as one of those blocks is sold, and clicking it hurries
+## the sale.
 
 @export var config: CarriedConfig
 
@@ -25,7 +26,9 @@ func counts() -> PackedStringArray:
 
 func _on_inventory_changed(carried: Dictionary, _used: int, _capacity: int) -> void:
 	for row in get_children():
-		row.free()
+		# Not freed on the spot: a click on one of these rows can be what got us here.
+		remove_child(row)
+		row.queue_free()
 	for block: BlockType in carried:
 		add_child(_make_row(block, carried[block]))
 	_show_sale()
@@ -55,13 +58,25 @@ func _show_sale() -> void:
 		var height := roundf(full.y * _sale_fraction) if i == 0 else 0.0
 		fill.position = Vector2(0, full.y - height)
 		fill.size = Vector2(full.x, height)
+		# Only the block being sold takes clicks; elsewhere they mine as usual.
+		icon.mouse_filter = Control.MOUSE_FILTER_STOP if i == 0 else Control.MOUSE_FILTER_IGNORE
+
+
+## A finger counts for itself, so that it works while another is on the joystick;
+## the click that the first finger also sends is not counted twice.
+func _on_icon_input(event: InputEvent) -> void:
+	var tapped := event is InputEventScreenTouch and event.pressed
+	var clicked := event is InputEventMouseButton and event.pressed \
+		and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION
+	if tapped or clicked:
+		Events.sale_boost_requested.emit()
 
 
 func _make_row(block: BlockType, count: int) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon := TextureRect.new()
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.gui_input.connect(_on_icon_input)
 	icon.texture = block.icon
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	# Keeps it exactly the size of its picture, so that the fill lines up.

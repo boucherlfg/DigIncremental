@@ -70,3 +70,5 @@ signal jumps_changed(left: int, total: int)
 signal sale_progressed(fraction: float)
 ## The character jumped again in the air, with its feet at this point.
 signal air_jumped(feet: Vector2)
+## The player clicked the block being sold, to hurry it along.
+signal sale_boost_requested

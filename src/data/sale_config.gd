@@ -6,3 +6,5 @@ extends Resource
 @export var seconds_per_block: float
 ## However many upgrades, selling a block never takes less than this.
 @export var min_seconds: float
+## Time one click on the block takes off the sale under way.
+@export var click_seconds: float

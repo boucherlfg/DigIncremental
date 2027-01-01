@@ -56,7 +56,7 @@ func test_the_seller_reports_its_progress() -> void:
 	var progress: Array[float] = []
 	listen(Events.sale_progressed, func(fraction: float) -> void: progress.append(fraction))
 	Events.inventory_changed.emit({_dirt: 1}, 1, 5)
-	seller._process(2.5)
+	seller._process(5.0)
 	assert_eq(progress.back(), 0.5)
 	Events.inventory_changed.emit({}, 0, 5)
 	assert_eq(progress.back(), 0.0)
@@ -80,3 +80,24 @@ func test_the_bottom_of_the_fill_stays_put_as_it_rises() -> void:
 			fractions += 1
 	assert_eq(moved, [] as Array[float], "bottom edge")
 	assert_eq(fractions, 0, "whole pixels only")
+
+
+func test_clicking_or_tapping_the_block_being_sold_hurries_it_without_mining() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	var list: CarriedList = main.get_node("Hud/Status/Carried")
+	await physics_frames(3)
+	Events.block_mined.emit(_dirt)
+	var icon: Control = list.get_child(0).get_child(0)
+	assert_eq(icon.mouse_filter, Control.MOUSE_FILTER_STOP, "takes the click from the ground")
+	var boosts: Array[bool] = []
+	listen(Events.sale_boost_requested, func() -> void: boosts.append(true))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	icon.gui_input.emit(click)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	icon.gui_input.emit(tap)
+	click.device = InputEvent.DEVICE_ID_EMULATION
+	icon.gui_input.emit(click)
+	assert_eq(boosts.size(), 2, "the finger's own click is not counted again")
