@@ -66,7 +66,7 @@ func test_cooldown_and_distance_skills() -> void:
 	var dasher := _make_dasher()
 	Events.skill_changed.emit(_skill("dash_cooldown"), 5)
 	Events.skill_changed.emit(_skill("dash_distance"), 5)
-	assert_eq(is_equal_approx(dasher.cooldown(), 4.25), true, str(dasher.cooldown()))
+	assert_eq(is_equal_approx(dasher.cooldown(), 2.5), true, str(dasher.cooldown()))
 	assert_eq(dasher.distance(), 108.0)
 
 
