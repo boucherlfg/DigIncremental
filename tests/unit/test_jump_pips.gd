@@ -1,6 +1,6 @@
 extends TestCase
 
-var _config: JumpPipsConfig = load("res://resources/jump_pips_config.tres")
+var _config: PipsConfig = load("res://resources/jump_pips.tres")
 
 
 func _lit(pips: JumpPips) -> Array[bool]:

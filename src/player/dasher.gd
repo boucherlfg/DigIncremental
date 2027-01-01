@@ -11,6 +11,8 @@ var _charges: int = 0
 ## Time until each used dash comes back.
 var _recharging: Array[float] = []
 var _dashing_left: float = 0.0
+## The last dashes reported, as (ready, total).
+var _reported := Vector2i.ZERO
 ## What the skill tree adds, by skill id.
 var _bonus: Dictionary[StringName, float] = {}
 
@@ -28,6 +30,7 @@ func _physics_process(delta: float) -> void:
 		_recharging[i] -= delta
 		if _recharging[i] <= 0.0:
 			_recharging.remove_at(i)
+	_report()
 
 
 func ready_dashes() -> int:
@@ -60,9 +63,18 @@ func _on_dash_requested() -> void:
 	_dashing_left = config.seconds
 	var velocity := _player_position.direction_to(_aim) * distance() / config.seconds
 	Events.dash_started.emit(velocity, config.seconds)
+	_report()
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
 	_bonus[skill.id] = skill.per_level * level
 	if skill.id == &"dash":
 		_charges = roundi(skill.per_level * level)
+		_report()
+
+
+func _report() -> void:
+	var dashes := Vector2i(ready_dashes(), _charges)
+	if dashes != _reported:
+		_reported = dashes
+		Events.dashes_changed.emit(dashes.x, dashes.y)

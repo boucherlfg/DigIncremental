@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -47,9 +47,13 @@
 [ext_resource type="Script" path="res://src/economy/auto_seller.gd" id="52"]
 [ext_resource type="Resource" path="res://resources/sale_config.tres" id="53"]
 [ext_resource type="Script" path="res://src/ui/jump_pips.gd" id="54"]
-[ext_resource type="Resource" path="res://resources/jump_pips_config.tres" id="55"]
+[ext_resource type="Resource" path="res://resources/jump_pips.tres" id="55"]
 [ext_resource type="Script" path="res://src/player/dasher.gd" id="56"]
 [ext_resource type="Resource" path="res://resources/dash_config.tres" id="57"]
+[ext_resource type="Script" path="res://src/ui/dash_pips.gd" id="58"]
+[ext_resource type="Resource" path="res://resources/dash_pips.tres" id="59"]
+[ext_resource type="Script" path="res://src/effects/afterimages.gd" id="60"]
+[ext_resource type="Resource" path="res://resources/afterimage_config.tres" id="61"]
 
 [node name="Main" type="Node2D"]
 
@@ -104,6 +108,10 @@ mining = ExtResource("13")
 [node name="Shade" type="Sprite2D" parent="SellerBody/Seller"]
 script = ExtResource("43")
 config = ExtResource("36")
+
+[node name="Afterimages" type="Node2D" parent="."]
+script = ExtResource("60")
+config = ExtResource("61")
 
 [node name="DebrisBurst" type="Node2D" parent="."]
 script = ExtResource("40")
@@ -172,6 +180,10 @@ config = ExtResource("37")
 [node name="JumpPips" type="HBoxContainer" parent="Hud"]
 script = ExtResource("54")
 config = ExtResource("55")
+
+[node name="DashPips" type="HBoxContainer" parent="Hud"]
+script = ExtResource("58")
+config = ExtResource("59")
 
 [node name="InventoryMenu" type="PanelContainer" parent="Hud"]
 script = ExtResource("34")

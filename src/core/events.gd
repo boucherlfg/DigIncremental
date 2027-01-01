@@ -71,3 +71,5 @@ signal jumps_changed(left: int, total: int)
 signal dash_requested
 ## The character should fly this fast for this long.
 signal dash_started(velocity: Vector2, seconds: float)
+## This many of the dashes bought are ready, out of this many.
+signal dashes_changed(ready: int, total: int)

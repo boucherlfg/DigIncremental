@@ -1,6 +1,6 @@
-class_name JumpPipsConfig
+class_name PipsConfig
 extends Resource
-## Static look and placement of the jumps-left pips.
+## Static look and placement of one row of pips.
 
 @export var full: Texture2D
 @export var empty: Texture2D
