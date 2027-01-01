@@ -1,4 +1,4 @@
-[gd_scene load_steps=58 format=3]
+[gd_scene load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -53,6 +53,8 @@
 [ext_resource type="Resource" path="res://resources/puff_config.tres" id="64"]
 [ext_resource type="Script" path="res://src/ui/sale_hint.gd" id="65"]
 [ext_resource type="Resource" path="res://resources/sale_hint_config.tres" id="66"]
+[ext_resource type="Script" path="res://src/effects/sale_burst.gd" id="67"]
+[ext_resource type="Resource" path="res://resources/sale_burst_config.tres" id="68"]
 
 [node name="Main" type="Node2D"]
 
@@ -187,6 +189,10 @@ config = ExtResource("55")
 [node name="SaleHint" type="HBoxContainer" parent="Hud"]
 script = ExtResource("65")
 config = ExtResource("66")
+
+[node name="SaleBurst" type="Node2D" parent="Hud"]
+script = ExtResource("67")
+config = ExtResource("68")
 
 [node name="PickupFlight" type="Node2D" parent="Hud"]
 script = ExtResource("41")

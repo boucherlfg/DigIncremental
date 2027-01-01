@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SaleBurstConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/sale_burst_config.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/coin.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+coin = ExtResource("2")
+count = 8
+speed = 110.0
+gravity = 300.0
+seconds = 0.5
+position = Vector2(20, 48)
