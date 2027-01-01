@@ -139,6 +139,6 @@ func test_the_character_appears_next_to_him_within_reach() -> void:
 	await physics_frames(5)
 	var player: Player = main.get_node("Player")
 	var seller: Seller = main.get_node("SellerBody/Seller")
-	assert_eq(seller.global_position.x - player.position.x, 48.0)
+	assert_eq(seller.global_position.x - player.position.x, 42.0)
 	Events.mine_requested.emit(seller.global_position)
 	assert_eq((main.get_node("Hud/ShopMenu") as ShopMenu).visible, true)

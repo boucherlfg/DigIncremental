@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-spawn_position = Vector2(912, 304)
+spawn_position = Vector2(918, 304)
 size = Vector2(16, 32)
 sprite = ExtResource("2")
 speed = 200.0
