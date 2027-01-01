@@ -50,7 +50,9 @@ func _show_sale() -> void:
 		var icon := get_child(i).get_child(0) as TextureRect
 		var full := icon.texture.get_size()
 		var fill := icon.get_child(0) as ColorRect
-		var height := full.y * _sale_fraction if i == 0 else 0.0
+		# Whole pixels: Godot snaps the position but not the size to them, so a
+		# fraction would make the bottom edge hop as the fill rises.
+		var height := roundf(full.y * _sale_fraction) if i == 0 else 0.0
 		fill.position = Vector2(0, full.y - height)
 		fill.size = Vector2(full.x, height)
 

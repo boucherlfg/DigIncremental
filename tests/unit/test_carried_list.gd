@@ -60,3 +60,23 @@ func test_the_seller_reports_its_progress() -> void:
 	assert_eq(progress.back(), 0.5)
 	Events.inventory_changed.emit({}, 0, 5)
 	assert_eq(progress.back(), 0.0)
+
+
+func test_the_bottom_of_the_fill_stays_put_as_it_rises() -> void:
+	var list := CarriedList.new()
+	list.config = _config
+	add(list)
+	Events.inventory_changed.emit({_dirt: 1}, 1, 5)
+	var bottom := _dirt.icon.get_size().y
+	var moved: Array[float] = []
+	var fractions := 0
+	for step in 300:
+		Events.sale_progressed.emit(step / 300.0)
+		await get_tree().process_frame
+		var fill := list.sale_fill()
+		if fill.end.y != bottom:
+			moved.append(step / 300.0)
+		if fill.size.y != roundf(fill.size.y):
+			fractions += 1
+	assert_eq(moved, [] as Array[float], "bottom edge")
+	assert_eq(fractions, 0, "whole pixels only")
