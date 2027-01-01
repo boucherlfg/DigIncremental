@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"dash_cooldown"
-display_name = "Dash wait -0.75s"
-per_level = 0.75
+display_name = "Dash wait -1s"
+per_level = 1.0
 costs = Array[int]([5, 13, 30, 75, 188])
 parent = &"dash"
 parent_level = 1
