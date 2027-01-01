@@ -51,3 +51,21 @@ func test_the_shipped_scene_sells_on_its_own() -> void:
 	await get_tree().create_timer(5.3).timeout
 	assert_eq((main.get_node("Inventory") as Inventory).used(), 0)
 	assert_eq((main.get_node("Wallet") as Wallet).money, 1)
+
+
+func test_each_level_of_the_upgrade_takes_a_second_off() -> void:
+	var parts := _start()
+	var inventory: Inventory = parts[0]
+	var seller: AutoSeller = parts[2]
+	var skill: SkillData = load("res://resources/skills/sell_speed.tres")
+	assert_eq(skill.parent, &"stone")
+	Events.skill_changed.emit(skill, 2)
+	assert_eq(seller.seconds_per_block(), 3.0)
+	for i in 3:
+		Events.block_mined.emit(_dirt)
+	seller._process(3.1)
+	assert_eq(inventory.used(), 2)
+	Events.skill_changed.emit(skill, 5)
+	assert_eq(seller.seconds_per_block(), seller.config.min_seconds, "almost instant")
+	seller._process(0.25)
+	assert_eq(inventory.used(), 0)

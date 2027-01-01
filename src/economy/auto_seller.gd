@@ -6,20 +6,27 @@ extends Node
 
 var _carried: int = 0
 var _waited: float = 0.0
+## What the skill tree takes off the time for one block.
+var _faster: float = 0.0
 
 
 func _ready() -> void:
 	Events.inventory_changed.connect(_on_inventory_changed)
+	Events.skill_changed.connect(_on_skill_changed)
+
+
+func seconds_per_block() -> float:
+	return maxf(config.seconds_per_block - _faster, config.min_seconds)
 
 
 func _process(delta: float) -> void:
 	if _carried == 0:
 		return
 	_waited += delta
-	while _carried > 0 and _waited >= config.seconds_per_block:
-		_waited -= config.seconds_per_block
+	while _carried > 0 and _waited >= seconds_per_block():
+		_waited -= seconds_per_block()
 		Events.sell_requested.emit()
-	Events.sale_progressed.emit(_waited / config.seconds_per_block)
+	Events.sale_progressed.emit(_waited / seconds_per_block())
 
 
 ## An empty bag starts the wait over, so that the next block takes the full time.
@@ -28,3 +35,8 @@ func _on_inventory_changed(_counts: Dictionary, used: int, _capacity: int) -> vo
 	if used == 0:
 		_waited = 0.0
 		Events.sale_progressed.emit(0.0)
+
+
+func _on_skill_changed(skill: SkillData, level: int) -> void:
+	if skill.id == &"sell_speed":
+		_faster = skill.per_level * level

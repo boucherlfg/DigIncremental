@@ -4,3 +4,5 @@ extends Resource
 
 ## Time it takes to sell one block.
 @export var seconds_per_block: float
+## However many upgrades, selling a block never takes less than this.
+@export var min_seconds: float
