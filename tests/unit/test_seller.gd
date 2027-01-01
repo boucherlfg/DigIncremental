@@ -132,3 +132,13 @@ func test_the_menu_closes_with_its_button_or_by_walking_away() -> void:
 	_player.position.x -= 100
 	await physics_frames(3)
 	assert_eq(_menu.visible, false, "walked away")
+
+
+func test_the_character_appears_next_to_him_within_reach() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	await physics_frames(5)
+	var player: Player = main.get_node("Player")
+	var seller: Seller = main.get_node("SellerBody/Seller")
+	assert_eq(seller.global_position.x - player.position.x, 48.0)
+	Events.mine_requested.emit(seller.global_position)
+	assert_eq((main.get_node("Hud/ShopMenu") as ShopMenu).visible, true)
