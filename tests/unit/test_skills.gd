@@ -19,11 +19,13 @@ func _make_tree(money: int) -> SkillTree:
 	return tree
 
 
-func test_every_skill_has_five_rising_prices_and_follows_its_parent() -> void:
+func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		assert_eq(skill.costs.size(), 5, str(skill.id))
-		for i in 4:
+		# Extra jump stops a level early, so that there are five jumps at most.
+		var levels := 4 if skill.id == &"air_jump" else 5
+		assert_eq(skill.costs.size(), levels, str(skill.id))
+		for i in levels - 1:
 			assert_eq(skill.costs[i] < skill.costs[i + 1], true, str(skill.id))
 		assert_eq(skill.parent in seen, true, str(skill.id))
 		seen.append(skill.id)

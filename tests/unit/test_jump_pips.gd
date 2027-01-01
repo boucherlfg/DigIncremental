@@ -46,3 +46,17 @@ func test_sits_in_the_top_right_under_the_full_screen_button() -> void:
 	var full: Control = main.get_node("Hud/FullscreenButton")
 	assert_eq(is_equal_approx(pips.get_global_rect().end.x, screen.end.x - _config.margin.x), true, str(pips.get_global_rect()))
 	assert_eq(pips.get_global_rect().intersects(full.get_global_rect()), false)
+
+
+func test_there_are_five_jumps_at_most() -> void:
+	var main: Node = add(load("res://src/main/main.tscn").instantiate())
+	var tree: SkillTree = main.get_node("SkillTree")
+	(main.get_node("Wallet") as Wallet).money = 100000
+	await physics_frames(5)
+	for id: StringName in [&"damage", &"bag", &"jump", &"jump"]:
+		Events.skill_purchase_requested.emit(id)
+	for i in 10:
+		Events.skill_purchase_requested.emit(&"air_jump")
+	await physics_frames(5)
+	assert_eq(tree.level_of(&"air_jump"), 4)
+	assert_eq(_lit(main.get_node("Hud/JumpPips")).size(), 5)
