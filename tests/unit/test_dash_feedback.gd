@@ -22,7 +22,7 @@ func test_the_pips_follow_the_dashes_bought_and_ready() -> void:
 	Events.aim_changed.emit((main.get_node("Player") as Player).position + Vector2(0, -50))
 	(main.get_node("Dasher") as Dasher)._on_dash_requested()
 	assert_eq(_lit(row), [true, false] as Array[bool], "one used")
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(5.3).timeout
 	assert_eq(_lit(row), [true, true] as Array[bool], "back")
 	var jumps: Control = main.get_node("Hud/JumpPips")
 	assert_eq(row.get_global_rect().intersects(jumps.get_global_rect()), false)

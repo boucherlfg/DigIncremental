@@ -6,4 +6,4 @@
 script = ExtResource("1")
 distance = 48.0
 seconds = 0.15
-cooldown = 1.0
+cooldown = 5.0

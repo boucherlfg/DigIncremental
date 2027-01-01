@@ -55,7 +55,8 @@ func test_each_level_is_one_more_dash_and_each_comes_back_after_the_cooldown() -
 	dasher._physics_process(0.2)
 	Events.dash_requested.emit()
 	assert_eq(dashes.size(), 2, "both used")
-	dasher._physics_process(0.65)
+	assert_eq(_config.cooldown, 5.0)
+	dasher._physics_process(4.65)
 	assert_eq(dasher.ready_dashes(), 1, "the first is back")
 	dasher._physics_process(0.3)
 	assert_eq(dasher.ready_dashes(), 2)
@@ -65,7 +66,7 @@ func test_cooldown_and_distance_skills() -> void:
 	var dasher := _make_dasher()
 	Events.skill_changed.emit(_skill("dash_cooldown"), 5)
 	Events.skill_changed.emit(_skill("dash_distance"), 5)
-	assert_eq(is_equal_approx(dasher.cooldown(), 0.25), true, str(dasher.cooldown()))
+	assert_eq(is_equal_approx(dasher.cooldown(), 4.25), true, str(dasher.cooldown()))
 	assert_eq(dasher.distance(), 108.0)
 
 
