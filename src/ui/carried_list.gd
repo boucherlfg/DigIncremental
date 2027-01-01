@@ -65,8 +65,8 @@ func _show_sale() -> void:
 ## A finger counts for itself, so that it works while another is on the joystick;
 ## the click that the first finger also sends is not counted twice.
 func _on_icon_input(event: InputEvent) -> void:
-	var tapped := event is InputEventScreenTouch and event.pressed
-	var clicked := event is InputEventMouseButton and event.pressed \
+	var tapped: bool = event is InputEventScreenTouch and event.pressed
+	var clicked: bool = event is InputEventMouseButton and event.pressed \
 		and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION
 	if tapped or clicked:
 		Events.sale_boost_requested.emit()
