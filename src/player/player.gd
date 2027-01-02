@@ -28,6 +28,7 @@ func _physics_process(delta: float) -> void:
 		_air_jumps_left = _air_jumps
 	_steer(delta)
 	_jump_queued = false
+	_step_up(delta)
 	move_and_slide()
 	Events.player_moved.emit(position, is_on_floor())
 	_report_jumps()
@@ -44,6 +45,21 @@ func _steer(delta: float) -> void:
 			_air_jumps_left -= 1
 			velocity.y = -_jump_velocity()
 			Events.air_jumped.emit(global_position + Vector2(0, config.size.y / 2))
+
+
+## Walking into a ledge no taller than a step carries the character onto it.
+func _step_up(delta: float) -> void:
+	if not is_on_floor() or velocity.x == 0.0 or velocity.y < 0.0:
+		return
+	var ahead := Vector2(velocity.x * delta, 0.0)
+	var up := Vector2(0.0, -config.step_height)
+	# Blocked ahead, but free once raised: there is room above and the ledge is low.
+	if not test_move(global_transform, ahead) or test_move(global_transform, up) \
+			or test_move(global_transform.translated(up), ahead):
+		return
+	global_position += up + ahead
+	move_and_collide(-up)
+	velocity.x = 0.0
 
 
 func _report_jumps() -> void:

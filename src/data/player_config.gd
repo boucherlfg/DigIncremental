@@ -8,3 +8,5 @@ extends Resource
 @export var speed: float
 @export var jump_velocity: float
 @export var gravity: float
+## The tallest ledge walked up without jumping, with a hair to spare.
+@export var step_height: float

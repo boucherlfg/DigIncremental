@@ -11,3 +11,4 @@ sprite = ExtResource("2")
 speed = 200.0
 jump_velocity = 265.0
 gravity = 1000.0
+step_height = 12.5

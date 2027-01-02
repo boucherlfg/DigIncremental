@@ -72,3 +72,31 @@ func test_stays_between_the_ends_of_the_floor() -> void:
 	Events.move_requested.emit(1.0)
 	await physics_frames(60)
 	assert_eq(player.position.x <= floor_rect.end.x - half + 1, true, "right end")
+
+
+## Leaves the character at the bottom of a pit this many tiles deep, around where
+## it starts, and walks it to the right.
+func _walk_out_of_a_pit(depth: int) -> Player:
+	var player: Player = await _make_player_on_floor()
+	var tiles: TileField = get_child(1)
+	for x in range(72, 80):
+		for y in depth:
+			tiles.erase_cell(Vector2i(x, y))
+	await physics_frames(30)
+	Events.move_requested.emit(1.0)
+	await physics_frames(30)
+	return player
+
+
+func test_walks_up_a_step_one_block_high() -> void:
+	var player: Player = await _walk_out_of_a_pit(1)
+	var ground: float = player.config.spawn_position.y
+	assert_eq(player.position.x > 80 * 12, true, "past the step: %s" % player.position)
+	assert_eq(absf(player.position.y - ground) < 0.5, true, "back on the surface: %s" % player.position)
+
+
+func test_does_not_walk_up_two_blocks() -> void:
+	var player: Player = await _walk_out_of_a_pit(2)
+	var ground: float = player.config.spawn_position.y
+	assert_eq(player.position.x < 80 * 12, true, "stopped: %s" % player.position)
+	assert_eq(absf(player.position.y - ground - 24.0) < 0.5, true, "still at the bottom: %s" % player.position)
