@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ciha2qvt216w5"
-path="res://.godot/imported/bomb_icon.png-c0c0d890d43cf241b684f49bb750f367.ctex"
+uid="uid://baoyun4kcwsju"
+path="res://.godot/imported/bomb_pip_full.png-e3bab42c0e3dcf6f8b85a148dff54c5c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bomb_icon.png"
-dest_files=["res://.godot/imported/bomb_icon.png-c0c0d890d43cf241b684f49bb750f367.ctex"]
+source_file="res://assets/bomb_pip_full.png"
+dest_files=["res://.godot/imported/bomb_pip_full.png-e3bab42c0e3dcf6f8b85a148dff54c5c.ctex"]
 
 [params]
 

@@ -16,7 +16,6 @@ draw.point((2, 3), SHINE)
 draw.line([(5, 2), (6, 1)], FUSE)
 draw.point((7, 0), SPARK)
 bomb.save("assets/bomb.png")
-bomb.resize((16, 16), Image.NEAREST).save("assets/bomb_icon.png")
 
 # A disc of fire, hottest in the middle; the game scales it to the size of the blast.
 blast = Image.new("RGBA", (24, 24))
@@ -30,3 +29,10 @@ button = Image.new("RGBA", (32, 32))
 ImageDraw.Draw(button).ellipse((0, 0, 31, 31), (255, 255, 255, 60), (255, 255, 255, 140))
 button.alpha_composite(bomb.resize((16, 16), Image.NEAREST), (8, 8))
 button.resize((64, 64), Image.NEAREST).save("assets/bomb_button.png")
+
+# The pips in the corner: a bomb that is ready, and the ghost of a used one.
+full = bomb.resize((16, 16), Image.NEAREST)
+full.save("assets/bomb_pip_full.png")
+ghost = full.copy()
+ghost.putalpha(full.getchannel("A").point(lambda alpha: alpha * 70 // 255))
+ghost.save("assets/bomb_pip_empty.png")

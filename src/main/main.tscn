@@ -1,4 +1,4 @@
-[gd_scene load_steps=68 format=3]
+[gd_scene load_steps=69 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -60,8 +60,9 @@
 [ext_resource type="Script" path="res://src/effects/blast_flash.gd" id="72"]
 [ext_resource type="Script" path="res://src/input/bomb_input.gd" id="73"]
 [ext_resource type="Script" path="res://src/touch/bomb_button.gd" id="74"]
-[ext_resource type="Script" path="res://src/ui/bomb_counter.gd" id="75"]
+[ext_resource type="Script" path="res://src/ui/bomb_pips.gd" id="75"]
 [ext_resource type="Resource" path="res://resources/bomb_config.tres" id="76"]
+[ext_resource type="Resource" path="res://resources/bomb_pips.tres" id="77"]
 
 [node name="Main" type="Node2D"]
 
@@ -213,9 +214,9 @@ config = ExtResource("37")
 script = ExtResource("54")
 config = ExtResource("55")
 
-[node name="BombCounter" type="HBoxContainer" parent="Hud"]
+[node name="BombPips" type="HBoxContainer" parent="Hud"]
 script = ExtResource("75")
-config = ExtResource("76")
+config = ExtResource("77")
 
 [node name="SaleHint" type="HBoxContainer" parent="Hud"]
 script = ExtResource("65")

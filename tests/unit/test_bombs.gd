@@ -106,21 +106,29 @@ func test_a_blast_harms_every_unlocked_tile_within_its_radius() -> void:
 		assert_eq(tiles.block_at(cell).unlock, &"", str(cell))
 
 
-func test_the_button_and_count_show_once_there_are_bombs() -> void:
+func test_the_button_shows_once_there_are_bombs() -> void:
 	var button := BombButton.new()
 	button.config = _config
 	add(button)
-	var counter := BombCounter.new()
-	counter.config = _config
-	add(counter)
-	assert_eq([button.visible, counter.visible], [false, false])
+	assert_eq(button.visible, false)
 	Events.bombs_changed.emit(1, 2)
-	assert_eq([button.visible, counter.visible], [true, true])
-	assert_eq((counter.get_child(1) as Label).text, "1/2")
+	assert_eq(button.visible, true)
 	var asked: Array[Vector2] = []
 	listen(Events.bomb_throw_requested, func(at: Vector2) -> void: asked.append(at))
 	button.pressed.emit()
 	assert_eq(asked, [Vector2.INF] as Array[Vector2])
+
+
+func test_one_pip_per_bomb_lit_while_it_is_ready() -> void:
+	var pips := BombPips.new()
+	pips.config = load("res://resources/bomb_pips.tres")
+	add(pips)
+	assert_eq(pips.get_child_count(), 0, "none bought")
+	Events.bombs_changed.emit(1, 3)
+	var lit: Array[bool] = []
+	for pip: TextureRect in pips.get_children():
+		lit.append(pip.texture == pips.config.full)
+	assert_eq(lit, [true, false, false] as Array[bool])
 
 
 func test_a_right_click_asks_for_a_throw() -> void:
