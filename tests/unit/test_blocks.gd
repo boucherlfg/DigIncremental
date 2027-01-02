@@ -29,9 +29,11 @@ func _shares(from_row: int, rows: int) -> Array[float]:
 
 
 func test_the_five_blocks_get_deeper_tougher_and_dearer() -> void:
-	var expected := [["dirt", 0, 5.0, 1], ["stone", 7, 20.0, 3], ["iron", 20, 60.0, 8],
-		["gold", 60, 150.0, 20], ["crystal", 200, 400.0, 60]]
+	var expected := [["dirt", 0, 5.0, 1], ["stone", 7, 25.0, 3], ["iron", 20, 125.0, 8],
+		["gold", 60, 625.0, 20], ["crystal", 200, 3125.0, 60]]
 	assert_eq(_level.blocks.size(), 5)
+	for i in range(1, 5):
+		assert_eq(_level.blocks[i].hits, _level.blocks[i - 1].hits * 5, "five times the one before")
 	for i in expected.size():
 		var block := _level.blocks[i]
 		assert_eq([str(block.id), block.depth, block.hits, block.price], expected[i])
@@ -80,9 +82,9 @@ func test_the_ground_shows_and_breaks_by_its_block() -> void:
 	assert_eq(damaged.size(), 0, "locked: not damaged")
 	assert_eq(refused, [cell] as Array[Vector2i], "flashes instead")
 	Events.skill_changed.emit(_skill("iron"), true)
-	Events.hit_requested.emit(at, 12.0)
-	assert_eq(damaged, [0.2] as Array[float], "a fifth of 60")
-	Events.hit_requested.emit(at, 48.0)
+	Events.hit_requested.emit(at, 25.0)
+	assert_eq(damaged, [0.2] as Array[float], "a fifth of 125")
+	Events.hit_requested.emit(at, 100.0)
 	assert_eq(mined, [_block("iron")] as Array[BlockType])
 
 
