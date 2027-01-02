@@ -11,3 +11,4 @@ speed = 110.0
 gravity = 300.0
 seconds = 0.5
 position = Vector2(20, 48)
+row_pitch = 28.0

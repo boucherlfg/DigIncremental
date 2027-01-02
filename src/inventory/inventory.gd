@@ -37,10 +37,9 @@ func _on_block_mined(block: BlockType) -> void:
 		_publish()
 
 
-func _on_sell_requested() -> void:
-	if _counts.is_empty():
+func _on_sell_requested(block: BlockType) -> void:
+	if not _counts.has(block):
 		return
-	var block: BlockType = _counts.keys()[0]
 	var sold: Dictionary[BlockType, int] = {block: 1}
 	_counts[block] -= 1
 	if _counts[block] == 0:

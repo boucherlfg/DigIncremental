@@ -39,12 +39,12 @@ func test_the_block_being_sold_fills_from_the_bottom() -> void:
 	add(list)
 	Events.inventory_changed.emit({_dirt: 2}, 2, 5)
 	var size := _dirt.icon.get_size()
-	Events.sale_progressed.emit(0.25)
+	Events.sale_progressed.emit(_dirt, 0.25)
 	assert_eq(list.sale_fill(), Rect2(0, size.y * 0.75, size.x, size.y * 0.25))
 	# A rebuilt list keeps the progress.
 	Events.inventory_changed.emit({_dirt: 3}, 3, 5)
 	assert_eq(list.sale_fill().size.y, size.y * 0.25)
-	Events.sale_progressed.emit(0.0)
+	Events.sale_progressed.emit(_dirt, 0.0)
 	assert_eq(list.sale_fill().size.y, 0.0)
 
 
@@ -55,12 +55,15 @@ func test_the_seller_reports_its_progress() -> void:
 	seller.set_process(false)
 	Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), true)
 	var progress: Array[float] = []
-	listen(Events.sale_progressed, func(fraction: float) -> void: progress.append(fraction))
+	listen(Events.sale_progressed, func(_block: BlockType, fraction: float) -> void: progress.append(fraction))
 	Events.inventory_changed.emit({_dirt: 1}, 1, 5)
 	seller._process(5.0)
 	assert_eq(progress.back(), 0.5)
+	# Running out forgets the progress: the next one starts over.
 	Events.inventory_changed.emit({}, 0, 5)
-	assert_eq(progress.back(), 0.0)
+	Events.inventory_changed.emit({_dirt: 1}, 1, 5)
+	seller._process(1.0)
+	assert_eq(progress.back(), 0.1)
 
 
 func test_the_bottom_of_the_fill_stays_put_as_it_rises() -> void:
@@ -72,7 +75,7 @@ func test_the_bottom_of_the_fill_stays_put_as_it_rises() -> void:
 	var moved: Array[float] = []
 	var fractions := 0
 	for step in 300:
-		Events.sale_progressed.emit(step / 300.0)
+		Events.sale_progressed.emit(_dirt, step / 300.0)
 		await get_tree().process_frame
 		var fill := list.sale_fill()
 		if fill.end.y != bottom:
@@ -90,8 +93,8 @@ func test_clicking_or_tapping_the_block_being_sold_hurries_it_without_mining() -
 	Events.block_mined.emit(_dirt)
 	var icon: Control = list.get_child(0).get_child(0)
 	assert_eq(icon.mouse_filter, Control.MOUSE_FILTER_STOP, "takes the click from the ground")
-	var boosts: Array[bool] = []
-	listen(Events.sale_boost_requested, func() -> void: boosts.append(true))
+	var boosts: Array[BlockType] = []
+	listen(Events.sale_boost_requested, func(block: BlockType) -> void: boosts.append(block))
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -102,3 +105,24 @@ func test_clicking_or_tapping_the_block_being_sold_hurries_it_without_mining() -
 	click.device = InputEvent.DEVICE_ID_EMULATION
 	icon.gui_input.emit(click)
 	assert_eq(boosts.size(), 2, "the finger's own click is not counted again")
+
+
+func test_every_line_takes_clicks_and_shows_its_own_fill() -> void:
+	var list := CarriedList.new()
+	list.config = _config
+	add(list)
+	var stone: BlockType = load("res://resources/blocks/stone.tres")
+	Events.inventory_changed.emit({_dirt: 1, stone: 1}, 2, 5)
+	var size := stone.icon.get_size()
+	Events.sale_progressed.emit(stone, 0.5)
+	assert_eq(list.sale_fill(1).size.y, size.y * 0.5)
+	assert_eq(list.sale_fill(0).size.y, 0.0)
+	var boosts: Array[BlockType] = []
+	listen(Events.sale_boost_requested, func(block: BlockType) -> void: boosts.append(block))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var icon: Control = list.get_child(1).get_child(0)
+	assert_eq(icon.mouse_filter, Control.MOUSE_FILTER_STOP)
+	icon.gui_input.emit(click)
+	assert_eq(boosts, [stone] as Array[BlockType])

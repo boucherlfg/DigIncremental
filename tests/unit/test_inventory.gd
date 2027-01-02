@@ -22,15 +22,15 @@ func test_selling_hands_over_one_block_at_a_time() -> void:
 	var inventory := _make_inventory()
 	var sales: Array[Dictionary] = []
 	listen(Events.blocks_sold, func(sold: Dictionary) -> void: sales.append(sold))
-	Events.sell_requested.emit()
+	Events.sell_requested.emit(_dirt)
 	assert_eq(sales.size(), 0, "nothing to sell")
 	Events.block_mined.emit(_dirt)
 	Events.block_mined.emit(_dirt)
-	Events.sell_requested.emit()
+	Events.sell_requested.emit(_dirt)
 	assert_eq(sales.size(), 1)
 	assert_eq(sales[0][_dirt], 1)
 	assert_eq(inventory.used(), 1)
-	Events.sell_requested.emit()
+	Events.sell_requested.emit(_dirt)
 	assert_eq(inventory.used(), 0)
 
 

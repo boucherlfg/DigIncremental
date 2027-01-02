@@ -82,7 +82,7 @@ func test_a_full_inventory_stops_mining_until_a_block_sells() -> void:
 	Events.aim_changed.emit(below)
 	assert_eq(swings.size(), 0, "no swing")
 	assert_eq(cells.size(), 0, "no shading")
-	Events.sell_requested.emit()
+	Events.sell_requested.emit(load("res://resources/blocks/dirt.tres"))
 	assert_eq(_inventory.used(), 4, "sold one")
 	Events.mine_requested.emit(below)
 	assert_eq(swings.size(), 1, "mining again")

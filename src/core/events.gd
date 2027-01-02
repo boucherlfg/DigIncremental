@@ -31,8 +31,8 @@ signal ray_probed(ray: AimRay)
 signal block_mined(block: BlockType)
 ## The carried blocks: counts by BlockType, and how full that makes the inventory.
 signal inventory_changed(counts: Dictionary, used: int, capacity: int)
-## One carried block should be sold.
-signal sell_requested
+## One carried block of this kind should be sold.
+signal sell_requested(block: BlockType)
 ## These blocks were handed over: counts by BlockType.
 signal blocks_sold(sold: Dictionary)
 signal money_changed(money: int)
@@ -66,12 +66,12 @@ signal money_tapped
 signal money_granted(amount: int)
 ## The character has this many jumps unused, out of this many.
 signal jumps_changed(left: int, total: int)
-## How far along the block now being sold is, from 0 to 1.
-signal sale_progressed(fraction: float)
+## How far along the sale of a block of this kind is, from 0 to 1.
+signal sale_progressed(block: BlockType, fraction: float)
 ## The character jumped again in the air, with its feet at this point.
 signal air_jumped(feet: Vector2)
-## The player clicked the block being sold, to hurry it along.
-signal sale_boost_requested
+## The player clicked a carried block, to hurry its sale along.
+signal sale_boost_requested(block: BlockType)
 ## The player wants to throw a bomb at this point, or Vector2.INF for the way last aimed.
 signal bomb_throw_requested(at: Vector2)
 ## A bomb leaves this point, to do this much harm within this many pixels.

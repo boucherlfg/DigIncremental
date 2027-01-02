@@ -1,14 +1,15 @@
 class_name AutoSeller
 extends Node
-## Times the sale of one carried block at a time: clicks move it along, and once
-## auto-selling is bought so does the clock, wherever the character is.
+## Times the sale of carried blocks, each kind on its own: clicking a kind moves its
+## sale along, and once auto-selling is bought the clock moves the first one,
+## wherever the character is.
 
 @export var config: SaleConfig
 
-var _carried: int = 0
-## The block whose sale is under way, or null with nothing carried.
-var _selling: BlockType
-var _waited: float = 0.0
+## How many of each kind are carried, in the order the inventory lists them.
+var _carried: Dictionary = {}
+## How far along the sale of each kind is, in seconds.
+var _waited: Dictionary[BlockType, float] = {}
 var _automatic: bool = false
 ## Holds what the skill tree takes off each sale and adds to each click.
 var _bonus := SkillBonus.new()
@@ -30,29 +31,28 @@ func click_seconds() -> float:
 
 
 func _process(delta: float) -> void:
-	if _automatic:
-		_advance(delta)
+	if _automatic and not _carried.is_empty():
+		_advance(_carried.keys()[0], delta)
 
 
-func _advance(seconds: float) -> void:
-	if _carried == 0:
+func _advance(block: BlockType, seconds: float) -> void:
+	if not _carried.has(block):
 		return
-	_waited += seconds
+	_waited[block] = _waited.get(block, 0.0) + seconds
 	# A hair of slack, because clicks of odd lengths do not add up exactly.
-	while _carried > 0 and _waited >= seconds_for(_selling) - 0.001:
-		_waited = maxf(_waited - seconds_for(_selling), 0.0)
-		Events.sell_requested.emit()
-	Events.sale_progressed.emit(_waited / seconds_for(_selling) if _carried > 0 else 0.0)
+	while _carried.has(block) and _waited[block] >= seconds_for(block) - 0.001:
+		_waited[block] = maxf(_waited[block] - seconds_for(block), 0.0)
+		Events.sell_requested.emit(block)
+	if _carried.has(block):
+		Events.sale_progressed.emit(block, _waited[block] / seconds_for(block))
 
 
-## An empty bag starts the wait over, so that the next block takes the full time.
-func _on_inventory_changed(counts: Dictionary, used: int, _capacity: int) -> void:
-	_carried = used
-	# The inventory sells the first kind it lists.
-	_selling = counts.keys()[0] if used > 0 else null
-	if used == 0:
-		_waited = 0.0
-		Events.sale_progressed.emit(0.0)
+## A kind that runs out starts over, so that its next block takes the full time.
+func _on_inventory_changed(counts: Dictionary, _used: int, _capacity: int) -> void:
+	_carried = counts
+	for block: BlockType in _waited.keys():
+		if not counts.has(block):
+			_waited.erase(block)
 
 
 func _on_skill_changed(skill: SkillData, owned: bool) -> void:
@@ -62,5 +62,5 @@ func _on_skill_changed(skill: SkillData, owned: bool) -> void:
 
 
 ## A click counts as that much time gone by.
-func _on_boost_requested() -> void:
-	_advance(click_seconds())
+func _on_boost_requested(block: BlockType) -> void:
+	_advance(block, click_seconds())

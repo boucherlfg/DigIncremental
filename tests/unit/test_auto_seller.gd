@@ -78,14 +78,14 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_ten_times() -> void:
 	var parts := _start(false)
 	var inventory: Inventory = parts[0]
 	var seller: AutoSeller = parts[2]
-	Events.sale_boost_requested.emit()
+	Events.sale_boost_requested.emit(_dirt)
 	Events.block_mined.emit(_dirt)
 	seller._process(100.0)
 	assert_eq(inventory.used(), 1, "nothing on its own")
 	for i in 9:
-		Events.sale_boost_requested.emit()
+		Events.sale_boost_requested.emit(_dirt)
 	assert_eq(inventory.used(), 1, "one click short, and none counted with an empty bag")
-	Events.sale_boost_requested.emit()
+	Events.sale_boost_requested.emit(_dirt)
 	assert_eq(inventory.used(), 0)
 	for id: String in ["click_boost", "click_boost_2"]:
 		Events.skill_changed.emit(load("res://resources/skills/%s.tres" % id), true)
@@ -104,13 +104,45 @@ func test_higher_tiers_take_longer_to_sell() -> void:
 	var times: Array[float] = []
 	for id: String in ["dirt", "stone", "iron", "gold", "crystal"]:
 		times.append(seller.seconds_for(load("res://resources/blocks/%s.tres" % id)))
-	assert_eq(times, [10.0, 20.0, 40.0, 80.0, 160.0] as Array[float])
-	# Dirt goes first, and then the stone behind it needs twice as long.
+	assert_eq(times, [10.0, 50.0, 250.0, 1250.0, 6250.0] as Array[float])
+	for i in range(1, 5):
+		assert_eq(times[i], times[i - 1] * 5.0, "five times the one before")
+	# Dirt goes first, and then the stone behind it needs five times as long.
 	Events.block_mined.emit(_dirt)
 	Events.block_mined.emit(load("res://resources/blocks/stone.tres"))
 	seller._process(10.0)
 	assert_eq(inventory.used(), 1)
-	seller._process(19.9)
+	seller._process(49.9)
 	assert_eq(inventory.used(), 1, "not yet")
 	seller._process(0.1)
 	assert_eq(inventory.used(), 0)
+
+
+func test_clicking_any_kind_sells_that_kind() -> void:
+	var parts := _start(false)
+	var inventory: Inventory = parts[0]
+	var wallet: Wallet = parts[1]
+	var stone: BlockType = load("res://resources/blocks/stone.tres")
+	Events.block_mined.emit(_dirt)
+	Events.block_mined.emit(stone)
+	for i in 49:
+		Events.sale_boost_requested.emit(stone)
+	assert_eq(inventory.count_of(stone), 1, "one click short")
+	Events.sale_boost_requested.emit(stone)
+	assert_eq(inventory.count_of(stone), 0)
+	assert_eq(inventory.count_of(_dirt), 1, "the first line is left alone")
+	assert_eq(wallet.money, 3)
+
+
+func test_each_kind_keeps_its_own_progress() -> void:
+	var parts := _start(false)
+	var inventory: Inventory = parts[0]
+	var stone: BlockType = load("res://resources/blocks/stone.tres")
+	Events.block_mined.emit(_dirt)
+	Events.block_mined.emit(stone)
+	for i in 9:
+		Events.sale_boost_requested.emit(_dirt)
+	Events.sale_boost_requested.emit(stone)
+	assert_eq(inventory.used(), 2)
+	Events.sale_boost_requested.emit(_dirt)
+	assert_eq(inventory.count_of(_dirt), 0, "the stone click did not reset it")

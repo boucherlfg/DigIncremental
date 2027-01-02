@@ -12,7 +12,7 @@ func test_shows_for_the_first_block_only_until_it_is_clicked() -> void:
 	Events.block_mined.emit(_dirt)
 	assert_eq(hint.visible, true)
 	assert_eq((hint.get_child(1) as Label).text, _config.text)
-	Events.sale_boost_requested.emit()
+	Events.sale_boost_requested.emit(_dirt)
 	assert_eq(hint.visible, false, "clicked")
 	Events.block_mined.emit(_dirt)
 	assert_eq(hint.visible, false, "never again")

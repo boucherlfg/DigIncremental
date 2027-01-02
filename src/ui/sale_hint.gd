@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(message)
 	hide()
 	Events.block_mined.connect(_on_block_mined)
-	Events.sale_boost_requested.connect(hide)
+	Events.sale_boost_requested.connect(hide.unbind(1))
 
 
 ## Only ever for the first block.
