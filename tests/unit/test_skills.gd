@@ -326,7 +326,7 @@ func test_the_shipped_trees_links_do_not_cross() -> void:
 
 func test_crossing_links_are_counted() -> void:
 	var parents := {&"a": &"", &"b": &"a", &"c": &"a", &"d": &"b"}
-	var placed := {&"a": Vector2(0, 0), &"b": Vector2(10, 0), &"c": Vector2(5, 5), &"d": Vector2(0, 5)}
+	var placed := {&"a": Vector2(0, 0), &"b": Vector2(10, 0), &"c": Vector2(5, 5), &"d": Vector2(10, 5)}
 	assert_eq(RadialLayout.crossings(parents, placed), 0, "meeting at a node is not crossing")
 	placed[&"c"] = Vector2(5, -5)
 	placed[&"d"] = Vector2(0, -5)
