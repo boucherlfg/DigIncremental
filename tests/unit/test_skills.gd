@@ -5,64 +5,85 @@ var _catalog: SkillCatalog = load("res://resources/skill_catalog.tres")
 ## Price and parent of every skill.
 const APPROVED := {
 	&"damage": [5, &""],
-	&"speed": [10, &"damage"],
-	&"dirt_price": [12, &"damage"],
 	&"click_boost": [8, &"damage"],
 	&"bag": [8, &"damage"],
 	&"damage_2": [15, &"damage"],
+	&"speed": [10, &"damage"],
+	&"dirt_price": [12, &"damage"],
 	&"auto_sell": [90, &"click_boost"],
 	&"stone": [50, &"damage_2"],
-	&"sell_speed": [35, &"stone"],
-	&"bag_2": [40, &"stone"],
+	&"dirt_price_2": [60, &"dirt_price"],
 	&"reach": [30, &"stone"],
+	&"sell_speed": [35, &"stone"],
 	&"jump": [30, &"stone"],
-	&"multi": [60, &"stone"],
-	&"price": [100, &"stone"],
 	&"stone_price": [60, &"stone"],
+	&"price": [100, &"stone"],
+	&"multi": [60, &"stone"],
+	&"bag_2": [40, &"stone"],
 	&"click_boost_2": [40, &"sell_speed"],
-	&"speed_2": [45, &"bag_2"],
 	&"air_jump": [50, &"jump"],
+	&"stone_price_2": [300, &"stone_price"],
 	&"iron": [250, &"multi"],
+	&"speed_2": [45, &"bag_2"],
+	&"multi_2": [130, &"iron"],
 	&"reach_2": [110, &"iron"],
-	&"price_2": [400, &"iron"],
-	&"bomb": [350, &"iron"],
-	&"damage_3": [90, &"iron"],
 	&"jump_2": [90, &"iron"],
 	&"iron_price": [200, &"iron"],
-	&"multi_2": [130, &"iron"],
-	&"sell_speed_2": [100, &"price_2"],
+	&"damage_3": [90, &"iron"],
+	&"bomb": [350, &"iron"],
+	&"price_2": [400, &"iron"],
+	&"air_jump_2": [100, &"jump_2"],
+	&"iron_price_2": [1000, &"iron_price"],
+	&"gold": [1000, &"damage_3"],
 	&"bomb_radius": [150, &"bomb"],
 	&"bomb_2": [170, &"bomb"],
 	&"bomb_damage": [150, &"bomb"],
-	&"gold": [1000, &"damage_3"],
-	&"air_jump_2": [100, &"jump_2"],
-	&"click_boost_3": [300, &"gold"],
-	&"bomb_cooldown": [300, &"gold"],
-	&"multi_3": [400, &"gold"],
-	&"air_jump_3": [350, &"gold"],
+	&"sell_speed_2": [100, &"price_2"],
+	&"bomb_damage_4": [1200, &"gold"],
+	&"click_boost_4": [1000, &"gold"],
 	&"bag_3": [300, &"gold"],
+	&"air_jump_3": [350, &"gold"],
+	&"bomb_cooldown": [300, &"gold"],
+	&"sell_speed_4": [1500, &"gold"],
+	&"multi_3": [400, &"gold"],
+	&"damage_4": [1500, &"gold"],
 	&"gold_price": [800, &"gold"],
+	&"bag_4": [1000, &"gold"],
+	&"click_boost_3": [300, &"gold"],
+	&"speed_3": [350, &"bag_3"],
 	&"bomb_3": [300, &"bomb_cooldown"],
 	&"crystal": [4000, &"multi_3"],
-	&"speed_3": [350, &"bag_3"],
+	&"gold_price_2": [4000, &"gold_price"],
 	&"bomb_radius_2": [320, &"bomb_3"],
 	&"bomb_damage_2": [320, &"bomb_3"],
-	&"obsidian": [16000, &"crystal"],
-	&"reach_3": [700, &"crystal"],
-	&"bomb_cooldown_2": [900, &"crystal"],
-	&"crystal_price": [2500, &"crystal"],
-	&"jump_3": [700, &"crystal"],
 	&"price_3": [3000, &"crystal"],
-	&"multi_4": [1000, &"crystal"],
 	&"bomb_4": [900, &"crystal"],
-	&"obsidian_price": [10000, &"obsidian"],
+	&"bomb_damage_5": [5000, &"crystal"],
+	&"reach_3": [700, &"crystal"],
+	&"jump_3": [700, &"crystal"],
+	&"crystal_price": [2500, &"crystal"],
+	&"click_boost_5": [4000, &"crystal"],
+	&"bag_5": [4000, &"crystal"],
+	&"damage_5": [6000, &"crystal"],
+	&"sell_speed_5": [6000, &"crystal"],
+	&"multi_4": [1000, &"crystal"],
+	&"bomb_cooldown_2": [900, &"crystal"],
+	&"obsidian": [16000, &"crystal"],
+	&"sell_speed_3": [800, &"price_3"],
+	&"bomb_5": [1200, &"bomb_4"],
+	&"air_jump_4": [900, &"jump_3"],
+	&"crystal_price_2": [12500, &"crystal_price"],
+	&"multi_5": [1500, &"multi_4"],
+	&"bomb_cooldown_3": [1100, &"bomb_cooldown_2"],
 	&"bomb_radius_3": [1000, &"bomb_cooldown_2"],
 	&"bomb_damage_3": [1000, &"bomb_cooldown_2"],
-	&"bomb_cooldown_3": [1100, &"bomb_cooldown_2"],
-	&"air_jump_4": [900, &"jump_3"],
-	&"sell_speed_3": [800, &"price_3"],
-	&"multi_5": [1500, &"multi_4"],
-	&"bomb_5": [1200, &"bomb_4"],
+	&"bag_6": [16000, &"obsidian"],
+	&"bomb_damage_6": [20000, &"obsidian"],
+	&"damage_6": [24000, &"obsidian"],
+	&"click_boost_6": [16000, &"obsidian"],
+	&"obsidian_price": [10000, &"obsidian"],
+	&"sell_speed_6": [24000, &"obsidian"],
+	&"obsidian_price_2": [50000, &"obsidian_price"],
 }
 
 
@@ -157,7 +178,10 @@ func test_every_ore_has_its_own_price_upgrade() -> void:
 	var level: LevelConfig = load("res://resources/level_config.tres")
 	for block in level.blocks:
 		var skill := _skill(StringName("%s_price" % block.id))
-		assert_eq([skill.effect_name(), skill.amount], [StringName("price_%s" % block.id), 1.0])
+		var second := _skill(StringName("%s_price_2" % block.id))
+		for node: SkillData in [skill, second]:
+			assert_eq([node.effect_name(), node.amount], [StringName("price_%s" % block.id), 1.0])
+		assert_eq(second.parent, skill.id)
 
 
 func test_pickaxe_skills() -> void:
@@ -350,6 +374,35 @@ func test_the_three_nodes_of_each_boost_add_up() -> void:
 	assert_eq(is_equal_approx(seller.click_seconds(), 2.5), true, "click")
 	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 1})
 	assert_eq(wallet.money, 4)
+
+
+func test_the_later_nodes_keep_up_with_the_deeper_ores() -> void:
+	var pickaxe := Pickaxe.new()
+	pickaxe.config = load("res://resources/mining_config.tres")
+	add(pickaxe)
+	var inventory := Inventory.new()
+	inventory.config = load("res://resources/inventory_config.tres")
+	add(inventory)
+	var satchel_damage := SkillBonus.new()
+	for id: String in ["damage", "bag", "bomb_damage", "click_boost"]:
+		for n in ["", "_2", "_3", "_4", "_5", "_6"]:
+			_own([StringName(id + n)])
+			satchel_damage.take(_skill(StringName(id + n)), true)
+	assert_eq(is_equal_approx(pickaxe.damage(), 377.8), true, "damage")
+	assert_eq(inventory.capacity(), 95)
+	assert_eq(satchel_damage.of(&"bomb_damage"), 3130.0)
+	assert_eq(satchel_damage.of(&"click_boost"), 76.5)
+
+
+func test_the_last_selling_upgrades_halve_the_time() -> void:
+	var seller := AutoSeller.new()
+	seller.config = load("res://resources/sale_config.tres")
+	add(seller)
+	var crystal: BlockType = load("res://resources/blocks/crystal.tres")
+	var expected := [3125.0, 1562.5, 781.25]
+	for i in 3:
+		_own([StringName("sell_speed_%d" % (i + 4))])
+		assert_eq(seller.seconds_for(crystal), expected[i])
 
 
 func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:

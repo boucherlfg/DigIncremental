@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"obsidian_price_2"
+display_name = "Obsidian price II"
+amount = 1.0
+price = 50000
+parent = &"obsidian_price"
+effect = &"price_obsidian"

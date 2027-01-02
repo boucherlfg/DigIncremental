@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"click_boost_5"
+display_name = "Click to sell V"
+amount = 12.5
+price = 4000
+parent = &"crystal"
+effect = &"click_boost"
