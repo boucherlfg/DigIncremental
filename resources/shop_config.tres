@@ -13,6 +13,7 @@ margin = 8.0
 close_text = "X"
 money_format = "%d"
 skill_format = "%s\n%s"
+cost_format = "%d"
 owned_text = "OWNED"
 skill_size = Vector2(104, 34)
 tree_size = Vector2(2364, 934)

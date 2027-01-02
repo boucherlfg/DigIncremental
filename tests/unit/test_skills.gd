@@ -90,12 +90,12 @@ func test_the_tree_has_the_approved_links_and_prices() -> void:
 
 
 func test_the_milestones() -> void:
-	var milestones: Array[StringName] = []
+	var milestones: Array[String] = []
 	for skill in _catalog.skills:
 		if skill.milestone:
-			milestones.append(skill.id)
+			milestones.append(String(skill.id))
 	milestones.sort()
-	assert_eq(milestones, [&"auto_sell", &"bomb", &"crystal", &"gold", &"iron", &"stone"] as Array[StringName])
+	assert_eq(milestones, ["auto_sell", "bomb", "crystal", "gold", "iron", "stone"] as Array[String])
 
 
 func test_buying_takes_the_money_once() -> void:
