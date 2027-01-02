@@ -45,7 +45,9 @@ func test_each_ore_fills_half_the_ground_at_its_peak() -> void:
 		var rows := maxi(block.peak_depth / 10, 3)
 		var shares := _shares(block.peak_depth - rows / 2, rows)
 		assert_eq(shares[i] > 0.4 and shares[i] < 0.62, true, "%s: %s" % [block.id, shares])
-		assert_eq(shares[0] + shares[i] > 0.95, true, "the rest is dirt: %s" % [shares])
+		# Obsidian, the last block, reaches up into Crystal's depths.
+		var obsidian := shares[5] if i != 5 else 0.0
+		assert_eq(shares[0] + shares[i] + obsidian > 0.95, true, "the rest is dirt: %s" % [shares])
 
 
 func test_obsidian_is_rarer_than_crystal_and_found_at_the_end() -> void:
