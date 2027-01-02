@@ -10,3 +10,5 @@ gap = 4
 count_format = "x%d"
 icon_half = 12.0
 sale_fill = Color(1, 0.84, 0.35, 0.6)
+squash_scale = 0.7
+squash_seconds = 0.15

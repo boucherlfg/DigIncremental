@@ -1,7 +1,8 @@
 class_name CarriedList
 extends VBoxContainer
 ## One line for each kind of block carried: its picture and how many. A picture
-## fills up as one of those blocks is sold, and clicking it hurries the sale.
+## fills up as one of those blocks is sold, and clicking it hurries the sale, which
+## makes it shrink and spring back.
 
 @export var config: CarriedConfig
 
@@ -9,6 +10,8 @@ extends VBoxContainer
 var _kinds: Array[BlockType] = []
 ## How far along each kind's sale is.
 var _sale_fractions: Dictionary[BlockType, float] = {}
+## Seconds since each kind still springing back was clicked.
+var _squashed: Dictionary[BlockType, float] = {}
 
 
 func _ready() -> void:
@@ -16,6 +19,17 @@ func _ready() -> void:
 	add_theme_constant_override("separation", config.gap)
 	Events.inventory_changed.connect(_on_inventory_changed)
 	Events.sale_progressed.connect(_on_sale_progressed)
+	Events.sale_boost_requested.connect(_on_boost_requested)
+
+
+## Every frame, because sorting the lines puts their pictures back to full size.
+func _process(delta: float) -> void:
+	for block: BlockType in _squashed.keys():
+		_squashed[block] += delta
+	_show_squash()
+	for block: BlockType in _squashed.keys():
+		if _squashed[block] >= config.squash_seconds:
+			_squashed.erase(block)
 
 
 ## The count on every line, from top to bottom.
@@ -38,6 +52,7 @@ func _on_inventory_changed(carried: Dictionary, _used: int, _capacity: int) -> v
 	for block: BlockType in carried:
 		add_child(_make_row(block, carried[block]))
 	_show_sale()
+	_show_squash()
 
 
 ## The part of a line's picture that is filled, or an empty rectangle.
@@ -51,6 +66,25 @@ func sale_fill(line: int = 0) -> Rect2:
 func _on_sale_progressed(block: BlockType, fraction: float) -> void:
 	_sale_fractions[block] = fraction
 	_show_sale()
+
+
+## The size a line's picture is drawn at, as a part of its own.
+func squash_of(line: int) -> float:
+	return (get_child(line).get_child(0) as TextureRect).scale.x
+
+
+func _on_boost_requested(block: BlockType) -> void:
+	_squashed[block] = 0.0
+	_show_squash()
+
+
+## Lines are rebuilt as blocks come and go, so the squash is kept by kind.
+func _show_squash() -> void:
+	for i in mini(get_child_count(), _kinds.size()):
+		var icon := get_child(i).get_child(0) as TextureRect
+		var done := clampf(_squashed.get(_kinds[i], config.squash_seconds) / config.squash_seconds, 0.0, 1.0)
+		icon.pivot_offset = icon.texture.get_size() / 2
+		icon.scale = Vector2.ONE * lerpf(config.squash_scale, 1.0, done)
 
 
 ## Each picture fills from the bottom.

@@ -126,3 +126,22 @@ func test_every_line_takes_clicks_and_shows_its_own_fill() -> void:
 	assert_eq(icon.mouse_filter, Control.MOUSE_FILTER_STOP)
 	icon.gui_input.emit(click)
 	assert_eq(boosts, [stone] as Array[BlockType])
+
+
+func test_a_clicked_block_shrinks_and_springs_back() -> void:
+	var list := CarriedList.new()
+	list.config = _config
+	add(list)
+	list.set_process(false)
+	var stone: BlockType = load("res://resources/blocks/stone.tres")
+	Events.inventory_changed.emit({_dirt: 1, stone: 2}, 3, 5)
+	Events.sale_boost_requested.emit(stone)
+	assert_eq(is_equal_approx(list.squash_of(1), _config.squash_scale), true, "shrunk")
+	assert_eq(list.squash_of(0), 1.0, "only the one clicked")
+	list._process(_config.squash_seconds / 2.0)
+	assert_eq(list.squash_of(1) > _config.squash_scale and list.squash_of(1) < 1.0, true, "springing back")
+	# A rebuilt list keeps it going.
+	Events.inventory_changed.emit({_dirt: 1, stone: 1}, 2, 5)
+	assert_eq(list.squash_of(1) < 1.0, true)
+	list._process(_config.squash_seconds)
+	assert_eq(list.squash_of(1), 1.0)

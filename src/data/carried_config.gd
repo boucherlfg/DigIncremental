@@ -13,3 +13,7 @@ extends Resource
 @export var icon_half: float
 ## Laid over a block's picture, rising as it is sold.
 @export var sale_fill: Color
+## How small a clicked block's picture gets, as a part of its size.
+@export var squash_scale: float
+## How long it takes to spring back.
+@export var squash_seconds: float
