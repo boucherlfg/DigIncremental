@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"multi_3"
+display_name = "Blocks +1"
+per_level = 1.0
+costs = Array[int]([120])
+parent = &"stone"
+parent_level = 1
+effect = &"multi"

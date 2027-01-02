@@ -9,6 +9,6 @@ display_name = "Mine Gold"
 per_level = 1.0
 costs = Array[int]([750])
 parent = &"multi"
-parent_level = 3
+parent_level = 1
 requires = &"iron"
 milestone = true
