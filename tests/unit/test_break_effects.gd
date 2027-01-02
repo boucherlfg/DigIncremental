@@ -88,3 +88,31 @@ func test_the_target_is_the_first_carried_block() -> void:
 	await get_tree().process_frame
 	var icon: Control = main.get_node("Hud/Status/Carried").get_child(0).get_child(0)
 	assert_eq(icon.get_global_rect().has_point(flight.target()), true, "%s in %s" % [flight.target(), icon.get_global_rect()])
+
+
+func test_a_swing_that_leaves_a_tile_standing_chips_it() -> void:
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	var chipped: Array[Vector2] = []
+	listen(Events.tile_chipped, func(at: Vector2, block: BlockType) -> void:
+		assert_eq(block, _dirt)
+		chipped.append(at))
+	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0))) + Vector2(3, 2)
+	Events.hit_requested.emit(at, 2.0)
+	assert_eq(chipped, [at] as Array[Vector2], "from the spot struck")
+	Events.hit_requested.emit(at, 10.0)
+	assert_eq(chipped.size(), 1, "the breaking swing bursts instead")
+
+
+func test_chips_fly_up_from_the_spot_then_vanish() -> void:
+	var burst := _make_burst()
+	Events.tile_chipped.emit(Vector2(100, 100), _dirt)
+	assert_eq(burst.get_child_count(), _config.chip_count)
+	burst._process(0.05)
+	for chip: Sprite2D in burst.get_children():
+		assert_eq(chip.position.y < 100.0, true, "upward")
+		assert_eq(chip.texture, _dirt.debris_texture)
+		assert_eq(chip.scale, Vector2.ONE * _config.chip_scale)
+	burst._process(_config.chip_seconds)
+	assert_eq(burst.get_child_count(), 0)

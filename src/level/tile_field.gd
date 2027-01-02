@@ -150,8 +150,13 @@ func _is_closer(a: Vector2i, b: Vector2i, point: Vector2) -> bool:
 
 ## Distance from the point to the nearest edge of the tile, 0 inside it.
 func _gap(cell: Vector2i, point: Vector2) -> float:
+	return point.distance_to(_nearest_point(cell, point))
+
+
+## The point of the tile closest to this one.
+func _nearest_point(cell: Vector2i, point: Vector2) -> Vector2:
 	var corner := Vector2(cell * config.tile_size)
-	return point.distance_to(point.clamp(corner, corner + Vector2(tile_set.tile_size)))
+	return point.clamp(corner, corner + Vector2(tile_set.tile_size))
 
 
 func _on_skill_changed(skill: SkillData, owned: bool) -> void:
@@ -165,6 +170,8 @@ func _on_hit_requested(at: Vector2, damage: float) -> void:
 	var cells := cells_for(at)
 	for cell in cells:
 		_damage(cell, damage)
+		if has_tile(cell):
+			Events.tile_chipped.emit(to_global(_nearest_point(cell, to_local(at))), block_at(cell))
 	if not cells.is_empty():
 		Events.hit_landed.emit(at)
 	elif _is_locked_at(at):

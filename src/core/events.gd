@@ -78,6 +78,8 @@ signal bomb_throw_requested(at: Vector2)
 signal bomb_thrown(from: Vector2, direction: Vector2, radius: float, damage: float)
 ## A bomb went off here.
 signal bomb_exploded(at: Vector2, radius: float, damage: float)
+## A swing struck this block at this point, and it is still standing.
+signal tile_chipped(at: Vector2, block: BlockType)
 ## This many bombs are ready, out of this many.
 signal bombs_changed(ready: int, total: int)
 ## A broken tile's block, centred at this point, found room in the inventory.
