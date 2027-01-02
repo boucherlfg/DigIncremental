@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"click_boost"
-display_name = "Click +0.25s"
+display_name = "Click to sell +0.25s"
 per_level = 0.25
 costs = Array[int]([10, 26, 60])
 parent = &"damage"
