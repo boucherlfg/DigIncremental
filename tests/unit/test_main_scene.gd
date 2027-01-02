@@ -52,7 +52,7 @@ func test_clicking_the_tile_underfoot_mines_it() -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	event.position = get_viewport().get_canvas_transform() * tiles.to_global(tiles.map_to_local(cell))
-	for i in 5:
+	for i in 10:
 		assert_eq(tiles.has_tile(cell), true, "before hit %d" % (i + 1))
 		event.pressed = true
 		get_viewport().push_input(event, true)

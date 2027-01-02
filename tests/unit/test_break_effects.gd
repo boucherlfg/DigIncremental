@@ -27,9 +27,9 @@ func test_a_broken_tile_is_announced_at_its_centre() -> void:
 	listen(Events.tile_broken, func(at: Vector2, _block: BlockType) -> void: broken.append(at))
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	for i in 4:
-		Events.hit_requested.emit(at + Vector2(3, 2), 1.0)
+		Events.hit_requested.emit(at + Vector2(3, 2), 2.0)
 	assert_eq(broken.size(), 0, "only damaged")
-	Events.hit_requested.emit(at + Vector2(3, 2), 1.0)
+	Events.hit_requested.emit(at + Vector2(3, 2), 2.0)
 	assert_eq(broken, [at] as Array[Vector2])
 
 
@@ -41,10 +41,10 @@ func test_a_block_with_no_room_left_for_it_does_not_fly() -> void:
 	listen(Events.block_collected, func(at: Vector2, _block: BlockType) -> void: collected.append(at))
 	Events.inventory_changed.emit({}, 4, 5)
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
-	Events.hit_requested.emit(at, 5.0)
+	Events.hit_requested.emit(at, 10.0)
 	assert_eq(collected, [at] as Array[Vector2])
 	Events.inventory_changed.emit({}, 5, 5)
-	Events.bomb_exploded.emit(at + Vector2(12, 0), 1.0, 5.0)
+	Events.bomb_exploded.emit(at + Vector2(12, 0), 1.0, 10.0)
 	assert_eq(tiles.has_tile(Vector2i(4, 0)), false)
 	assert_eq(collected.size(), 1)
 
