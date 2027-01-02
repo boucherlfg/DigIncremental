@@ -81,6 +81,8 @@ func _make_row(block: BlockType, count: int) -> HBoxContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon := TextureRect.new()
 	icon.gui_input.connect(_on_icon_input.bind(block))
+	# Takes the click from the ground behind it; elsewhere clicks mine as usual.
+	icon.mouse_filter = Control.MOUSE_FILTER_STOP
 	icon.texture = block.icon
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	# Keeps it exactly the size of its picture, so that the fill lines up.
