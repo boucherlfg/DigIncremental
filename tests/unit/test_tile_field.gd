@@ -108,10 +108,10 @@ func test_a_damaged_tile_recovers_one_hit_every_five_seconds() -> void:
 	var cell := Vector2i(3, 0)
 	var at := tiles.to_global(tiles.map_to_local(cell))
 	var damage: Array[int] = []
-	# In whole hits: dirt takes five.
-	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 5)))
-	Events.hit_requested.emit(at, 2.0)
-	Events.hit_requested.emit(at, 2.0)
+	# In whole hits: dirt takes ten.
+	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 10)))
+	Events.hit_requested.emit(at, 1.0)
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.9)
 	assert_eq(damage, [1, 2] as Array[int], "not yet")
 	tiles._physics_process(0.2)
@@ -125,10 +125,10 @@ func test_a_new_hit_restarts_the_healing_timer() -> void:
 	var tiles := _make_tiles()
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
 	var damage: Array[int] = []
-	# In whole hits: dirt takes five.
-	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 5)))
-	Events.hit_requested.emit(at, 2.0)
+	# In whole hits: dirt takes ten.
+	listen(Events.tile_damaged, func(_cell: Vector2i, part: float) -> void: damage.append(roundi(part * 10)))
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.0)
-	Events.hit_requested.emit(at, 2.0)
+	Events.hit_requested.emit(at, 1.0)
 	tiles._physics_process(4.0)
 	assert_eq(damage, [1, 2] as Array[int])
