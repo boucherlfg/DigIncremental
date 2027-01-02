@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"bag_2"
-display_name = "Bag +5"
-per_level = 5.0
-costs = Array[int]([20, 52, 120])
+display_name = "Bag II"
+amount = 10.0
+price = 40
 parent = &"stone"
-parent_level = 1
 effect = &"bag"

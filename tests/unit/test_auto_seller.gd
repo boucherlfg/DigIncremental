@@ -15,7 +15,7 @@ func _start(automatic: bool = true) -> Array:
 	# Time is stepped by hand below.
 	seller.set_process(false)
 	if automatic:
-		Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), 1)
+		Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), true)
 	return [inventory, wallet, seller]
 
 
@@ -50,28 +50,27 @@ func test_time_with_an_empty_bag_does_not_count() -> void:
 func test_the_shipped_scene_sells_on_its_own() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	await physics_frames(2)
-	Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), 1)
+	Events.skill_changed.emit(load("res://resources/skills/auto_sell.tres"), true)
 	Events.block_mined.emit(_dirt)
 	await get_tree().create_timer(10.3).timeout
 	assert_eq((main.get_node("Inventory") as Inventory).used(), 0)
 	assert_eq((main.get_node("Wallet") as Wallet).money, 1)
 
 
-func test_each_level_of_the_upgrade_takes_a_second_off() -> void:
+func test_each_selling_upgrade_takes_two_seconds_off() -> void:
 	var parts := _start()
 	var inventory: Inventory = parts[0]
 	var seller: AutoSeller = parts[2]
-	var skill: SkillData = load("res://resources/skills/sell_speed.tres")
-	assert_eq(skill.parent, &"auto_sell")
-	Events.skill_changed.emit(skill, 2)
+	Events.skill_changed.emit(load("res://resources/skills/sell_speed.tres"), true)
 	assert_eq(seller.seconds_for(_dirt), 8.0)
 	for i in 3:
 		Events.block_mined.emit(_dirt)
 	seller._process(8.1)
 	assert_eq(inventory.used(), 2)
-	Events.skill_changed.emit(skill, 5)
-	assert_eq(seller.seconds_for(_dirt), 5.0, "half the time")
-	seller._process(10.1)
+	for id: String in ["sell_speed_2", "sell_speed_3"]:
+		Events.skill_changed.emit(load("res://resources/skills/%s.tres" % id), true)
+	assert_eq(seller.seconds_for(_dirt), 4.0)
+	seller._process(8.1)
 	assert_eq(inventory.used(), 0)
 
 
@@ -88,16 +87,14 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_ten_times() -> void:
 	assert_eq(inventory.used(), 1, "one click short, and none counted with an empty bag")
 	Events.sale_boost_requested.emit()
 	assert_eq(inventory.used(), 0)
-	var skill: SkillData = load("res://resources/skills/click_boost.tres")
-	assert_eq(skill.parent, &"damage", "bought before auto-selling")
-	Events.skill_changed.emit(skill, 2)
-	assert_eq(seller.click_seconds(), 1.5)
+	for id: String in ["click_boost", "click_boost_2"]:
+		Events.skill_changed.emit(load("res://resources/skills/%s.tres" % id), true)
+	assert_eq(seller.click_seconds(), 2.0)
 
 
-func test_auto_selling_is_a_one_time_milestone_after_the_click_upgrade() -> void:
+func test_auto_selling_is_a_milestone_after_the_click_upgrade() -> void:
 	var skill: SkillData = load("res://resources/skills/auto_sell.tres")
-	assert_eq([skill.parent, skill.parent_level, skill.costs, skill.milestone],
-		[&"click_boost", 1, [60] as Array[int], true])
+	assert_eq([skill.parent, skill.price, skill.milestone], [&"click_boost", 90, true])
 
 
 func test_higher_tiers_take_longer_to_sell() -> void:

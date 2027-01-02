@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"air_jump"
-display_name = "Extra jump"
-per_level = 1.0
-costs = Array[int]([20])
-parent = &"bag"
-parent_level = 1
+display_name = "Extra jump I"
+amount = 1.0
+price = 50
+parent = &"jump"
 effect = &"air_jump"

@@ -5,10 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"bomb_3"
-display_name = "Bomb +1"
+display_name = "Bomb +1 II"
+amount = 1.0
+price = 300
+parent = &"bomb_cooldown"
 effect = &"bombs"
-per_level = 1.0
-costs = Array[int]([52])
-parent = &"speed"
-parent_level = 1
-requires = &"bomb"

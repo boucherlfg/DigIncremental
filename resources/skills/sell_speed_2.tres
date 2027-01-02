@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"sell_speed_2"
-display_name = "Selling -1s"
-per_level = 1.0
-costs = Array[int]([160, 416, 960])
+display_name = "Selling II"
+amount = 2.0
+price = 100
 parent = &"price_2"
-parent_level = 1
 effect = &"sell_speed"

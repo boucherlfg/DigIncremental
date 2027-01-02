@@ -2,6 +2,62 @@ extends TestCase
 
 var _catalog: SkillCatalog = load("res://resources/skill_catalog.tres")
 
+## Price and parent of every skill.
+const APPROVED := {
+	&"damage": [5, &""],
+	&"damage_2": [15, &"damage"],
+	&"bag": [8, &"damage"],
+	&"speed": [10, &"damage"],
+	&"price": [12, &"damage"],
+	&"click_boost": [8, &"damage"],
+	&"stone": [50, &"damage_2"],
+	&"auto_sell": [90, &"click_boost"],
+	&"multi": [60, &"stone"],
+	&"reach": [30, &"stone"],
+	&"jump": [30, &"stone"],
+	&"bag_2": [40, &"stone"],
+	&"sell_speed": [35, &"stone"],
+	&"iron": [250, &"multi"],
+	&"air_jump": [50, &"jump"],
+	&"speed_2": [45, &"bag_2"],
+	&"click_boost_2": [40, &"sell_speed"],
+	&"damage_3": [90, &"iron"],
+	&"bomb": [350, &"iron"],
+	&"multi_2": [130, &"iron"],
+	&"reach_2": [110, &"iron"],
+	&"jump_2": [90, &"iron"],
+	&"price_2": [90, &"iron"],
+	&"gold": [1000, &"damage_3"],
+	&"bomb_radius": [150, &"bomb"],
+	&"bomb_damage": [150, &"bomb"],
+	&"bomb_2": [170, &"bomb"],
+	&"air_jump_2": [100, &"jump_2"],
+	&"sell_speed_2": [100, &"price_2"],
+	&"multi_3": [400, &"gold"],
+	&"bag_3": [300, &"gold"],
+	&"click_boost_3": [300, &"gold"],
+	&"air_jump_3": [350, &"gold"],
+	&"bomb_cooldown": [300, &"gold"],
+	&"crystal": [4000, &"multi_3"],
+	&"speed_3": [350, &"bag_3"],
+	&"bomb_3": [300, &"bomb_cooldown"],
+	&"bomb_radius_2": [320, &"bomb_3"],
+	&"bomb_damage_2": [320, &"bomb_3"],
+	&"multi_4": [1000, &"crystal"],
+	&"price_3": [900, &"crystal"],
+	&"reach_3": [700, &"crystal"],
+	&"jump_3": [700, &"crystal"],
+	&"bomb_4": [900, &"crystal"],
+	&"bomb_cooldown_2": [900, &"crystal"],
+	&"multi_5": [1500, &"multi_4"],
+	&"sell_speed_3": [800, &"price_3"],
+	&"air_jump_4": [900, &"jump_3"],
+	&"bomb_5": [1200, &"bomb_4"],
+	&"bomb_radius_3": [1000, &"bomb_cooldown_2"],
+	&"bomb_damage_3": [1000, &"bomb_cooldown_2"],
+	&"bomb_cooldown_3": [1100, &"bomb_cooldown_2"],
+}
+
 
 func _skill(id: StringName) -> SkillData:
 	for skill in _catalog.skills:
@@ -19,64 +75,51 @@ func _make_tree(money: int) -> SkillTree:
 	return tree
 
 
-func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
+func _own(ids: Array) -> void:
+	for id: StringName in ids:
+		Events.skill_changed.emit(_skill(id), true)
+
+
+func test_the_tree_has_the_approved_links_and_prices() -> void:
+	assert_eq(_catalog.skills.size(), APPROVED.size())
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		# Most are split in two nodes of three levels. Each extra jump, block and bomb is a node of its
-		# own, and a milestone is bought once.
-		var levels := 3
-		if skill.milestone or skill.effect in [&"air_jump", &"multi", &"bombs"]:
-			levels = 1
-		assert_eq(skill.costs.size(), levels, str(skill.id))
-		for i in levels - 1:
-			assert_eq(skill.costs[i] < skill.costs[i + 1], true, str(skill.id))
-		assert_eq(skill.parent in seen, true, str(skill.id))
+		assert_eq([skill.price, skill.parent], APPROVED.get(skill.id), str(skill.id))
+		assert_eq(skill.parent in seen, true, "%s after its parent" % skill.id)
 		seen.append(skill.id)
 
 
-## How many steps a skill lies from the root.
-func _depth(skill: SkillData) -> int:
-	return 0 if skill.parent == &"" else 1 + _depth(_skill(skill.parent))
-
-
-func test_prices_double_with_each_step_away_from_the_root() -> void:
-	# The extra jumps, blocks and bombs are single levels with prices of their own to start from.
-	var jumps := {&"air_jump": 5, &"air_jump_2": 13, &"air_jump_3": 30, &"air_jump_4": 75,
-		&"multi": 5, &"multi_2": 13, &"multi_3": 30, &"multi_4": 75, &"multi_5": 188,
-		&"bomb_2": 5, &"bomb_3": 13, &"bomb_4": 30, &"bomb_5": 75}
+func test_the_milestones() -> void:
+	var milestones: Array[StringName] = []
 	for skill in _catalog.skills:
 		if skill.milestone:
-			continue
-		var times := 1 << _depth(skill)
-		var base: Array = [jumps[skill.id]] if jumps.has(skill.id) else [5, 13, 30]
-		var expected := base.map(func(price: int) -> int: return price * times)
-		assert_eq(Array(skill.costs), expected, str(skill.id))
+			milestones.append(skill.id)
+	milestones.sort()
+	assert_eq(milestones, [&"auto_sell", &"bomb", &"crystal", &"gold", &"iron", &"stone"] as Array[StringName])
 
 
-func test_buying_takes_the_money_and_raises_the_level() -> void:
+func test_buying_takes_the_money_once() -> void:
 	var tree := _make_tree(40)
 	var wallet: Wallet = get_child(0)
 	Events.skill_purchase_requested.emit(&"damage")
 	Events.skill_purchase_requested.emit(&"damage")
+	assert_eq(tree.is_owned(&"damage"), true)
+	assert_eq(wallet.money, 35, "bought once")
+
+
+func test_a_skill_too_dear_is_not_bought() -> void:
+	var tree := _make_tree(4)
 	Events.skill_purchase_requested.emit(&"damage")
-	assert_eq(tree.level_of(&"damage"), 2, "the third costs too much")
-	assert_eq(wallet.money, 22)
+	assert_eq(tree.is_owned(&"damage"), false)
 
 
 func test_a_hidden_skill_cannot_be_bought() -> void:
 	var tree := _make_tree(1000)
 	Events.skill_purchase_requested.emit(&"bag")
-	assert_eq(tree.level_of(&"bag"), 0)
+	assert_eq(tree.is_owned(&"bag"), false)
 	Events.skill_purchase_requested.emit(&"damage")
 	Events.skill_purchase_requested.emit(&"bag")
-	assert_eq(tree.level_of(&"bag"), 1)
-
-
-func test_no_skill_goes_past_its_last_level() -> void:
-	var tree := _make_tree(10000)
-	for i in 7:
-		Events.skill_purchase_requested.emit(&"damage")
-	assert_eq(tree.level_of(&"damage"), 3)
+	assert_eq(tree.is_owned(&"bag"), true)
 
 
 func test_bag_and_price_skills() -> void:
@@ -84,22 +127,20 @@ func test_bag_and_price_skills() -> void:
 	inventory.config = load("res://resources/inventory_config.tres")
 	add(inventory)
 	var wallet: Wallet = add(Wallet.new())
-	Events.skill_changed.emit(_skill(&"bag"), 2)
-	Events.skill_changed.emit(_skill(&"price"), 3)
+	_own([&"bag", &"price"])
 	assert_eq(inventory.capacity(), 15)
 	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 2})
-	assert_eq(wallet.money, 8)
+	assert_eq(wallet.money, 6)
 
 
 func test_pickaxe_skills() -> void:
 	var pickaxe := Pickaxe.new()
 	pickaxe.config = load("res://resources/mining_config.tres")
 	add(pickaxe)
-	for id: StringName in [&"damage", &"speed", &"reach"]:
-		Events.skill_changed.emit(_skill(id), 5)
-	assert_eq(is_equal_approx(pickaxe.damage(), 5.0), true, "damage")
-	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.25), true, "cooldown")
-	assert_eq(pickaxe.reach(), 108.0)
+	_own([&"damage", &"speed", &"reach"])
+	assert_eq(is_equal_approx(pickaxe.damage(), 2.6), true, "damage")
+	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.7), true, "cooldown")
+	assert_eq(pickaxe.reach(), 72.0)
 
 
 func test_damage_and_blocks_on_the_tiles() -> void:
@@ -108,7 +149,7 @@ func test_damage_and_blocks_on_the_tiles() -> void:
 	add(tiles)
 	var centre := tiles.to_global(tiles.map_to_local(Vector2i(5, 2)))
 	assert_eq(tiles.cells_for(centre).size(), 1, "one tile without the skill")
-	Events.skill_changed.emit(_skill(&"multi"), 4)
+	_own([&"multi", &"multi_2", &"multi_3", &"multi_4"])
 	assert_eq(tiles.cells_for(centre).size(), 5)
 	Events.hit_requested.emit(centre, 5.0)
 	assert_eq(tiles.has_tile(Vector2i(5, 2)), false)
@@ -138,10 +179,10 @@ func test_jump_skills() -> void:
 	add(player)
 	await physics_frames(10)
 	var normal: float = await _peak(player)
-	Events.skill_changed.emit(_skill(&"jump"), 2)
+	_own([&"jump"])
 	var higher: float = await _peak(player)
 	assert_eq(higher - normal > 20.0, true, "%s then %s" % [normal, higher])
-	Events.skill_changed.emit(_skill(&"air_jump"), 1)
+	_own([&"air_jump"])
 	Events.jump_requested.emit()
 	await physics_frames(20)
 	Events.jump_requested.emit()
@@ -164,15 +205,16 @@ func test_the_menu_shows_skills_as_their_parents_are_bought() -> void:
 	Events.money_changed.emit(100)
 	view.button_for(&"damage").pressed.emit()
 	assert_eq(view.button_for(&"bag").visible, true)
-	assert_eq(view.button_for(&"multi").visible, false)
-	assert_eq(view.button_for(&"damage").text, "Damage +0.8\n1/3  \uE00013")
+	assert_eq(view.button_for(&"stone").visible, false)
+	assert_eq(view.button_for(&"damage").text, "Damage I\nOWNED")
+	assert_eq(view.button_for(&"bag").text, "Bag I\n\uE0008")
 
 
 func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	var view := SkillTreeView.new()
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
-	Events.skill_changed.emit(_skill(&"damage"), 0)
+	Events.skill_changed.emit(_skill(&"damage"), false)
 	var button := view.button_for(&"damage")
 	Events.money_changed.emit(4)
 	assert_eq(button.disabled, true, "too poor")
@@ -181,8 +223,8 @@ func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	assert_eq(button.disabled, false, "affordable")
 	assert_eq(button.modulate, Color.WHITE)
 	Events.money_changed.emit(10000)
-	Events.skill_changed.emit(_skill(&"damage"), 5)
-	assert_eq(button.disabled, true, "maxed")
+	Events.skill_changed.emit(_skill(&"damage"), true)
+	assert_eq(button.disabled, true, "owned")
 
 
 func test_branches_spread_from_the_middle_without_overlapping() -> void:
@@ -190,7 +232,7 @@ func test_branches_spread_from_the_middle_without_overlapping() -> void:
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
 	for skill in _catalog.skills:
-		Events.skill_changed.emit(skill, 5)
+		Events.skill_changed.emit(skill, true)
 	var area := Rect2(Vector2.ZERO, view.config.tree_size)
 	var places: Array[Rect2] = []
 	for skill in _catalog.skills:
@@ -203,6 +245,16 @@ func test_branches_spread_from_the_middle_without_overlapping() -> void:
 		places.append(place)
 
 
+func test_the_root_is_in_the_middle_where_the_view_opens() -> void:
+	var view := SkillTreeView.new()
+	view.config = load("res://resources/shop_config.tres")
+	add(view)
+	for skill in _catalog.skills:
+		Events.skill_changed.emit(skill, false)
+	var root := view.button_for(&"damage")
+	assert_eq(root.get_rect().get_center().is_equal_approx(view.config.tree_size / 2), true)
+
+
 func test_the_layout_fans_branches_out_from_the_root() -> void:
 	var parents := {&"root": &"", &"a": &"root", &"b": &"root", &"far": &"a"}
 	var placed := RadialLayout.offsets(parents, Vector2(10, 10), 0.0)
@@ -210,6 +262,17 @@ func test_the_layout_fans_branches_out_from_the_root() -> void:
 	assert_eq(placed[&"a"].is_equal_approx(Vector2(0, 10)), true, "a")
 	assert_eq(placed[&"b"].is_equal_approx(Vector2(0, -10)), true, "b")
 	assert_eq(placed[&"far"].is_equal_approx(Vector2(0, 20)), true, "farther along its branch")
+
+
+func test_evenness_gives_a_small_branch_more_room() -> void:
+	# One branch with four tips beside one with a single tip.
+	var parents := {&"root": &"", &"big": &"root", &"small": &"root",
+		&"a": &"big", &"b": &"big", &"c": &"big", &"d": &"big"}
+	var by_tips := RadialLayout.offsets(parents, Vector2(10, 10), 0.0)
+	var halved := RadialLayout.offsets(parents, Vector2(10, 10), 0.0, 0.5)
+	# The small branch lies in the middle of its slice: a fifth of the circle, then a third.
+	assert_eq(is_equal_approx(by_tips[&"small"].angle(), -TAU / 10.0), true, str(by_tips[&"small"]))
+	assert_eq(is_equal_approx(halved[&"small"].angle(), -TAU / 6.0), true, str(halved[&"small"]))
 
 
 func test_skill_nodes_are_opaque() -> void:
@@ -228,36 +291,18 @@ func test_each_swing_takes_the_closest_blocks_however_many_are_allowed() -> void
 	# Just inside the right edge of (5, 2), so that (6, 2) is the next closest.
 	var at := tiles.to_global(Vector2(71.0, 30.0))
 	assert_eq(tiles.cells_for(at), [Vector2i(5, 2)] as Array[Vector2i])
-	Events.skill_changed.emit(_skill(&"multi"), 1)
+	_own([&"multi"])
 	assert_eq(tiles.cells_for(at), [Vector2i(5, 2), Vector2i(6, 2)] as Array[Vector2i])
-	Events.skill_changed.emit(_skill(&"multi"), 30)
-	assert_eq(tiles.cells_for(at).size(), 31)
+	_own([&"multi_2", &"multi_3", &"multi_4", &"multi_5"])
+	assert_eq(tiles.cells_for(at).size(), 6)
 	# With the tile under the point gone, the next closest takes its place.
-	Events.skill_changed.emit(_skill(&"multi"), 0)
+	for id: StringName in [&"multi", &"multi_2", &"multi_3", &"multi_4", &"multi_5"]:
+		Events.skill_changed.emit(_skill(id), false)
 	tiles.erase_cell(Vector2i(5, 2))
 	assert_eq(tiles.cells_for(at), [Vector2i(6, 2)] as Array[Vector2i])
 
 
-func test_each_of_the_five_blocks_nodes_is_bought_once() -> void:
-	var tree := _make_tree(1000000)
-	for id: StringName in [&"damage", &"damage", &"damage", &"stone", &"speed",
-			&"bag", &"bag", &"bag", &"iron", &"reach"]:
-		Events.skill_purchase_requested.emit(id)
-	var nodes: Array[StringName] = [&"multi", &"multi_2", &"multi_3", &"multi_4", &"multi_5"]
-	for i in 3:
-		for id in nodes:
-			Events.skill_purchase_requested.emit(id)
-	for id in nodes:
-		assert_eq(tree.level_of(id), 1, str(id))
-	var tiles := TileField.new()
-	tiles.config = load("res://resources/level_config.tres")
-	add(tiles)
-	for id in nodes:
-		Events.skill_changed.emit(_skill(id), 1)
-	assert_eq(tiles.cells_for(tiles.to_global(tiles.map_to_local(Vector2i(20, 3)))).size(), 6)
-
-
-func test_both_halves_of_a_skill_add_up() -> void:
+func test_the_three_nodes_of_each_boost_add_up() -> void:
 	var pickaxe := Pickaxe.new()
 	pickaxe.config = load("res://resources/mining_config.tres")
 	add(pickaxe)
@@ -268,10 +313,8 @@ func test_both_halves_of_a_skill_add_up() -> void:
 	var seller := AutoSeller.new()
 	seller.config = load("res://resources/sale_config.tres")
 	add(seller)
-	for id: StringName in [&"damage", &"speed", &"reach", &"bag", &"price",
-			&"sell_speed", &"click_boost"]:
-		Events.skill_changed.emit(_skill(id), 3)
-		Events.skill_changed.emit(_skill(StringName(id + "_2")), 3)
+	for id: String in ["damage", "speed", "reach", "bag", "price", "sell_speed", "click_boost"]:
+		_own([StringName(id), StringName(id + "_2"), StringName(id + "_3")])
 	assert_eq(is_equal_approx(pickaxe.damage(), 5.8), true, "damage")
 	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.1), true, "cooldown")
 	assert_eq(pickaxe.reach(), 120.0)
@@ -295,7 +338,7 @@ func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:
 	var refused: Array[int] = []
 	listen(Events.cells_refused, func(cells: Array[Vector2i]) -> void: refused.append(cells.size()))
 	var at := tiles.to_global(tiles.map_to_local(Vector2i(5, 2)))
-	Events.skill_changed.emit(_skill(&"multi"), 9)
+	_own([&"multi", &"multi_2", &"multi_3", &"multi_4", &"multi_5"])
 	for i in 3:
 		Events.block_mined.emit(dirt)
 	Events.target_requested.emit(at)

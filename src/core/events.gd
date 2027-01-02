@@ -42,10 +42,10 @@ signal tile_broken(at: Vector2, block: BlockType)
 signal shop_open_requested
 ## The character is too far from the seller to trade.
 signal shop_close_requested
-## The player wants to buy the next level of a skill.
+## The player wants to buy a skill.
 signal skill_purchase_requested(id: StringName)
-## A skill now has this many levels.
-signal skill_changed(skill: SkillData, level: int)
+## Whether a skill has been bought.
+signal skill_changed(skill: SkillData, owned: bool)
 ## Someone wants to spend money.
 signal payment_requested(order_id: StringName, cost: int)
 ## The money for an order was taken.

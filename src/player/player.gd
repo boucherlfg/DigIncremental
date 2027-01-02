@@ -84,8 +84,8 @@ func _jump_velocity() -> float:
 	return sqrt(config.jump_velocity * config.jump_velocity + 2.0 * config.gravity * _bonus.of(&"jump"))
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 	_air_jumps = roundi(_bonus.of(&"air_jump"))
 
 

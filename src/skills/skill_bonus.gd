@@ -6,11 +6,11 @@ extends RefCounted
 var _parts: Dictionary[StringName, Dictionary] = {}
 
 
-func take(skill: SkillData, level: int) -> void:
+func take(skill: SkillData, owned: bool) -> void:
 	var effect := skill.effect_name()
 	if not _parts.has(effect):
 		_parts[effect] = {}
-	_parts[effect][skill.id] = skill.per_level * level
+	_parts[effect][skill.id] = skill.amount if owned else 0.0
 
 
 func of(effect: StringName) -> float:

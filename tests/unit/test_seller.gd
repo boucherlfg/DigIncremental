@@ -146,7 +146,7 @@ func test_the_character_appears_next_to_him_within_reach() -> void:
 
 func test_the_second_range_upgrade_also_lets_him_be_reached_from_farther() -> void:
 	await _start(40)
-	Events.skill_changed.emit(load("res://resources/skills/reach_2.tres"), 3)
+	Events.skill_changed.emit(load("res://resources/skills/reach_2.tres"), true)
 	_player.set_physics_process(false)
 	Events.mine_requested.emit(_seller.global_position)
 	_player.position = _seller.global_position - Vector2(75, 0)

@@ -20,5 +20,5 @@ func test_money_and_prices_use_that_font() -> void:
 	var view := SkillTreeView.new()
 	view.config = _config
 	add(view)
-	Events.skill_changed.emit(_catalog.skills[0], 0)
+	Events.skill_changed.emit(_catalog.skills[0], false)
 	assert_eq(view.button_for(_catalog.skills[0].id).get_theme_font("font"), _config.coin_font)

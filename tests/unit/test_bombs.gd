@@ -32,8 +32,8 @@ func test_bombs_are_thrown_the_way_asked_and_come_back_one_at_a_time() -> void:
 	Events.player_moved.emit(Vector2(100, 100), true)
 	Events.bomb_throw_requested.emit(Vector2(100, 50))
 	assert_eq(thrown.size(), 0, "none bought")
-	Events.skill_changed.emit(_skill("bomb"), 1)
-	Events.skill_changed.emit(_skill("bomb_2"), 1)
+	Events.skill_changed.emit(_skill("bomb"), true)
+	Events.skill_changed.emit(_skill("bomb_2"), true)
 	assert_eq(satchel.ready_bombs(), 2)
 	Events.bomb_throw_requested.emit(Vector2(100, 50))
 	# With no point given, the way last pointed.
@@ -53,19 +53,16 @@ func test_upgrades_widen_strengthen_and_hasten_the_bombs() -> void:
 	var satchel := _make_satchel()
 	assert_eq([satchel.radius(), satchel.damage(), satchel.cooldown()], [24.0, 10.0, 10.0])
 	for id: String in ["bomb_radius", "bomb_damage", "bomb_cooldown"]:
-		Events.skill_changed.emit(_skill(id), 3)
-		Events.skill_changed.emit(_skill(id + "_2"), 3)
+		for node: String in [id, id + "_2", id + "_3"]:
+			Events.skill_changed.emit(_skill(node), true)
 	assert_eq([satchel.radius(), satchel.damage(), satchel.cooldown()], [60.0, 40.0, 4.0])
 
 
 func test_the_tree_sells_one_bomb_milestone_and_four_more() -> void:
 	var milestone := _skill("bomb")
-	assert_eq([milestone.parent, milestone.costs, milestone.milestone], [&"stone", [100] as Array[int], true])
-	for id: String in ["bomb_2", "bomb_3", "bomb_4", "bomb_5", "bomb_radius", "bomb_damage",
-			"bomb_cooldown"]:
-		var skill := _skill(id)
-		var after_bombs := skill.parent == &"bomb" or skill.requires == &"bomb"
-		assert_eq(after_bombs, true, id)
+	assert_eq([milestone.parent, milestone.price, milestone.milestone], [&"iron", 350, true])
+	for id: String in ["bomb_2", "bomb_3", "bomb_4", "bomb_5"]:
+		assert_eq(_skill(id).effect_name(), &"bombs", id)
 
 
 func test_a_thrown_bomb_lands_and_goes_off_after_its_fuse() -> void:

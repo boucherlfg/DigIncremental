@@ -67,8 +67,8 @@ func _on_throw_requested(at: Vector2) -> void:
 
 
 ## A bomb just bought is ready at once.
-func _on_skill_changed(skill: SkillData, level_bought: int) -> void:
-	_bonus.take(skill, level_bought)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 	var total := roundi(_bonus.of(&"bombs"))
 	if total != _total:
 		_ready_bombs = clampi(_ready_bombs + total - _total, 0, total)

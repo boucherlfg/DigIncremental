@@ -36,8 +36,8 @@ func cooldown() -> float:
 	return maxf(config.hit_cooldown - _bonus.of(&"speed"), 0.05)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 
 
 func _on_player_moved(position: Vector2, _on_floor: bool) -> void:

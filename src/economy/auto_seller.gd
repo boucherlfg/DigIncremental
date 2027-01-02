@@ -55,10 +55,10 @@ func _on_inventory_changed(counts: Dictionary, used: int, _capacity: int) -> voi
 		Events.sale_progressed.emit(0.0)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 	if skill.id == &"auto_sell":
-		_automatic = level > 0
+		_automatic = owned
 
 
 ## A click counts as that much time gone by.

@@ -102,7 +102,7 @@ func test_pinching_zooms() -> void:
 
 func test_a_drag_does_not_buy_the_skill_under_it() -> void:
 	var menu := _make_menu()
-	Events.skill_changed.emit(load("res://resources/skills/damage.tres"), 0)
+	Events.skill_changed.emit(load("res://resources/skills/damage.tres"), false)
 	var requests: Array[StringName] = []
 	listen(Events.skill_purchase_requested, func(id: StringName) -> void: requests.append(id))
 	var button := menu.tree.button_for(&"damage")

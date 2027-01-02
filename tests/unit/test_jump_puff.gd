@@ -23,7 +23,7 @@ func test_only_a_jump_made_in_the_air_puffs() -> void:
 	var feet: Array[Vector2] = []
 	listen(Events.air_jumped, func(at: Vector2) -> void: feet.append(at))
 	await physics_frames(10)
-	Events.skill_changed.emit(load("res://resources/skills/air_jump.tres"), 1)
+	Events.skill_changed.emit(load("res://resources/skills/air_jump.tres"), true)
 	await physics_frames(2)
 	Events.jump_requested.emit()
 	await physics_frames(10)

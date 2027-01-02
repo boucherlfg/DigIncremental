@@ -25,7 +25,7 @@ func test_the_player_reports_the_jumps_left() -> void:
 	var pips: JumpPips = main.get_node("Hud/JumpPips")
 	await physics_frames(10)
 	assert_eq(_lit(pips), [true] as Array[bool], "the one jump from the ground")
-	Events.skill_changed.emit(load("res://resources/skills/air_jump.tres"), 1)
+	Events.skill_changed.emit(load("res://resources/skills/air_jump.tres"), true)
 	await physics_frames(2)
 	assert_eq(_lit(pips), [true, true] as Array[bool], "with an extra jump")
 	Events.jump_requested.emit()
@@ -65,23 +65,11 @@ func test_there_are_five_jumps_at_most() -> void:
 	var tree: SkillTree = main.get_node("SkillTree")
 	(main.get_node("Wallet") as Wallet).money = 100000
 	await physics_frames(5)
-	# The four extra jumps lie behind Bag, Cooldown, Mine Stone and Mine Iron.
-	for id: StringName in [&"damage", &"damage", &"damage", &"stone", &"speed", &"speed",
-			&"bag", &"bag", &"bag", &"iron"]:
+	# The four extra jumps lie up the four tiers, the last behind Mine Crystal.
+	for id: StringName in [&"damage", &"damage_2", &"stone", &"jump", &"air_jump", &"multi",
+			&"iron", &"jump_2", &"air_jump_2", &"damage_3", &"gold", &"air_jump_3",
+			&"multi_3", &"crystal", &"jump_3", &"air_jump_4"]:
 		Events.skill_purchase_requested.emit(id)
-	var nodes: Array[StringName] = [&"air_jump", &"air_jump_2", &"air_jump_3", &"air_jump_4"]
-	for i in 3:
-		for id in nodes:
-			Events.skill_purchase_requested.emit(id)
 	await physics_frames(5)
-	for id in nodes:
-		assert_eq(tree.level_of(id), 1, "bought once: %s" % id)
+	assert_eq(tree.is_owned(&"air_jump_4"), true)
 	assert_eq(_lit(main.get_node("Hud/JumpPips")).size(), 5)
-
-
-func test_each_extra_jump_node_has_its_own_place_and_price() -> void:
-	var found: Array = []
-	for file: String in ["air_jump", "air_jump_2", "air_jump_3", "air_jump_4"]:
-		var skill: SkillData = load("res://resources/skills/%s.tres" % file)
-		found.append([skill.parent, skill.cost_of(0)])
-	assert_eq(found, [[&"bag", 20], [&"speed", 52], [&"stone", 120], [&"iron", 600]])

@@ -154,10 +154,10 @@ func _gap(cell: Vector2i, point: Vector2) -> float:
 	return point.distance_to(point.clamp(corner, corner + Vector2(tile_set.tile_size)))
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if level > 0:
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	if owned:
 		_unlocked[skill.id] = true
-	_bonus.take(skill, level)
+	_bonus.take(skill, owned)
 	_extra_blocks = roundi(_bonus.of(&"multi"))
 
 

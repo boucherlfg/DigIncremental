@@ -1,10 +1,10 @@
 class_name SkillTree
 extends Node
-## Owns the level of each skill and sells the next one.
+## Owns which skills are bought and sells the others.
 
 @export var catalog: SkillCatalog
 
-var _levels: Dictionary[StringName, int] = {}
+var _owned: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -14,27 +14,25 @@ func _ready() -> void:
 	_publish_all.call_deferred()
 
 
-func level_of(id: StringName) -> int:
-	return _levels.get(id, 0)
+func is_owned(id: StringName) -> bool:
+	return _owned.has(id)
 
 
 func is_revealed(skill: SkillData) -> bool:
-	if skill.requires != &"" and level_of(skill.requires) == 0:
-		return false
-	return skill.parent == &"" or level_of(skill.parent) >= skill.parent_level
+	return skill.parent == &"" or is_owned(skill.parent)
 
 
 func _on_purchase_requested(id: StringName) -> void:
 	var skill := _find(id)
-	if skill != null and is_revealed(skill) and not skill.is_maxed(level_of(id)):
-		Events.payment_requested.emit(id, skill.cost_of(level_of(id)))
+	if skill != null and is_revealed(skill) and not is_owned(id):
+		Events.payment_requested.emit(id, skill.price)
 
 
 func _on_payment_accepted(order_id: StringName) -> void:
 	var skill := _find(order_id)
 	if skill != null:
-		_levels[order_id] = level_of(order_id) + 1
-		Events.skill_changed.emit(skill, level_of(order_id))
+		_owned[order_id] = true
+		Events.skill_changed.emit(skill, true)
 
 
 func _find(id: StringName) -> SkillData:
@@ -46,4 +44,4 @@ func _find(id: StringName) -> SkillData:
 
 func _publish_all() -> void:
 	for skill in catalog.skills:
-		Events.skill_changed.emit(skill, level_of(skill.id))
+		Events.skill_changed.emit(skill, is_owned(skill.id))

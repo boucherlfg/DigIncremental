@@ -7,7 +7,7 @@ extends Control
 var _buttons: Dictionary[StringName, Button] = {}
 var _links: Dictionary[StringName, Line2D] = {}
 var _skills: Dictionary[StringName, SkillData] = {}
-var _levels: Dictionary[StringName, int] = {}
+var _owned: Dictionary[StringName, bool] = {}
 var _money: int = 0
 var _dragged: bool = false
 
@@ -24,9 +24,9 @@ func button_for(id: StringName) -> Button:
 	return _buttons.get(id)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
 	_skills[skill.id] = skill
-	_levels[skill.id] = level
+	_owned[skill.id] = owned
 	if not _buttons.has(skill.id):
 		_add_skill(skill)
 		_arrange()
@@ -67,18 +67,17 @@ func _add_skill(skill: SkillData) -> void:
 		move_child(link, 0)
 
 
-## Places every known skill, with the whole tree centred in its area.
+## Places every known skill, with the root in the middle of the area, where the
+## view opens.
 func _arrange() -> void:
 	var parents := {}
 	for id: StringName in _skills:
 		parents[id] = _skills[id].parent
-	var offsets := RadialLayout.offsets(parents, config.tree_step, deg_to_rad(config.tree_start_angle))
+	var offsets := RadialLayout.offsets(parents, config.tree_step, deg_to_rad(config.tree_start_angle),
+			config.tree_evenness)
 	if offsets.is_empty():
 		return
-	var bounds := Rect2(offsets.values()[0], Vector2.ZERO)
-	for offset: Vector2 in offsets.values():
-		bounds = bounds.expand(offset)
-	var shift := config.tree_size / 2 - bounds.get_center()
+	var shift := config.tree_size / 2
 	for id: StringName in offsets:
 		_buttons[id].position = offsets[id] + shift - _buttons[id].size / 2
 		if _links.has(id):
@@ -96,15 +95,13 @@ func _node_box(skill: SkillData) -> StyleBoxTexture:
 func _refresh() -> void:
 	for id: StringName in _buttons:
 		var skill := _skills[id]
-		var level := _levels[id]
-		var shown: bool = skill.parent == &"" or _levels.get(skill.parent, 0) >= skill.parent_level
-		shown = shown and (skill.requires == &"" or _levels.get(skill.requires, 0) > 0)
+		var owned := _owned[id]
+		var shown: bool = skill.parent == &"" or _owned.get(skill.parent, false)
 		_buttons[id].visible = shown
 		if _links.has(id):
 			_links[id].visible = shown
-		var maxed := skill.is_maxed(level)
-		var price := config.maxed_text if maxed else config.cost_format % skill.cost_of(level)
+		var price := config.owned_text if owned else config.cost_format % skill.price
 		var button := _buttons[id]
-		button.text = config.skill_format % [skill.display_name, level, skill.costs.size(), price]
-		button.disabled = maxed or _money < skill.cost_of(level)
+		button.text = config.skill_format % [skill.display_name, price]
+		button.disabled = owned or _money < skill.price
 		button.modulate = config.locked_tint if button.disabled else Color.WHITE

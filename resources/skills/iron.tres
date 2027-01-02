@@ -6,9 +6,7 @@
 script = ExtResource("1")
 id = &"iron"
 display_name = "Mine Iron"
-per_level = 1.0
-costs = Array[int]([150])
-parent = &"bag"
-parent_level = 3
-requires = &"stone"
+amount = 1.0
+price = 250
+parent = &"multi"
 milestone = true

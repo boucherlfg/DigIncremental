@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"speed_3"
+display_name = "Cooldown III"
+amount = 0.3
+price = 350
+parent = &"bag_3"
+effect = &"speed"

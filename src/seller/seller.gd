@@ -15,8 +15,8 @@ func _ready() -> void:
 	Events.skill_changed.connect(_on_skill_changed)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 
 
 ## Walking off ends the trade, so that nothing can be sold from afar.

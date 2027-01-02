@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"multi_4"
-display_name = "Blocks +1"
-per_level = 1.0
-costs = Array[int]([600])
-parent = &"iron"
-parent_level = 1
+display_name = "Blocks +1 IV"
+amount = 1.0
+price = 1000
+parent = &"crystal"
 effect = &"multi"

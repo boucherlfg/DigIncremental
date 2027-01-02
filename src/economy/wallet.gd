@@ -34,8 +34,8 @@ func _on_payment_requested(order_id: StringName, cost: int) -> void:
 	Events.payment_accepted.emit(order_id)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 
 
 func _publish() -> void:

@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"bomb_radius_2"
-display_name = "Blast radius +0.5"
+display_name = "Blast radius II"
+amount = 1.0
+price = 320
+parent = &"bomb_3"
 effect = &"bomb_radius"
-per_level = 0.5
-costs = Array[int]([80, 208, 480])
-parent = &"bomb_radius"
-parent_level = 1

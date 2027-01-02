@@ -49,8 +49,8 @@ func _on_sell_requested() -> void:
 	Events.blocks_sold.emit(sold)
 
 
-func _on_skill_changed(skill: SkillData, level: int) -> void:
-	_bonus.take(skill, level)
+func _on_skill_changed(skill: SkillData, owned: bool) -> void:
+	_bonus.take(skill, owned)
 	if skill.effect_name() == &"bag":
 		_publish()
 

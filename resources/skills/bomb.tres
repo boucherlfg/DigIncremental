@@ -6,9 +6,8 @@
 script = ExtResource("1")
 id = &"bomb"
 display_name = "Bombs"
+amount = 1.0
+price = 350
+parent = &"iron"
 effect = &"bombs"
-per_level = 1.0
-costs = Array[int]([100])
-parent = &"stone"
-parent_level = 1
 milestone = true

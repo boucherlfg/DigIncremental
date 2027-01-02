@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"auto_sell"
 display_name = "Auto-sell"
-per_level = 1.0
-costs = Array[int]([60])
+amount = 1.0
+price = 90
 parent = &"click_boost"
-parent_level = 1
 milestone = true

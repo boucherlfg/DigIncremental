@@ -6,9 +6,7 @@
 script = ExtResource("1")
 id = &"crystal"
 display_name = "Mine Crystal"
-per_level = 1.0
-costs = Array[int]([3000])
-parent = &"speed"
-parent_level = 3
-requires = &"gold"
+amount = 1.0
+price = 4000
+parent = &"multi_3"
 milestone = true

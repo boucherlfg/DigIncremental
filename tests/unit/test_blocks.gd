@@ -79,7 +79,7 @@ func test_the_ground_shows_and_breaks_by_its_block() -> void:
 	Events.hit_requested.emit(at, 5.0)
 	assert_eq(damaged.size(), 0, "locked: not damaged")
 	assert_eq(refused, [cell] as Array[Vector2i], "flashes instead")
-	Events.skill_changed.emit(_skill("iron"), 1)
+	Events.skill_changed.emit(_skill("iron"), true)
 	Events.hit_requested.emit(at, 12.0)
 	assert_eq(damaged, [0.2] as Array[float], "a fifth of 60")
 	Events.hit_requested.emit(at, 48.0)
@@ -95,13 +95,14 @@ func test_extra_blocks_skip_the_locked_ones() -> void:
 		for y in range(7, 20):
 			if cell == Vector2i.ZERO and ores.index_at(Vector2i(x, y)) == 0 and ores.index_at(Vector2i(x + 1, y)) == 1:
 				cell = Vector2i(x, y)
-	Events.skill_changed.emit(_skill("multi"), 8)
+	for id: String in ["multi", "multi_2", "multi_3", "multi_4", "multi_5"]:
+		Events.skill_changed.emit(_skill(id), true)
 	var at := tiles.to_global(tiles.map_to_local(cell))
 	var found := tiles.cells_for(at)
-	assert_eq(found.size(), 9)
+	assert_eq(found.size(), 6)
 	for target in found:
 		assert_eq(tiles.block_at(target), _block("dirt"))
-	Events.skill_changed.emit(_skill("stone"), 1)
+	Events.skill_changed.emit(_skill("stone"), true)
 	assert_eq(Vector2i(cell.x + 1, cell.y) in tiles.cells_for(at), true)
 
 
@@ -124,21 +125,21 @@ func test_each_block_throws_its_own_debris() -> void:
 	assert_eq((burst.get_child(0) as Sprite2D).texture, _block("gold").debris_texture)
 
 
-func test_the_unlocks_are_chained_across_the_tree() -> void:
+func test_the_unlocks_are_chained_up_the_tree() -> void:
 	var wallet: Wallet = add(Wallet.new())
 	wallet.money = 100000
 	var tree := SkillTree.new()
 	tree.catalog = load("res://resources/skill_catalog.tres")
 	add(tree)
-	for id: StringName in [&"damage", &"bag", &"bag", &"bag", &"iron"]:
+	for id: StringName in [&"damage", &"multi", &"iron"]:
 		Events.skill_purchase_requested.emit(id)
-	assert_eq(tree.level_of(&"iron"), 0, "stone comes first")
-	for id: StringName in [&"damage", &"damage", &"stone", &"iron", &"price", &"jump", &"reach"]:
+	assert_eq(tree.is_owned(&"iron"), false, "stone comes first")
+	for id: StringName in [&"damage_2", &"stone", &"multi", &"iron", &"damage_3", &"gold",
+			&"multi_3", &"crystal"]:
 		Events.skill_purchase_requested.emit(id)
-	for id: StringName in [&"stone", &"iron", &"price", &"jump", &"reach"]:
-		assert_eq(tree.level_of(id), 1, str(id))
-	var costs: Array[int] = []
+		assert_eq(tree.is_owned(id), true, str(id))
+	var prices: Array[int] = []
 	for id: String in ["stone", "iron", "gold", "crystal"]:
-		costs.append(_skill(id).cost_of(0))
+		prices.append(_skill(id).price)
 		assert_eq(_skill(id).milestone, true, id)
-	assert_eq(costs, [25, 150, 750, 3000] as Array[int])
+	assert_eq(prices, [50, 250, 1000, 4000] as Array[int])

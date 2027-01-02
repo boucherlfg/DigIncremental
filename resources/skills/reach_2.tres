@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"reach_2"
-display_name = "Range +1"
-per_level = 12.0
-costs = Array[int]([20, 52, 120])
-parent = &"multi"
-parent_level = 1
+display_name = "Range II"
+amount = 24.0
+price = 110
+parent = &"iron"
 effect = &"reach"
