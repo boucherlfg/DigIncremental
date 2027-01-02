@@ -97,7 +97,7 @@ func test_without_the_upgrade_blocks_sell_only_by_clicking_ten_times() -> void:
 func test_auto_selling_is_a_one_time_milestone_after_the_click_upgrade() -> void:
 	var skill: SkillData = load("res://resources/skills/auto_sell.tres")
 	assert_eq([skill.parent, skill.parent_level, skill.costs, skill.milestone],
-		[&"click_boost", 3, [25] as Array[int], true])
+		[&"click_boost", 1, [60] as Array[int], true])
 
 
 func test_higher_tiers_take_longer_to_sell() -> void:
