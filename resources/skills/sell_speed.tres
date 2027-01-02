@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"sell_speed"
 display_name = "Selling -1s"
 per_level = 1.0
-costs = Array[int]([20, 52, 120])
+costs = Array[int]([40, 104, 240])
 parent = &"auto_sell"
 parent_level = 1

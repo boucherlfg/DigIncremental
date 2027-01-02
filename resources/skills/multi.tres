@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"multi"
 display_name = "Blocks +1"
 per_level = 1.0
-costs = Array[int]([5, 13, 30])
+costs = Array[int]([10, 26, 60])
 parent = &"damage"
 parent_level = 2

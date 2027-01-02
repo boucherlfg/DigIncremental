@@ -72,4 +72,4 @@ func test_each_extra_jump_node_has_its_own_place_and_price() -> void:
 	for file: String in ["air_jump", "air_jump_2", "air_jump_3", "air_jump_4"]:
 		var skill: SkillData = load("res://resources/skills/%s.tres" % file)
 		found.append([skill.parent, skill.cost_of(0)])
-	assert_eq(found, [[&"bag", 10], [&"speed", 26], [&"stone", 60], [&"iron", 300]])
+	assert_eq(found, [[&"bag", 20], [&"speed", 52], [&"stone", 120], [&"iron", 600]])

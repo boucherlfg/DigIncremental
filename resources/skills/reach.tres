@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"reach"
 display_name = "Range +1"
 per_level = 12.0
-costs = Array[int]([20, 52, 120])
+costs = Array[int]([40, 104, 240])
 parent = &"iron"
 parent_level = 1

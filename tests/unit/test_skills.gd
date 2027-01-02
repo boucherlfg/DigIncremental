@@ -45,7 +45,7 @@ func test_prices_double_with_each_step_away_from_the_root() -> void:
 	for skill in _catalog.skills:
 		if skill.milestone:
 			continue
-		var times := 1 << maxi(_depth(skill) - 1, 0)
+		var times := 1 << _depth(skill)
 		var base: Array = [jumps[skill.id]] if jumps.has(skill.id) else [5, 13, 30]
 		var expected := base.map(func(price: int) -> int: return price * times)
 		assert_eq(Array(skill.costs), expected, str(skill.id))
