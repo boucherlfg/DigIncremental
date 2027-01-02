@@ -29,42 +29,42 @@ func _shares(from_row: int, rows: int) -> Array[float]:
 
 
 func test_the_five_blocks_get_deeper_tougher_and_dearer() -> void:
-	var expected := [["dirt", 0, 5.0, 1], ["stone", 7, 25.0, 3], ["iron", 20, 125.0, 8],
-		["gold", 60, 625.0, 20], ["crystal", 200, 3125.0, 60]]
+	var expected := [["dirt", 0, 5.0, 1], ["stone", 10, 25.0, 3], ["iron", 50, 125.0, 8],
+		["gold", 250, 625.0, 20], ["crystal", 1250, 3125.0, 60]]
 	assert_eq(_level.blocks.size(), 5)
 	for i in range(1, 5):
 		assert_eq(_level.blocks[i].hits, _level.blocks[i - 1].hits * 5, "five times the one before")
 	for i in expected.size():
 		var block := _level.blocks[i]
-		assert_eq([str(block.id), block.depth, block.hits, block.price], expected[i])
+		assert_eq([str(block.id), block.peak_depth, block.hits, block.price], expected[i])
 
 
-func test_no_block_lies_above_its_depth() -> void:
+func test_each_ore_fills_half_the_ground_at_its_peak() -> void:
+	for i in range(1, 5):
+		var block := _level.blocks[i]
+		var rows := maxi(block.peak_depth / 10, 3)
+		var shares := _shares(block.peak_depth - rows / 2, rows)
+		assert_eq(shares[i] > 0.4 and shares[i] < 0.62, true, "%s: %s" % [block.id, shares])
+		assert_eq(shares[0] + shares[i] > 0.95, true, "the rest is dirt: %s" % [shares])
+
+
+func test_each_ore_thins_out_on_both_sides_of_its_peak() -> void:
 	var ores := OreMap.new(_level)
-	var too_high := 0
-	for x in _level.columns:
-		for y in _level.rows:
-			if y < _level.blocks[ores.index_at(Vector2i(x, y))].depth:
-				too_high += 1
-	assert_eq(too_high, 0)
-
-
-func test_the_newest_ore_clumps_in_the_rock_before_it() -> void:
-	var shallow := _shares(7, 13)
-	assert_eq(shallow[0] > 0.7, true, "dirt is the rock: %s" % [shallow])
-	assert_eq(shallow[1] > 0.08 and shallow[1] < 0.3, true, "stone clumps: %s" % [shallow])
-	var deep := _shares(1500, 50)
-	assert_eq(deep[3] > 0.65, true, "gold is the rock: %s" % [deep])
-	assert_eq(deep[4] > 0.08 and deep[4] < 0.3, true, "crystal clumps: %s" % [deep])
-	for i in 3:
-		assert_eq(deep[i] > 0.0 and deep[i] < 0.08, true, "older ones here and there: %s" % [deep])
+	for i in range(1, 5):
+		var peak := _level.blocks[i].peak_depth
+		var width := peak * _level.ore_spread
+		assert_eq(ores.chance_at(i, peak), 1.0, "peak")
+		assert_eq(is_equal_approx(ores.chance_at(i, peak + width), ores.chance_at(i, peak - width)), true, "even")
+		assert_eq(ores.chance_at(i, peak + width) < ores.chance_at(i, peak + width / 2.0), true, "falling")
+		assert_eq(ores.chance_at(i, peak + width * 2.5), 0.0, "gone deeper")
+		assert_eq(ores.chance_at(i, peak - width * 2.5), 0.0, "none near the surface")
 
 
 func test_the_ground_shows_and_breaks_by_its_block() -> void:
 	var tiles := _make_tiles()
 	var ores := OreMap.new(_level)
 	# The first iron in the row, which nobody may mine yet.
-	var cell := Vector2i(-1, 30)
+	var cell := Vector2i(-1, 50)
 	for x in _level.columns:
 		if ores.index_at(Vector2i(x, cell.y)) == 2:
 			cell.x = x

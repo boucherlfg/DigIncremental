@@ -6,8 +6,11 @@ extends Resource
 @export var display_name: String
 @export var icon: Texture2D
 @export var price: int
-## First row of tiles, counted from the surface, where this block is found.
-@export var depth: int
+## The row, counted from the surface, where this ore is most common. Unused for
+## the first block, which is the ground around the ores.
+@export var peak_depth: int
+## How likely a clump of it is at that row, from 0 to 1.
+@export var abundance: float
 ## Damage it takes to break.
 @export var hits: float
 ## How long it takes to sell one, before upgrades.
