@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3]
+[gd_scene load_steps=68 format=3]
 
 [ext_resource type="Script" path="res://src/level/level.gd" id="1"]
 [ext_resource type="Script" path="res://src/input/player_input.gd" id="2"]
@@ -55,6 +55,13 @@
 [ext_resource type="Resource" path="res://resources/sale_hint_config.tres" id="66"]
 [ext_resource type="Script" path="res://src/effects/sale_burst.gd" id="67"]
 [ext_resource type="Resource" path="res://resources/sale_burst_config.tres" id="68"]
+[ext_resource type="Script" path="res://src/bombs/bomb_satchel.gd" id="70"]
+[ext_resource type="Script" path="res://src/bombs/bomb_thrower.gd" id="71"]
+[ext_resource type="Script" path="res://src/effects/blast_flash.gd" id="72"]
+[ext_resource type="Script" path="res://src/input/bomb_input.gd" id="73"]
+[ext_resource type="Script" path="res://src/touch/bomb_button.gd" id="74"]
+[ext_resource type="Script" path="res://src/ui/bomb_counter.gd" id="75"]
+[ext_resource type="Resource" path="res://resources/bomb_config.tres" id="76"]
 
 [node name="Main" type="Node2D"]
 
@@ -118,6 +125,22 @@ config = ExtResource("64")
 script = ExtResource("40")
 config = ExtResource("42")
 
+[node name="BombSatchel" type="Node" parent="."]
+script = ExtResource("70")
+config = ExtResource("76")
+level = ExtResource("4")
+
+[node name="BombThrower" type="Node2D" parent="."]
+script = ExtResource("71")
+config = ExtResource("76")
+
+[node name="BlastFlash" type="Node2D" parent="."]
+script = ExtResource("72")
+config = ExtResource("76")
+
+[node name="BombInput" type="Node2D" parent="."]
+script = ExtResource("73")
+
 [node name="SkillTree" type="Node" parent="."]
 script = ExtResource("46")
 catalog = ExtResource("47")
@@ -165,6 +188,10 @@ config = ExtResource("9")
 script = ExtResource("8")
 config = ExtResource("9")
 
+[node name="BombButton" type="TouchScreenButton" parent="TouchControls"]
+script = ExtResource("74")
+config = ExtResource("76")
+
 [node name="FullscreenToggle" type="Node" parent="."]
 script = ExtResource("18")
 
@@ -185,6 +212,10 @@ config = ExtResource("37")
 [node name="JumpPips" type="HBoxContainer" parent="Hud"]
 script = ExtResource("54")
 config = ExtResource("55")
+
+[node name="BombCounter" type="HBoxContainer" parent="Hud"]
+script = ExtResource("75")
+config = ExtResource("76")
 
 [node name="SaleHint" type="HBoxContainer" parent="Hud"]
 script = ExtResource("65")

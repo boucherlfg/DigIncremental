@@ -33,6 +33,7 @@ func _ready() -> void:
 	Events.mine_refused.connect(_on_mine_refused)
 	Events.player_moved.connect(_on_player_moved)
 	Events.skill_changed.connect(_on_skill_changed)
+	Events.bomb_exploded.connect(_on_bomb_exploded)
 	Events.inventory_changed.connect(_on_inventory_changed)
 
 
@@ -197,6 +198,9 @@ func _damage(cell: Vector2i, damage: float) -> void:
 		erase_cell(cell)
 		_hits.erase(cell)
 		_heal_left.erase(cell)
+		# Read before the block is taken in, which uses the room up.
+		if _room != 0:
+			Events.block_collected.emit(to_global(map_to_local(cell)), block)
 		Events.block_mined.emit(block)
 		Events.tile_broken.emit(to_global(map_to_local(cell)), block)
 		Events.tile_damaged.emit(cell, 1.0)
@@ -204,6 +208,19 @@ func _damage(cell: Vector2i, damage: float) -> void:
 		_hits[cell] = hits
 		_heal_left[cell] = config.heal_seconds
 		Events.tile_damaged.emit(cell, hits / block.hits)
+
+
+## A blast harms every tile whose middle it reaches, but not what is still locked.
+## What breaks with no room left for it is lost.
+func _on_bomb_exploded(at: Vector2, radius: float, damage: float) -> void:
+	var centre := to_local(at)
+	var low := local_to_map(centre - Vector2.ONE * radius)
+	var high := local_to_map(centre + Vector2.ONE * radius)
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			var cell := Vector2i(x, y)
+			if can_mine(cell) and map_to_local(cell).distance_to(centre) <= radius:
+				_damage(cell, damage)
 
 
 func _heal(cell: Vector2i) -> void:

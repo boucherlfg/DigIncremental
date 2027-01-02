@@ -142,3 +142,13 @@ func test_the_character_appears_next_to_him_within_reach() -> void:
 	assert_eq(seller.global_position.x - player.position.x, 42.0)
 	Events.mine_requested.emit(seller.global_position)
 	assert_eq((main.get_node("Hud/ShopMenu") as ShopMenu).visible, true)
+
+
+func test_the_second_range_upgrade_also_lets_him_be_reached_from_farther() -> void:
+	await _start(40)
+	Events.skill_changed.emit(load("res://resources/skills/reach_2.tres"), 3)
+	_player.set_physics_process(false)
+	Events.mine_requested.emit(_seller.global_position)
+	_player.position = _seller.global_position - Vector2(75, 0)
+	Events.player_moved.emit(_player.position, true)
+	assert_eq(_menu.visible, true, "still within reach")

@@ -22,10 +22,10 @@ func _make_tree(money: int) -> SkillTree:
 func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 	var seen: Array[StringName] = [&""]
 	for skill in _catalog.skills:
-		# Most are split in two nodes of three levels. Each extra jump and extra block is a node of its
+		# Most are split in two nodes of three levels. Each extra jump, block and bomb is a node of its
 		# own, and a milestone is bought once.
 		var levels := 3
-		if skill.milestone or skill.effect in [&"air_jump", &"multi"]:
+		if skill.milestone or skill.effect in [&"air_jump", &"multi", &"bombs"]:
 			levels = 1
 		assert_eq(skill.costs.size(), levels, str(skill.id))
 		for i in levels - 1:
@@ -40,9 +40,10 @@ func _depth(skill: SkillData) -> int:
 
 
 func test_prices_double_with_each_step_away_from_the_root() -> void:
-	# The extra jumps and blocks are single levels with prices of their own to start from.
+	# The extra jumps, blocks and bombs are single levels with prices of their own to start from.
 	var jumps := {&"air_jump": 5, &"air_jump_2": 13, &"air_jump_3": 30, &"air_jump_4": 75,
-		&"multi": 5, &"multi_2": 13, &"multi_3": 30, &"multi_4": 75, &"multi_5": 188}
+		&"multi": 5, &"multi_2": 13, &"multi_3": 30, &"multi_4": 75, &"multi_5": 188,
+		&"bomb_2": 5, &"bomb_3": 13, &"bomb_4": 30, &"bomb_5": 75}
 	for skill in _catalog.skills:
 		if skill.milestone:
 			continue

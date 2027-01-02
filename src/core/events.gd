@@ -72,3 +72,13 @@ signal sale_progressed(fraction: float)
 signal air_jumped(feet: Vector2)
 ## The player clicked the block being sold, to hurry it along.
 signal sale_boost_requested
+## The player wants to throw a bomb at this point, or Vector2.INF for the way last aimed.
+signal bomb_throw_requested(at: Vector2)
+## A bomb leaves this point, to do this much harm within this many pixels.
+signal bomb_thrown(from: Vector2, direction: Vector2, radius: float, damage: float)
+## A bomb went off here.
+signal bomb_exploded(at: Vector2, radius: float, damage: float)
+## This many bombs are ready, out of this many.
+signal bombs_changed(ready: int, total: int)
+## A broken tile's block, centred at this point, found room in the inventory.
+signal block_collected(at: Vector2, block: BlockType)

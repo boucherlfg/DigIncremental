@@ -33,6 +33,22 @@ func test_a_broken_tile_is_announced_at_its_centre() -> void:
 	assert_eq(broken, [at] as Array[Vector2])
 
 
+func test_a_block_with_no_room_left_for_it_does_not_fly() -> void:
+	var tiles := TileField.new()
+	tiles.config = load("res://resources/level_config.tres")
+	add(tiles)
+	var collected: Array[Vector2] = []
+	listen(Events.block_collected, func(at: Vector2, _block: BlockType) -> void: collected.append(at))
+	Events.inventory_changed.emit({}, 4, 5)
+	var at := tiles.to_global(tiles.map_to_local(Vector2i(3, 0)))
+	Events.hit_requested.emit(at, 5.0)
+	assert_eq(collected, [at] as Array[Vector2])
+	Events.inventory_changed.emit({}, 5, 5)
+	Events.bomb_exploded.emit(at + Vector2(12, 0), 1.0, 5.0)
+	assert_eq(tiles.has_tile(Vector2i(4, 0)), false)
+	assert_eq(collected.size(), 1)
+
+
 func test_chunks_burst_from_the_tile_then_disappear() -> void:
 	var burst := _make_burst()
 	Events.tile_broken.emit(Vector2(100, 100), _dirt)
@@ -50,7 +66,7 @@ func test_chunks_burst_from_the_tile_then_disappear() -> void:
 func test_the_block_flies_to_the_carried_blocks_then_disappears() -> void:
 	var flight := _make_flight()
 	var start := Vector2(300, 200)
-	Events.tile_broken.emit(get_viewport().get_canvas_transform().affine_inverse() * start, _dirt)
+	Events.block_collected.emit(get_viewport().get_canvas_transform().affine_inverse() * start, _dirt)
 	var block: Sprite2D = flight.get_child(0)
 	assert_eq(block.texture, _dirt.icon)
 	assert_eq(block.position.is_equal_approx(start), true, "starts at the tile")

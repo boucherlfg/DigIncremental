@@ -5,7 +5,7 @@ extends Sprite2D
 @export var config: SellerConfig
 @export var mining: MiningConfig
 
-var _extra_reach: float = 0.0
+var _bonus := SkillBonus.new()
 
 
 func _ready() -> void:
@@ -16,14 +16,13 @@ func _ready() -> void:
 
 
 func _on_skill_changed(skill: SkillData, level: int) -> void:
-	if skill.id == &"reach":
-		_extra_reach = skill.per_level * level
+	_bonus.take(skill, level)
 
 
 ## Walking off ends the trade, so that nothing can be sold from afar.
 func _on_player_moved(at: Vector2, _on_floor: bool) -> void:
 	var area := get_global_transform() * get_rect()
-	if at.distance_to(at.clamp(area.position, area.end)) > mining.reach + _extra_reach:
+	if at.distance_to(at.clamp(area.position, area.end)) > mining.reach + _bonus.of(&"reach"):
 		Events.shop_close_requested.emit()
 
 

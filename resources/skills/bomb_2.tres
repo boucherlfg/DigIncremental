@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bomb_2"
+display_name = "Bomb +1"
+effect = &"bombs"
+per_level = 1.0
+costs = Array[int]([20])
+parent = &"bag"
+parent_level = 1
+requires = &"bomb"

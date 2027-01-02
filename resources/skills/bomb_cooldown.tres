@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bomb_cooldown"
+display_name = "Bomb cooldown -1s"
+effect = &"bomb_cooldown"
+per_level = 1.0
+costs = Array[int]([40, 104, 240])
+parent = &"bomb"
+parent_level = 1

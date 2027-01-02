@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bomb_radius"
+display_name = "Blast radius +0.5"
+effect = &"bomb_radius"
+per_level = 0.5
+costs = Array[int]([40, 104, 240])
+parent = &"bomb"
+parent_level = 1
