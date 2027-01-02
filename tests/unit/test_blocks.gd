@@ -21,18 +21,18 @@ func _make_tiles() -> TileField:
 ## How much of the ground each block makes up, over a band of rows.
 func _shares(from_row: int, rows: int) -> Array[float]:
 	var ores := OreMap.new(_level)
-	var counts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+	var counts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	for x in _level.columns:
 		for y in range(from_row, from_row + rows):
 			counts[ores.index_at(Vector2i(x, y))] += 1.0 / (_level.columns * rows)
 	return counts
 
 
-func test_the_five_blocks_get_deeper_tougher_and_dearer() -> void:
+func test_the_six_blocks_get_deeper_tougher_and_dearer() -> void:
 	var expected := [["dirt", 0, 5.0, 1], ["stone", 10, 25.0, 3], ["iron", 50, 125.0, 8],
-		["gold", 250, 625.0, 20], ["crystal", 1250, 3125.0, 60]]
-	assert_eq(_level.blocks.size(), 5)
-	for i in range(1, 5):
+		["gold", 250, 625.0, 20], ["crystal", 1250, 3125.0, 60], ["obsidian", 2000, 15625.0, 180]]
+	assert_eq(_level.blocks.size(), 6)
+	for i in range(1, 6):
 		assert_eq(_level.blocks[i].hits, _level.blocks[i - 1].hits * 5, "five times the one before")
 	for i in expected.size():
 		var block := _level.blocks[i]
@@ -48,12 +48,18 @@ func test_each_ore_fills_half_the_ground_at_its_peak() -> void:
 		assert_eq(shares[0] + shares[i] > 0.95, true, "the rest is dirt: %s" % [shares])
 
 
+func test_obsidian_is_rarer_than_crystal_and_found_at_the_end() -> void:
+	var shares := _shares(_level.rows - 100, 100)
+	assert_eq(shares[5] > 0.12 and shares[5] < 0.28, true, str(shares))
+	assert_eq(_shares(0, 300)[5], 0.0, "none near the top")
+
+
 func test_each_ore_thins_out_on_both_sides_of_its_peak() -> void:
 	var ores := OreMap.new(_level)
-	for i in range(1, 5):
+	for i in range(1, 6):
 		var peak := _level.blocks[i].peak_depth
 		var width := peak * _level.ore_spread
-		assert_eq(ores.chance_at(i, peak), 1.0, "peak")
+		assert_eq(ores.chance_at(i, peak), _level.blocks[i].abundance, "peak")
 		assert_eq(is_equal_approx(ores.chance_at(i, peak + width), ores.chance_at(i, peak - width)), true, "even")
 		assert_eq(ores.chance_at(i, peak + width) < ores.chance_at(i, peak + width / 2.0), true, "falling")
 		assert_eq(ores.chance_at(i, peak + width * 2.5), 0.0, "gone deeper")
@@ -137,11 +143,11 @@ func test_the_unlocks_are_chained_up_the_tree() -> void:
 		Events.skill_purchase_requested.emit(id)
 	assert_eq(tree.is_owned(&"iron"), false, "stone comes first")
 	for id: StringName in [&"damage_2", &"stone", &"multi", &"iron", &"damage_3", &"gold",
-			&"multi_3", &"crystal"]:
+			&"multi_3", &"crystal", &"obsidian"]:
 		Events.skill_purchase_requested.emit(id)
 		assert_eq(tree.is_owned(id), true, str(id))
 	var prices: Array[int] = []
-	for id: String in ["stone", "iron", "gold", "crystal"]:
+	for id: String in ["stone", "iron", "gold", "crystal", "obsidian"]:
 		prices.append(_skill(id).price)
 		assert_eq(_skill(id).milestone, true, id)
-	assert_eq(prices, [50, 250, 1000, 4000] as Array[int])
+	assert_eq(prices, [50, 250, 1000, 4000, 16000] as Array[int])

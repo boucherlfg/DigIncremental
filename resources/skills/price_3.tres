@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"price_3"
-display_name = "Price III"
-amount = 2.0
-price = 900
+display_name = "All prices III"
+amount = 1.0
+price = 3000
 parent = &"crystal"
 effect = &"price"

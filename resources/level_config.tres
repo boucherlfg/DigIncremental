@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelConfig" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="LevelConfig" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/data/level_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/cracks.png" id="3"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/blocks/iron.tres" id="12"]
 [ext_resource type="Resource" path="res://resources/blocks/gold.tres" id="13"]
 [ext_resource type="Resource" path="res://resources/blocks/crystal.tres" id="14"]
+[ext_resource type="Resource" path="res://resources/blocks/obsidian.tres" id="15"]
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +20,7 @@ tile_size = 12
 crack_texture = ExtResource("3")
 shade_texture = ExtResource("4")
 heal_seconds = 5.0
-blocks = Array[Resource("res://src/data/block_type.gd")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
+blocks = Array[Resource("res://src/data/block_type.gd")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
 ore_seed = 1
 clump_spacing = 5
 clump_radius = 2.1

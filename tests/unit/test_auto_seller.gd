@@ -102,10 +102,10 @@ func test_higher_tiers_take_longer_to_sell() -> void:
 	var inventory: Inventory = parts[0]
 	var seller: AutoSeller = parts[2]
 	var times: Array[float] = []
-	for id: String in ["dirt", "stone", "iron", "gold", "crystal"]:
+	for id: String in ["dirt", "stone", "iron", "gold", "crystal", "obsidian"]:
 		times.append(seller.seconds_for(load("res://resources/blocks/%s.tres" % id)))
-	assert_eq(times, [10.0, 50.0, 250.0, 1250.0, 6250.0] as Array[float])
-	for i in range(1, 5):
+	assert_eq(times, [10.0, 50.0, 250.0, 1250.0, 6250.0, 31250.0] as Array[float])
+	for i in range(1, 6):
 		assert_eq(times[i], times[i - 1] * 5.0, "five times the one before")
 	# Dirt goes first, and then the stone behind it needs five times as long.
 	Events.block_mined.emit(_dirt)

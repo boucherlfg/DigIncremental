@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/obsidian_icon.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/obsidian_tiles.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/obsidian_debris.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"obsidian"
+display_name = "Obsidian"
+icon = ExtResource("2")
+price = 180
+peak_depth = 2000
+abundance = 0.32
+hits = 15625.0
+sell_seconds = 31250.0
+tile_texture = ExtResource("3")
+debris_texture = ExtResource("4")
+unlock = &"obsidian"

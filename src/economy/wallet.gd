@@ -17,7 +17,9 @@ func _ready() -> void:
 
 func _on_blocks_sold(sold: Dictionary) -> void:
 	for block: BlockType in sold:
-		money += (block.price + roundi(_bonus.of(&"price"))) * sold[block]
+		# Each price upgrade, for this block or for all, adds the starting price once more.
+		var times := 1.0 + _bonus.of(&"price") + _bonus.of(StringName("price_%s" % block.id))
+		money += roundi(block.price * times) * sold[block]
 	_publish()
 
 
