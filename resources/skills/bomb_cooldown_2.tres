@@ -8,5 +8,5 @@ id = &"bomb_cooldown_2"
 display_name = "Bomb cooldown II"
 amount = 2.0
 price = 900
-parent = &"crystal"
+parent = &"bomb_damage_5"
 effect = &"bomb_cooldown"

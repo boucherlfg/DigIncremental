@@ -8,5 +8,5 @@ id = &"click_boost_6"
 display_name = "Click to sell VI"
 amount = 60.0
 price = 16000
-parent = &"obsidian"
+parent = &"obsidian_price"
 effect = &"click_boost"

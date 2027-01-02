@@ -66,9 +66,10 @@ func test_there_are_five_jumps_at_most() -> void:
 	(main.get_node("Wallet") as Wallet).money = 100000
 	await physics_frames(5)
 	# The four extra jumps lie up the four tiers, the last behind Mine Crystal.
-	for id: StringName in [&"damage", &"damage_2", &"stone", &"jump", &"air_jump", &"multi",
-			&"iron", &"jump_2", &"air_jump_2", &"damage_3", &"gold", &"air_jump_3",
-			&"multi_3", &"crystal", &"jump_3", &"air_jump_4"]:
+	for id: StringName in [&"damage", &"damage_2", &"stone", &"reach", &"jump", &"air_jump", &"multi",
+			&"iron", &"jump_2", &"air_jump_2", &"damage_3", &"gold", &"damage_4",
+			&"bomb_cooldown", &"bag_3", &"air_jump_3", &"multi_3", &"crystal", &"damage_5",
+			&"jump_3", &"air_jump_4"]:
 		Events.skill_purchase_requested.emit(id)
 	await physics_frames(5)
 	assert_eq(tree.is_owned(&"air_jump_4"), true)

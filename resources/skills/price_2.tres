@@ -8,5 +8,5 @@ id = &"price_2"
 display_name = "All prices II"
 amount = 1.0
 price = 400
-parent = &"iron"
+parent = &"sell_speed_3"
 effect = &"price"

@@ -8,6 +8,6 @@ id = &"bomb"
 display_name = "Bombs"
 amount = 1.0
 price = 350
-parent = &"iron"
+parent = &"jump_2"
 effect = &"bombs"
 milestone = true

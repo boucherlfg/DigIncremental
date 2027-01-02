@@ -4,6 +4,9 @@ extends Node
 
 @export var config: MiningConfig
 
+## Decides which swings are lucky.
+var rng := RandomNumberGenerator.new()
+
 var _player_position := Vector2.INF
 var _inventory_full: bool = false
 var _bonus := SkillBonus.new()
@@ -22,7 +25,12 @@ func reach() -> float:
 
 
 func damage() -> float:
-	return 1.0 + _bonus.of(&"damage")
+	return (1.0 + _bonus.of(&"damage")) * pow(2.0, _bonus.of(&"damage_doubling"))
+
+
+## The share of swings that are lucky, from 0 to 1.
+func luck() -> float:
+	return _bonus.of(&"luck")
 
 
 func _on_skill_changed(skill: SkillData, owned: bool) -> void:
@@ -43,7 +51,8 @@ func _on_mine_requested(at: Vector2) -> void:
 	elif _inventory_full and _in_reach(at):
 		Events.mine_refused.emit(at)
 	elif _in_reach(at):
-		Events.hit_requested.emit(at, damage())
+		var lucky := rng.randf() < luck()
+		Events.hit_requested.emit(at, damage() * (config.lucky_factor if lucky else 1.0))
 
 
 func _on_aim_changed(at: Vector2) -> void:

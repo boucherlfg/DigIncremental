@@ -8,5 +8,5 @@ id = &"stone_price"
 display_name = "Stone price"
 amount = 1.0
 price = 60
-parent = &"stone"
+parent = &"sell_speed"
 effect = &"price_stone"

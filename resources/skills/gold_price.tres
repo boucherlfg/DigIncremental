@@ -8,5 +8,5 @@ id = &"gold_price"
 display_name = "Gold price"
 amount = 1.0
 price = 800
-parent = &"gold"
+parent = &"click_boost_3"
 effect = &"price_gold"

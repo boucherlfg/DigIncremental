@@ -8,5 +8,5 @@ id = &"dirt_price"
 display_name = "Dirt price"
 amount = 1.0
 price = 12
-parent = &"damage"
+parent = &"click_boost"
 effect = &"price_dirt"

@@ -8,5 +8,5 @@ id = &"bomb_4"
 display_name = "Bomb +1 III"
 amount = 1.0
 price = 900
-parent = &"crystal"
+parent = &"multi_4"
 effect = &"bombs"

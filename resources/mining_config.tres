@@ -10,5 +10,6 @@ reach = 48.0
 hit_diameter = 6.0
 hit_texture = ExtResource("2")
 flash_seconds = 0.15
+lucky_factor = 5.0
 refused_seconds = 0.2
 refused_texture = ExtResource("5")

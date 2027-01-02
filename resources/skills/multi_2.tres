@@ -8,5 +8,5 @@ id = &"multi_2"
 display_name = "Blocks +1 II"
 amount = 1.0
 price = 130
-parent = &"iron"
+parent = &"reach_2"
 effect = &"multi"

@@ -1,8 +1,8 @@
 class_name AutoSeller
 extends Node
 ## Times the sale of carried blocks, each kind on its own: clicking a kind moves its
-## sale along, and once auto-selling is bought the clock moves the first one,
-## wherever the character is.
+## sale along, and once auto-selling is bought the clock moves the first one, or as
+## many of the first as there are sellers, wherever the character is.
 
 @export var config: SaleConfig
 
@@ -34,9 +34,20 @@ func click_seconds() -> float:
 	return config.click_seconds + _bonus.of(&"click_boost")
 
 
+## How many kinds the clock sells at once.
+func sellers() -> int:
+	return 1 + roundi(_bonus.of(&"sellers"))
+
+
+## How much faster than real time the clock sells.
+func auto_speed() -> float:
+	return pow(2.0, _bonus.of(&"auto_speed"))
+
+
 func _process(delta: float) -> void:
-	if _automatic and not _carried.is_empty():
-		_advance(_carried.keys()[0], delta)
+	if _automatic:
+		for block: BlockType in _carried.keys().slice(0, sellers()):
+			_advance(block, delta * auto_speed())
 
 
 func _advance(block: BlockType, seconds: float) -> void:

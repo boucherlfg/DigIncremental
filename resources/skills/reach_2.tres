@@ -8,5 +8,5 @@ id = &"reach_2"
 display_name = "Range II"
 amount = 24.0
 price = 110
-parent = &"iron"
+parent = &"jump_2"
 effect = &"reach"

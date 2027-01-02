@@ -8,5 +8,5 @@ id = &"iron_speed"
 display_name = "Fast iron"
 amount = 1.0
 price = 1000
-parent = &"iron"
+parent = &"price_2"
 effect = &"sell_halving_iron"

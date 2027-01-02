@@ -8,5 +8,5 @@ id = &"bag_5"
 display_name = "Bag V"
 amount = 20.0
 price = 4000
-parent = &"crystal"
+parent = &"bomb_4"
 effect = &"bag"

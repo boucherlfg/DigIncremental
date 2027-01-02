@@ -8,5 +8,5 @@ id = &"crystal_speed"
 display_name = "Fast crystal"
 amount = 1.0
 price = 25000
-parent = &"crystal"
+parent = &"sell_speed_5"
 effect = &"sell_halving_crystal"

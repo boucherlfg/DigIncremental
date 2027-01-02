@@ -8,5 +8,5 @@ id = &"reach_3"
 display_name = "Range III"
 amount = 24.0
 price = 700
-parent = &"crystal"
+parent = &"jump_3"
 effect = &"reach"

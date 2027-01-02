@@ -8,5 +8,5 @@ id = &"fast_sell_2"
 display_name = "Fast selling II"
 amount = 1.0
 price = 400
-parent = &"stone"
+parent = &"auto_speed"
 effect = &"sell_halving"

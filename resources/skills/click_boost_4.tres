@@ -8,5 +8,5 @@ id = &"click_boost_4"
 display_name = "Click to sell IV"
 amount = 2.5
 price = 1000
-parent = &"gold"
+parent = &"gold_price"
 effect = &"click_boost"

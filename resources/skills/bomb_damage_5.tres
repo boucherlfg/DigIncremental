@@ -8,5 +8,5 @@ id = &"bomb_damage_5"
 display_name = "Blast damage V"
 amount = 500.0
 price = 5000
-parent = &"crystal"
+parent = &"bag_5"
 effect = &"bomb_damage"

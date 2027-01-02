@@ -8,5 +8,5 @@ id = &"sell_speed_6"
 display_name = "Selling VI"
 amount = 1.0
 price = 24000
-parent = &"obsidian"
+parent = &"click_boost_6"
 effect = &"sell_halving"

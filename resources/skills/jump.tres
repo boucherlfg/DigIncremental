@@ -8,5 +8,5 @@ id = &"jump"
 display_name = "Jump height I"
 amount = 24.0
 price = 30
-parent = &"stone"
+parent = &"reach"
 effect = &"jump"

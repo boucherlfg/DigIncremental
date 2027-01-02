@@ -60,7 +60,7 @@ func test_upgrades_widen_strengthen_and_hasten_the_bombs() -> void:
 
 func test_the_tree_sells_one_bomb_milestone_and_four_more() -> void:
 	var milestone := _skill("bomb")
-	assert_eq([milestone.parent, milestone.price, milestone.milestone], [&"iron", 350, true])
+	assert_eq([milestone.parent, milestone.price, milestone.milestone], [&"jump_2", 350, true])
 	for id: String in ["bomb_2", "bomb_3", "bomb_4", "bomb_5"]:
 		assert_eq(_skill(id).effect_name(), &"bombs", id)
 
