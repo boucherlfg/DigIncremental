@@ -131,7 +131,7 @@ func test_clicking_any_kind_sells_that_kind() -> void:
 	Events.sale_boost_requested.emit(stone)
 	assert_eq(inventory.count_of(stone), 0)
 	assert_eq(inventory.count_of(_dirt), 1, "the first line is left alone")
-	assert_eq(wallet.money, 3)
+	assert_eq(wallet.money, 5)
 
 
 func test_each_kind_keeps_its_own_progress() -> void:

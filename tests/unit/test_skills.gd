@@ -164,11 +164,11 @@ func test_each_price_upgrade_adds_the_starting_price_once() -> void:
 	var iron: BlockType = load("res://resources/blocks/iron.tres")
 	_own([&"stone_price"])
 	Events.blocks_sold.emit({stone: 1, iron: 1})
-	assert_eq(wallet.money, 6 + 8, "stone only")
+	assert_eq(wallet.money, 10 + 25, "stone only")
 	_own([&"price", &"price_2", &"price_3"])
 	wallet.money = 0
 	Events.blocks_sold.emit({stone: 1, iron: 1})
-	assert_eq(wallet.money, 3 * 5 + 8 * 4)
+	assert_eq(wallet.money, 5 * 5 + 25 * 4)
 
 
 func test_every_ore_has_its_own_price_upgrade() -> void:

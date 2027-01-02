@@ -29,11 +29,12 @@ func _shares(from_row: int, rows: int) -> Array[float]:
 
 
 func test_the_six_blocks_get_deeper_tougher_and_dearer() -> void:
-	var expected := [["dirt", 0, 10.0, 1], ["stone", 10, 50.0, 3], ["iron", 50, 250.0, 8],
-		["gold", 250, 1250.0, 20], ["crystal", 1250, 6250.0, 60], ["obsidian", 2000, 31250.0, 180]]
+	var expected := [["dirt", 0, 10.0, 1], ["stone", 10, 50.0, 5], ["iron", 50, 250.0, 25],
+		["gold", 250, 1250.0, 125], ["crystal", 1250, 6250.0, 625], ["obsidian", 2000, 31250.0, 3125]]
 	assert_eq(_level.blocks.size(), 6)
 	for i in range(1, 6):
 		assert_eq(_level.blocks[i].hits, _level.blocks[i - 1].hits * 5, "five times the one before")
+		assert_eq(_level.blocks[i].price, _level.blocks[i - 1].price * 5, "worth five times the one before")
 	for i in expected.size():
 		var block := _level.blocks[i]
 		assert_eq([str(block.id), block.peak_depth, block.hits, block.price], expected[i])
