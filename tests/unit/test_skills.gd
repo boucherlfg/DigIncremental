@@ -34,6 +34,23 @@ func test_every_skill_has_rising_prices_and_follows_its_parent() -> void:
 		seen.append(skill.id)
 
 
+## How many steps a skill lies from the root.
+func _depth(skill: SkillData) -> int:
+	return 0 if skill.parent == &"" else 1 + _depth(_skill(skill.parent))
+
+
+func test_prices_double_with_each_step_away_from_the_root() -> void:
+	# The extra jumps are single levels with prices of their own to start from.
+	var jumps := {&"air_jump": 5, &"air_jump_2": 13, &"air_jump_3": 30, &"air_jump_4": 75}
+	for skill in _catalog.skills:
+		if skill.milestone:
+			continue
+		var times := 1 << maxi(_depth(skill) - 1, 0)
+		var base: Array = [jumps[skill.id]] if jumps.has(skill.id) else [5, 13, 30]
+		var expected := base.map(func(price: int) -> int: return price * times)
+		assert_eq(Array(skill.costs), expected, str(skill.id))
+
+
 func test_buying_takes_the_money_and_raises_the_level() -> void:
 	var tree := _make_tree(40)
 	var wallet: Wallet = get_child(0)
