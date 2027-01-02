@@ -20,20 +20,9 @@ func test_swings_at_the_pointed_spot_only_within_reach() -> void:
 	assert_eq(_hits, [Vector2(0, 5), Vector2(reach, 0)] as Array[Vector2])
 
 
-func test_a_landed_hit_blocks_the_next_one_for_a_second() -> void:
+func test_every_request_swings_with_no_wait_between() -> void:
 	_make_pickaxe()
-	Events.mine_requested.emit(Vector2.ZERO)
-	Events.hit_landed.emit(Vector2.ZERO)
-	await physics_frames(50)
-	Events.mine_requested.emit(Vector2.ZERO)
-	assert_eq(_hits.size(), 1, "still cooling down")
-	await physics_frames(15)
-	Events.mine_requested.emit(Vector2.ZERO)
-	assert_eq(_hits.size(), 2, "ready again")
-
-
-func test_a_miss_costs_no_cooldown() -> void:
-	_make_pickaxe()
-	Events.mine_requested.emit(Vector2.ZERO)
-	Events.mine_requested.emit(Vector2.ZERO)
-	assert_eq(_hits.size(), 2)
+	for i in 3:
+		Events.mine_requested.emit(Vector2.ZERO)
+		Events.hit_landed.emit(Vector2.ZERO)
+	assert_eq(_hits.size(), 3)

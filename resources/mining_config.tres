@@ -7,7 +7,6 @@
 [resource]
 script = ExtResource("1")
 reach = 48.0
-hit_cooldown = 1.0
 hit_diameter = 6.0
 hit_texture = ExtResource("2")
 flash_seconds = 0.15

@@ -5,7 +5,6 @@ extends Node
 @export var config: MiningConfig
 
 var _player_position := Vector2.INF
-var _cooldown_left: float = 0.0
 var _inventory_full: bool = false
 var _bonus := SkillBonus.new()
 
@@ -16,12 +15,6 @@ func _ready() -> void:
 	Events.aim_changed.connect(_on_aim_changed)
 	Events.inventory_changed.connect(_on_inventory_changed)
 	Events.skill_changed.connect(_on_skill_changed)
-	Events.hit_landed.connect(_on_hit_landed)
-
-
-func _physics_process(delta: float) -> void:
-	if _cooldown_left > 0.0:
-		_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 
 
 func reach() -> float:
@@ -30,10 +23,6 @@ func reach() -> float:
 
 func damage() -> float:
 	return 1.0 + _bonus.of(&"damage")
-
-
-func cooldown() -> float:
-	return maxf(config.hit_cooldown - _bonus.of(&"speed"), 0.05)
 
 
 func _on_skill_changed(skill: SkillData, owned: bool) -> void:
@@ -53,7 +42,7 @@ func _on_mine_requested(at: Vector2) -> void:
 		ray.action.call()
 	elif _inventory_full and _in_reach(at):
 		Events.mine_refused.emit(at)
-	elif _cooldown_left == 0.0 and _in_reach(at):
+	elif _in_reach(at):
 		Events.hit_requested.emit(at, damage())
 
 
@@ -78,8 +67,3 @@ func _cast(toward: Vector2) -> AimRay:
 	Events.ray_obstructed.emit(ray)
 	Events.ray_probed.emit(ray)
 	return ray
-
-
-## Only a hit that lands starts the cooldown, so tapping empty air costs nothing.
-func _on_hit_landed(_at: Vector2) -> void:
-	_cooldown_left = cooldown()

@@ -8,7 +8,6 @@ const APPROVED := {
 	&"click_boost": [8, &"damage"],
 	&"bag": [8, &"damage"],
 	&"damage_2": [15, &"damage"],
-	&"speed": [10, &"damage"],
 	&"dirt_price": [12, &"damage"],
 	&"auto_sell": [90, &"click_boost"],
 	&"stone": [50, &"damage_2"],
@@ -24,7 +23,6 @@ const APPROVED := {
 	&"air_jump": [50, &"jump"],
 	&"stone_price_2": [300, &"stone_price"],
 	&"iron": [250, &"multi"],
-	&"speed_2": [45, &"bag_2"],
 	&"multi_2": [130, &"iron"],
 	&"reach_2": [110, &"iron"],
 	&"jump_2": [90, &"iron"],
@@ -50,7 +48,6 @@ const APPROVED := {
 	&"gold_price": [800, &"gold"],
 	&"bag_4": [1000, &"gold"],
 	&"click_boost_3": [300, &"gold"],
-	&"speed_3": [350, &"bag_3"],
 	&"bomb_3": [300, &"bomb_cooldown"],
 	&"crystal": [4000, &"multi_3"],
 	&"gold_price_2": [4000, &"gold_price"],
@@ -188,9 +185,8 @@ func test_pickaxe_skills() -> void:
 	var pickaxe := Pickaxe.new()
 	pickaxe.config = load("res://resources/mining_config.tres")
 	add(pickaxe)
-	_own([&"damage", &"speed", &"reach"])
+	_own([&"damage", &"reach"])
 	assert_eq(is_equal_approx(pickaxe.damage(), 2.6), true, "damage")
-	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.7), true, "cooldown")
 	assert_eq(pickaxe.reach(), 72.0)
 
 
@@ -364,10 +360,9 @@ func test_the_three_nodes_of_each_boost_add_up() -> void:
 	var seller := AutoSeller.new()
 	seller.config = load("res://resources/sale_config.tres")
 	add(seller)
-	for id: String in ["damage", "speed", "reach", "bag", "price", "sell_speed", "click_boost"]:
+	for id: String in ["damage", "reach", "bag", "price", "sell_speed", "click_boost"]:
 		_own([StringName(id), StringName(id + "_2"), StringName(id + "_3")])
 	assert_eq(is_equal_approx(pickaxe.damage(), 5.8), true, "damage")
-	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.1), true, "cooldown")
 	assert_eq(pickaxe.reach(), 120.0)
 	assert_eq(inventory.capacity(), 35)
 	assert_eq(seller.seconds_for(load("res://resources/blocks/dirt.tres")), 4.0)

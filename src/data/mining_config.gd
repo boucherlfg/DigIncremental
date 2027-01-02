@@ -4,8 +4,6 @@ extends Resource
 
 ## Farthest point from the character's centre that can be hit or clicked.
 @export var reach: float
-## Seconds between two hits.
-@export var hit_cooldown: float
 ## Diameter of the circle flashed where a hit lands.
 @export var hit_diameter: float
 @export var hit_texture: Texture2D
