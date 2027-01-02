@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/skill_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dirt_speed"
+display_name = "Fast dirt"
+amount = 1.0
+price = 40
+parent = &"auto_sell"
+effect = &"sell_halving_dirt"

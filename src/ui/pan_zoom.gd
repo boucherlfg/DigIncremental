@@ -20,6 +20,8 @@ func _ready() -> void:
 	clip_contents = true
 	resized.connect(_apply)
 	visibility_changed.connect(func() -> void: _pointers.clear())
+	# The content may grow as it is filled.
+	content.minimum_size_changed.connect(_apply)
 	_apply()
 
 

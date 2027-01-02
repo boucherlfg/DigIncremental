@@ -12,15 +12,19 @@ extends Resource
 @export var cost_format: String
 @export var owned_text: String
 @export var skill_size: Vector2
-## Size of the area the tree is drawn in.
-@export var tree_size: Vector2
-## Distance from the root for each step down the tree, across and down.
-@export var tree_step: Vector2
+## How much farther from the root a skill is than its parent, at least.
+@export var tree_link: float
+## Space kept clear between two skills.
+@export var tree_gap: float
+## How much wider than tall the tree spreads, to suit the screen.
+@export var tree_stretch: float
 ## How the circle is shared between branches: 1 gives each a slice as wide as its
 ## number of tips, and less gives small branches more room beside large ones.
 @export var tree_evenness: float
-## Where the first branch's slice of the circle begins, in degrees, 0 being right.
-@export var tree_start_angle: float
+## How much farther out a skill goes for each skill it leads to.
+@export var tree_hub: float
+## How many starting angles are tried to find the tidiest tree.
+@export var tree_turns: int
 ## Art behind each skill: fully opaque, so that nothing shows through.
 @export var node: Texture2D
 ## Tint of a skill that cannot be bought right now.

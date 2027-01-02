@@ -23,8 +23,10 @@ func _ready() -> void:
 
 ## How long this block takes to sell, with the upgrades bought.
 func seconds_for(block: BlockType) -> float:
-	# The first upgrades take seconds off; each later one halves what is left.
-	var seconds := (block.sell_seconds - _bonus.of(&"sell_speed")) / pow(2.0, _bonus.of(&"sell_halving"))
+	# Some upgrades take seconds off; the others halve what is left, for all
+	# blocks or for this one.
+	var halvings := _bonus.of(&"sell_halving") + _bonus.of(StringName("sell_halving_%s" % block.id))
+	var seconds := (block.sell_seconds - _bonus.of(&"sell_speed")) / pow(2.0, halvings)
 	return maxf(seconds, config.min_seconds)
 
 

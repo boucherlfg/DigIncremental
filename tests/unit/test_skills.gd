@@ -5,81 +5,90 @@ var _catalog: SkillCatalog = load("res://resources/skill_catalog.tres")
 ## Price and parent of every skill.
 const APPROVED := {
 	&"damage": [5, &""],
-	&"click_boost": [8, &"damage"],
 	&"bag": [8, &"damage"],
-	&"damage_2": [15, &"damage"],
 	&"dirt_price": [12, &"damage"],
+	&"click_boost": [8, &"damage"],
+	&"damage_2": [15, &"damage"],
+	&"dirt_price_2": [60, &"dirt_price"],
 	&"auto_sell": [90, &"click_boost"],
 	&"stone": [50, &"damage_2"],
-	&"dirt_price_2": [60, &"dirt_price"],
-	&"reach": [30, &"stone"],
-	&"sell_speed": [35, &"stone"],
-	&"jump": [30, &"stone"],
 	&"stone_price": [60, &"stone"],
 	&"price": [100, &"stone"],
-	&"multi": [60, &"stone"],
+	&"sell_speed": [35, &"stone"],
+	&"reach": [30, &"stone"],
 	&"bag_2": [40, &"stone"],
+	&"jump": [30, &"stone"],
+	&"multi": [60, &"stone"],
+	&"fast_sell": [150, &"auto_sell"],
+	&"fast_sell_2": [400, &"stone"],
+	&"dirt_speed": [40, &"auto_sell"],
+	&"stone_speed": [200, &"stone"],
+	&"stone_price_2": [300, &"stone_price"],
 	&"click_boost_2": [40, &"sell_speed"],
 	&"air_jump": [50, &"jump"],
-	&"stone_price_2": [300, &"stone_price"],
 	&"iron": [250, &"multi"],
+	&"sell_speed_2": [80, &"sell_speed"],
+	&"price_2": [400, &"iron"],
+	&"jump_2": [90, &"iron"],
+	&"damage_3": [90, &"iron"],
+	&"iron_price": [200, &"iron"],
+	&"bomb": [350, &"iron"],
 	&"multi_2": [130, &"iron"],
 	&"reach_2": [110, &"iron"],
-	&"jump_2": [90, &"iron"],
-	&"iron_price": [200, &"iron"],
-	&"damage_3": [90, &"iron"],
-	&"bomb": [350, &"iron"],
-	&"price_2": [400, &"iron"],
+	&"sell_speed_3": [300, &"iron"],
+	&"fast_sell_3": [1500, &"iron"],
+	&"iron_speed": [1000, &"iron"],
 	&"air_jump_2": [100, &"jump_2"],
-	&"iron_price_2": [1000, &"iron_price"],
 	&"gold": [1000, &"damage_3"],
-	&"bomb_radius": [150, &"bomb"],
+	&"iron_price_2": [1000, &"iron_price"],
 	&"bomb_2": [170, &"bomb"],
+	&"bomb_radius": [150, &"bomb"],
 	&"bomb_damage": [150, &"bomb"],
-	&"sell_speed_2": [100, &"price_2"],
+	&"air_jump_3": [350, &"gold"],
+	&"gold_price": [800, &"gold"],
+	&"bomb_cooldown": [300, &"gold"],
+	&"multi_3": [400, &"gold"],
 	&"bomb_damage_4": [1200, &"gold"],
 	&"click_boost_4": [1000, &"gold"],
-	&"bag_3": [300, &"gold"],
-	&"air_jump_3": [350, &"gold"],
-	&"bomb_cooldown": [300, &"gold"],
 	&"sell_speed_4": [1500, &"gold"],
-	&"multi_3": [400, &"gold"],
-	&"damage_4": [1500, &"gold"],
-	&"gold_price": [800, &"gold"],
-	&"bag_4": [1000, &"gold"],
+	&"bag_3": [300, &"gold"],
 	&"click_boost_3": [300, &"gold"],
+	&"damage_4": [1500, &"gold"],
+	&"bag_4": [1000, &"gold"],
+	&"gold_speed": [5000, &"gold"],
+	&"gold_price_2": [4000, &"gold_price"],
 	&"bomb_3": [300, &"bomb_cooldown"],
 	&"crystal": [4000, &"multi_3"],
-	&"gold_price_2": [4000, &"gold_price"],
 	&"bomb_radius_2": [320, &"bomb_3"],
 	&"bomb_damage_2": [320, &"bomb_3"],
+	&"multi_4": [1000, &"crystal"],
+	&"reach_3": [700, &"crystal"],
+	&"damage_5": [6000, &"crystal"],
+	&"click_boost_5": [4000, &"crystal"],
+	&"jump_3": [700, &"crystal"],
 	&"price_3": [3000, &"crystal"],
+	&"bag_5": [4000, &"crystal"],
+	&"crystal_price": [2500, &"crystal"],
+	&"bomb_cooldown_2": [900, &"crystal"],
 	&"bomb_4": [900, &"crystal"],
 	&"bomb_damage_5": [5000, &"crystal"],
-	&"reach_3": [700, &"crystal"],
-	&"jump_3": [700, &"crystal"],
-	&"crystal_price": [2500, &"crystal"],
-	&"click_boost_5": [4000, &"crystal"],
-	&"bag_5": [4000, &"crystal"],
-	&"damage_5": [6000, &"crystal"],
-	&"sell_speed_5": [6000, &"crystal"],
-	&"multi_4": [1000, &"crystal"],
-	&"bomb_cooldown_2": [900, &"crystal"],
 	&"obsidian": [16000, &"crystal"],
-	&"sell_speed_3": [800, &"price_3"],
-	&"bomb_5": [1200, &"bomb_4"],
+	&"sell_speed_5": [6000, &"crystal"],
+	&"crystal_speed": [25000, &"crystal"],
+	&"multi_5": [1500, &"multi_4"],
 	&"air_jump_4": [900, &"jump_3"],
 	&"crystal_price_2": [12500, &"crystal_price"],
-	&"multi_5": [1500, &"multi_4"],
 	&"bomb_cooldown_3": [1100, &"bomb_cooldown_2"],
-	&"bomb_radius_3": [1000, &"bomb_cooldown_2"],
 	&"bomb_damage_3": [1000, &"bomb_cooldown_2"],
-	&"bag_6": [16000, &"obsidian"],
-	&"bomb_damage_6": [20000, &"obsidian"],
+	&"bomb_radius_3": [1000, &"bomb_cooldown_2"],
+	&"bomb_5": [1200, &"bomb_4"],
 	&"damage_6": [24000, &"obsidian"],
+	&"bag_6": [16000, &"obsidian"],
 	&"click_boost_6": [16000, &"obsidian"],
 	&"obsidian_price": [10000, &"obsidian"],
+	&"bomb_damage_6": [20000, &"obsidian"],
 	&"sell_speed_6": [24000, &"obsidian"],
+	&"obsidian_speed": [125000, &"obsidian"],
 	&"obsidian_price_2": [50000, &"obsidian_price"],
 }
 
@@ -274,37 +283,82 @@ func test_skills_that_cannot_be_bought_are_grayed_out() -> void:
 	assert_eq(button.disabled, true, "owned")
 
 
-func test_branches_spread_from_the_middle_without_overlapping() -> void:
+func _view_of(skills: Array[SkillData]) -> SkillTreeView:
 	var view := SkillTreeView.new()
 	view.config = load("res://resources/shop_config.tres")
 	add(view)
+	for skill in skills:
+		Events.skill_changed.emit(skill, false)
+	# It places them once they have all arrived.
+	await get_tree().process_frame
+	return view
+
+
+func test_branches_spread_from_the_middle_without_overlapping() -> void:
+	var view: SkillTreeView = await _view_of(_catalog.skills)
+	var area := Rect2(Vector2.ZERO, view.custom_minimum_size)
+	var boxes: Array[Rect2] = []
 	for skill in _catalog.skills:
-		Events.skill_changed.emit(skill, true)
-	var area := Rect2(Vector2.ZERO, view.config.tree_size)
-	var places: Array[Rect2] = []
-	for skill in _catalog.skills:
-		var place := view.button_for(skill.id).get_rect()
-		var size := view.config.milestone_size if skill.milestone else view.config.skill_size
-		assert_eq(place.size.is_equal_approx(size), true, "%s text does not fit" % skill.id)
-		assert_eq(area.encloses(place), true, "%s is outside" % skill.id)
-		for other in places:
-			assert_eq(place.intersects(other), false, "%s overlaps" % skill.id)
-		places.append(place)
+		var button := view.button_for(skill.id)
+		var box := button.get_rect()
+		assert_eq(area.encloses(box), true, "%s inside the area" % skill.id)
+		assert_eq(button.get_minimum_size().x <= button.size.x, true, "%s text fits" % skill.id)
+		for other in boxes:
+			assert_eq(box.intersects(other), false, "%s overlaps nothing" % skill.id)
+		boxes.append(box)
 
 
 func test_the_root_is_in_the_middle_where_the_view_opens() -> void:
-	var view := SkillTreeView.new()
-	view.config = load("res://resources/shop_config.tres")
-	add(view)
-	for skill in _catalog.skills:
-		Events.skill_changed.emit(skill, false)
+	var view: SkillTreeView = await _view_of(_catalog.skills)
 	var root := view.button_for(&"damage")
-	assert_eq(root.get_rect().get_center().is_equal_approx(view.config.tree_size / 2), true)
+	assert_eq(root.get_rect().get_center().is_equal_approx(view.custom_minimum_size / 2), true)
+
+
+func test_the_shipped_trees_links_do_not_cross() -> void:
+	var view: SkillTreeView = await _view_of(_catalog.skills)
+	var parents := {}
+	var placed := {}
+	for skill in _catalog.skills:
+		parents[skill.id] = skill.parent
+		placed[skill.id] = view.button_for(skill.id).get_rect().get_center()
+	assert_eq(RadialLayout.crossings(parents, placed), 0)
+
+
+func test_crossing_links_are_counted() -> void:
+	var parents := {&"a": &"", &"b": &"a", &"c": &"a", &"d": &"b"}
+	var placed := {&"a": Vector2(0, 0), &"b": Vector2(10, 0), &"c": Vector2(5, 5), &"d": Vector2(0, 5)}
+	assert_eq(RadialLayout.crossings(parents, placed), 0, "meeting at a node is not crossing")
+	placed[&"c"] = Vector2(5, -5)
+	placed[&"d"] = Vector2(0, -5)
+	assert_eq(RadialLayout.crossings(parents, placed), 1)
+
+
+func test_a_node_with_children_of_its_own_goes_farther_out() -> void:
+	var parents := {&"root": &"", &"hub": &"root", &"leaf": &"root", &"a": &"hub", &"b": &"hub"}
+	var placed := RadialLayout.offsets(parents, 10.0, 0.0, 1.0, {}, 0.0, 1.0, 5.0)
+	assert_eq(is_equal_approx(placed[&"leaf"].length(), 10.0), true)
+	assert_eq(is_equal_approx(placed[&"hub"].length(), 20.0), true, "five more for each child")
+
+
+func test_any_tree_is_laid_out_without_settings_of_its_own() -> void:
+	# Far more children under one parent than the shipped tree has anywhere.
+	var skills: Array[SkillData] = []
+	for i in 61:
+		var skill := SkillData.new()
+		skill.id = StringName("s%d" % i)
+		skill.parent = &"" if i == 0 else &"s0" if i < 41 else &"s1"
+		skill.display_name = "Skill %d" % i
+		skills.append(skill)
+	var view: SkillTreeView = await _view_of(skills)
+	for i in skills.size():
+		for j in i:
+			var box := view.button_for(skills[i].id).get_rect()
+			assert_eq(box.intersects(view.button_for(skills[j].id).get_rect()), false, "%d and %d" % [i, j])
 
 
 func test_the_layout_fans_branches_out_from_the_root() -> void:
 	var parents := {&"root": &"", &"a": &"root", &"b": &"root", &"far": &"a"}
-	var placed := RadialLayout.offsets(parents, Vector2(10, 10), 0.0)
+	var placed := RadialLayout.offsets(parents, 10.0, 0.0)
 	assert_eq(placed[&"root"], Vector2.ZERO)
 	assert_eq(placed[&"a"].is_equal_approx(Vector2(0, 10)), true, "a")
 	assert_eq(placed[&"b"].is_equal_approx(Vector2(0, -10)), true, "b")
@@ -315,8 +369,8 @@ func test_evenness_gives_a_small_branch_more_room() -> void:
 	# One branch with four tips beside one with a single tip.
 	var parents := {&"root": &"", &"big": &"root", &"small": &"root",
 		&"a": &"big", &"b": &"big", &"c": &"big", &"d": &"big"}
-	var by_tips := RadialLayout.offsets(parents, Vector2(10, 10), 0.0)
-	var halved := RadialLayout.offsets(parents, Vector2(10, 10), 0.0, 0.5)
+	var by_tips := RadialLayout.offsets(parents, 10.0, 0.0)
+	var halved := RadialLayout.offsets(parents, 10.0, 0.0, 0.5)
 	# The small branch lies in the middle of its slice: a fifth of the circle, then a third.
 	assert_eq(is_equal_approx(by_tips[&"small"].angle(), -TAU / 10.0), true, str(by_tips[&"small"]))
 	assert_eq(is_equal_approx(halved[&"small"].angle(), -TAU / 6.0), true, str(halved[&"small"]))
@@ -398,6 +452,29 @@ func test_the_last_selling_upgrades_halve_the_time() -> void:
 	for i in 3:
 		_own([StringName("sell_speed_%d" % (i + 4))])
 		assert_eq(seller.seconds_for(crystal), expected[i])
+
+
+func test_the_fast_selling_upgrades_halve_every_blocks_time() -> void:
+	var seller := AutoSeller.new()
+	seller.config = load("res://resources/sale_config.tres")
+	add(seller)
+	var iron: BlockType = load("res://resources/blocks/iron.tres")
+	_own([&"fast_sell", &"fast_sell_2", &"fast_sell_3"])
+	assert_eq(seller.seconds_for(iron), 31.25)
+
+
+func test_each_ore_has_an_upgrade_that_halves_its_selling_time_alone() -> void:
+	var seller := AutoSeller.new()
+	seller.config = load("res://resources/sale_config.tres")
+	add(seller)
+	var level: LevelConfig = load("res://resources/level_config.tres")
+	for block in level.blocks:
+		_own([StringName("%s_speed" % block.id)])
+		assert_eq(seller.seconds_for(block), block.sell_seconds / 2.0, str(block.id))
+		for other in level.blocks:
+			if other != block:
+				assert_eq(seller.seconds_for(other), other.sell_seconds, "%s alone" % block.id)
+		Events.skill_changed.emit(_skill(StringName("%s_speed" % block.id)), false)
 
 
 func test_no_more_blocks_are_targeted_than_the_bag_has_room_for() -> void:
