@@ -8,6 +8,7 @@
 script = ExtResource("1")
 full = ExtResource("2")
 empty = ExtResource("3")
-margin = Vector2(8, 48)
+margin = Vector2(8, 26)
 pip_size = Vector2(16, 16)
 gap = 2
+touch_lift = 122.0

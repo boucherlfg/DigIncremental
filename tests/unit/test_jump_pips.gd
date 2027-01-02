@@ -38,14 +38,26 @@ func test_the_player_reports_the_jumps_left() -> void:
 	assert_eq(_lit(pips), [true, true] as Array[bool], "landed")
 
 
-func test_sits_in_the_top_right_under_the_full_screen_button() -> void:
+func test_sits_in_the_bottom_left_above_the_joystick_on_a_touchscreen() -> void:
 	var main: Node = add(load("res://src/main/main.tscn").instantiate())
 	await physics_frames(10)
 	var pips: JumpPips = main.get_node("Hud/JumpPips")
+	var bombs: BombPips = main.get_node("Hud/BombPips")
+	Events.bombs_changed.emit(2, 2)
 	var screen := get_viewport().get_visible_rect()
-	var full: Control = main.get_node("Hud/FullscreenButton")
-	assert_eq(is_equal_approx(pips.get_global_rect().end.x, screen.end.x - _config.margin.x), true, str(pips.get_global_rect()))
-	assert_eq(pips.get_global_rect().intersects(full.get_global_rect()), false)
+	pips.place(false)
+	bombs.place(false)
+	await get_tree().process_frame
+	var rect := pips.get_global_rect()
+	assert_eq(is_equal_approx(rect.position.x, _config.margin.x), true, str(rect))
+	assert_eq(is_equal_approx(rect.end.y, screen.end.y - _config.margin.y), true, str(rect))
+	assert_eq(rect.intersects(bombs.get_global_rect()), false, "clear of the bombs")
+	pips.place(true)
+	bombs.place(true)
+	await get_tree().process_frame
+	var touch: TouchConfig = load("res://resources/touch_config.tres")
+	var stick_top := screen.end.y - touch.joystick_offset.y - touch.joystick_radius
+	assert_eq(bombs.get_global_rect().end.y <= stick_top, true, "clear of the joystick")
 
 
 func test_there_are_five_jumps_at_most() -> void:
