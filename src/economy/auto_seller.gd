@@ -6,6 +6,8 @@ extends Node
 @export var config: SaleConfig
 
 var _carried: int = 0
+## The block whose sale is under way, or null with nothing carried.
+var _selling: BlockType
 var _waited: float = 0.0
 var _automatic: bool = false
 ## Holds what the skill tree takes off each sale and adds to each click.
@@ -18,8 +20,9 @@ func _ready() -> void:
 	Events.sale_boost_requested.connect(_on_boost_requested)
 
 
-func seconds_per_block() -> float:
-	return maxf(config.seconds_per_block - _bonus.of(&"sell_speed"), config.min_seconds)
+## How long this block takes to sell, with the upgrades bought.
+func seconds_for(block: BlockType) -> float:
+	return maxf(block.sell_seconds - _bonus.of(&"sell_speed"), config.min_seconds)
 
 
 func click_seconds() -> float:
@@ -36,15 +39,17 @@ func _advance(seconds: float) -> void:
 		return
 	_waited += seconds
 	# A hair of slack, because clicks of odd lengths do not add up exactly.
-	while _carried > 0 and _waited >= seconds_per_block() - 0.001:
-		_waited = maxf(_waited - seconds_per_block(), 0.0)
+	while _carried > 0 and _waited >= seconds_for(_selling) - 0.001:
+		_waited = maxf(_waited - seconds_for(_selling), 0.0)
 		Events.sell_requested.emit()
-	Events.sale_progressed.emit(_waited / seconds_per_block())
+	Events.sale_progressed.emit(_waited / seconds_for(_selling) if _carried > 0 else 0.0)
 
 
 ## An empty bag starts the wait over, so that the next block takes the full time.
-func _on_inventory_changed(_counts: Dictionary, used: int, _capacity: int) -> void:
+func _on_inventory_changed(counts: Dictionary, used: int, _capacity: int) -> void:
 	_carried = used
+	# The inventory sells the first kind it lists.
+	_selling = counts.keys()[0] if used > 0 else null
 	if used == 0:
 		_waited = 0.0
 		Events.sale_progressed.emit(0.0)

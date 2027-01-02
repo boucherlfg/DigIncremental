@@ -64,13 +64,13 @@ func test_each_level_of_the_upgrade_takes_a_second_off() -> void:
 	var skill: SkillData = load("res://resources/skills/sell_speed.tres")
 	assert_eq(skill.parent, &"auto_sell")
 	Events.skill_changed.emit(skill, 2)
-	assert_eq(seller.seconds_per_block(), 8.0)
+	assert_eq(seller.seconds_for(_dirt), 8.0)
 	for i in 3:
 		Events.block_mined.emit(_dirt)
 	seller._process(8.1)
 	assert_eq(inventory.used(), 2)
 	Events.skill_changed.emit(skill, 5)
-	assert_eq(seller.seconds_per_block(), 5.0, "half the time")
+	assert_eq(seller.seconds_for(_dirt), 5.0, "half the time")
 	seller._process(10.1)
 	assert_eq(inventory.used(), 0)
 
@@ -98,3 +98,22 @@ func test_auto_selling_is_a_one_time_milestone_after_the_click_upgrade() -> void
 	var skill: SkillData = load("res://resources/skills/auto_sell.tres")
 	assert_eq([skill.parent, skill.parent_level, skill.costs, skill.milestone],
 		[&"click_boost", 3, [25] as Array[int], true])
+
+
+func test_higher_tiers_take_longer_to_sell() -> void:
+	var parts := _start()
+	var inventory: Inventory = parts[0]
+	var seller: AutoSeller = parts[2]
+	var times: Array[float] = []
+	for id: String in ["dirt", "stone", "iron", "gold", "crystal"]:
+		times.append(seller.seconds_for(load("res://resources/blocks/%s.tres" % id)))
+	assert_eq(times, [10.0, 20.0, 40.0, 80.0, 160.0] as Array[float])
+	# Dirt goes first, and then the stone behind it needs twice as long.
+	Events.block_mined.emit(_dirt)
+	Events.block_mined.emit(load("res://resources/blocks/stone.tres"))
+	seller._process(10.0)
+	assert_eq(inventory.used(), 1)
+	seller._process(19.9)
+	assert_eq(inventory.used(), 1, "not yet")
+	seller._process(0.1)
+	assert_eq(inventory.used(), 0)

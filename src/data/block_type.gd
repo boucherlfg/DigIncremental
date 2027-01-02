@@ -10,6 +10,8 @@ extends Resource
 @export var depth: int
 ## Damage it takes to break.
 @export var hits: float
+## How long it takes to sell one, before upgrades.
+@export var sell_seconds: float
 ## A seamless patch of this block, a whole number of tiles in each direction.
 @export var tile_texture: Texture2D
 @export var debris_texture: Texture2D

@@ -274,7 +274,7 @@ func test_both_halves_of_a_skill_add_up() -> void:
 	assert_eq(is_equal_approx(pickaxe.cooldown(), 0.1), true, "cooldown")
 	assert_eq(pickaxe.reach(), 120.0)
 	assert_eq(inventory.capacity(), 35)
-	assert_eq(seller.seconds_per_block(), 4.0)
+	assert_eq(seller.seconds_for(load("res://resources/blocks/dirt.tres")), 4.0)
 	assert_eq(is_equal_approx(seller.click_seconds(), 2.5), true, "click")
 	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 1})
 	assert_eq(wallet.money, 7)

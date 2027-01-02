@@ -13,6 +13,7 @@ icon = ExtResource("2")
 price = 1
 depth = 0
 hits = 5.0
+sell_seconds = 10.0
 tile_texture = ExtResource("3")
 debris_texture = ExtResource("4")
 unlock = &""
