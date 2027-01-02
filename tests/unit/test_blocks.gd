@@ -29,8 +29,8 @@ func _shares(from_row: int, rows: int) -> Array[float]:
 
 
 func test_the_five_blocks_get_deeper_tougher_and_dearer() -> void:
-	var expected := [["dirt", 0, 5.0, 1], ["stone", 50, 12.0, 3], ["iron", 200, 25.0, 8],
-		["gold", 500, 50.0, 20], ["crystal", 1000, 100.0, 60]]
+	var expected := [["dirt", 0, 5.0, 1], ["stone", 7, 12.0, 3], ["iron", 20, 25.0, 8],
+		["gold", 60, 50.0, 20], ["crystal", 200, 100.0, 60]]
 	assert_eq(_level.blocks.size(), 5)
 	for i in expected.size():
 		var block := _level.blocks[i]
@@ -48,7 +48,7 @@ func test_no_block_lies_above_its_depth() -> void:
 
 
 func test_the_newest_ore_clumps_in_the_rock_before_it() -> void:
-	var shallow := _shares(100, 50)
+	var shallow := _shares(7, 13)
 	assert_eq(shallow[0] > 0.7, true, "dirt is the rock: %s" % [shallow])
 	assert_eq(shallow[1] > 0.08 and shallow[1] < 0.3, true, "stone clumps: %s" % [shallow])
 	var deep := _shares(1500, 50)
@@ -60,10 +60,9 @@ func test_the_newest_ore_clumps_in_the_rock_before_it() -> void:
 
 func test_the_ground_shows_and_breaks_by_its_block() -> void:
 	var tiles := _make_tiles()
-	Events.player_moved.emit(tiles.to_global(Vector2(6, 300 * 12 + 6)), true)
 	var ores := OreMap.new(_level)
 	# The first iron in the row, which nobody may mine yet.
-	var cell := Vector2i(-1, 250)
+	var cell := Vector2i(-1, 30)
 	for x in _level.columns:
 		if ores.index_at(Vector2i(x, cell.y)) == 2:
 			cell.x = x
@@ -93,7 +92,7 @@ func test_extra_blocks_skip_the_locked_ones() -> void:
 	var cell := Vector2i.ZERO
 	# A dirt tile with stone right beside it.
 	for x in _level.columns - 1:
-		for y in range(50, 70):
+		for y in range(7, 20):
 			if cell == Vector2i.ZERO and ores.index_at(Vector2i(x, y)) == 0 and ores.index_at(Vector2i(x + 1, y)) == 1:
 				cell = Vector2i(x, y)
 	Events.skill_changed.emit(_skill("multi"), 8)

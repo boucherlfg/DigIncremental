@@ -261,7 +261,7 @@ func test_both_halves_of_a_skill_add_up() -> void:
 	assert_eq(is_equal_approx(seller.click_seconds(), 2.5), true, "click")
 	Events.blocks_sold.emit({load("res://resources/blocks/dirt.tres"): 1})
 	assert_eq(wallet.money, 7)
-	var centre := tiles.to_global(tiles.map_to_local(Vector2i(20, 20)))
+	var centre := tiles.to_global(tiles.map_to_local(Vector2i(20, 3)))
 	assert_eq(tiles.cells_for(centre).size(), 7)
 
 
